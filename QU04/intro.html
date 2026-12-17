@@ -49,6 +49,7 @@ table.summary tr:nth-child(even) td{background:#fff7ed}
 .btn-next{background:var(--primary);color:#fff}
 canvas{display:block}
 </style>
+<script src="../narr-lib.js"></script>
 </head>
 <body>
 
@@ -86,6 +87,7 @@ canvas{display:block}
       <span class="eq">χ ＝ －3、2</span><br>
       → 共有点は <b>(－3, 0)</b> と <b>(2, 0)</b>
     </div>
+    <div id="exq1" style="margin-top:10px"></div>
   </div>
 
   <div class="example">
@@ -96,6 +98,7 @@ canvas{display:block}
       <span class="eq">χ ＝ <span style="display:inline-block;vertical-align:middle;text-align:center;line-height:1.2"><span style="display:block;border-bottom:1px solid #333;padding:0 2px">1</span><span style="display:block">2</span></span>、－3</span><br>
       → 共有点は <b>(－3, 0)</b> と <b>(<span style="display:inline-block;vertical-align:middle;text-align:center;line-height:1.2;font-size:.85em"><span style="display:block;border-bottom:1px solid #c2410c;padding:0 2px">1</span><span style="display:block">2</span></span>, 0)</b>
     </div>
+    <div id="exq2" style="margin-top:10px"></div>
   </div>
 </div>
 
@@ -163,6 +166,7 @@ canvas{display:block}
       a＝1＞0 → 下に凸 → ＞0 なので <b>外側</b><br>
       <span class="eq">答え：χ＜1 または χ＞4</span>
     </div>
+    <div id="exq3" style="margin-top:10px"></div>
   </div>
 
   <h3>例題②：＜0（内側）</h3>
@@ -173,6 +177,7 @@ canvas{display:block}
       a＞0 → 下に凸 → ＜0 なので <b>内側</b><br>
       <span class="eq">答え：1＜χ＜4</span>
     </div>
+    <div id="exq4" style="margin-top:10px"></div>
   </div>
 
   <h3>例題③：移項が必要な場合</h3>
@@ -187,6 +192,7 @@ canvas{display:block}
       a＞0 → ≦0 → <b>内側</b>（等号含む）<br>
       <span class="eq">答え：<span style="display:inline-block;vertical-align:middle;text-align:center;line-height:1.2;font-size:.85em"><span style="display:block;border-bottom:1px solid #c2410c;padding:0 2px">2</span><span style="display:block">3</span></span> ≦ χ ≦ 3</span>
     </div>
+    <div id="exq5" style="margin-top:10px"></div>
   </div>
 
   <div class="warn-box">
@@ -313,6 +319,68 @@ window.addEventListener('load',function(){
     ctx.fillText('内側',ox+1.8*sc,oy+30);
   })();
 });
+</script>
+<script>
+/* ===== 例題：音声解説＋ポップ（VOICEVOX:四国めたん） ===== */
+(function(){
+const G=NARR.para, P={x:28,y:12}, TH={theme:'#ea580c',theme2:'#fed7aa',theme3:'#fff7ed'};
+const B='#2563eb', R='#dc2626', O='#ea580c';
+const Q=(a,b,c)=>({a,p:-b/(2*a),q:c-b*b/(4*a)});
+function mk(id,n,base,steps,segs){
+  NARR.mount(id,Object.assign({audio:'../audio/qu04_ex'+n+'_',fig:el=>el.innerHTML=G(base(0)),
+    steps:steps.map((st,i)=>({label:st[0],html:st[1],show:el=>el.innerHTML=G(base(i))})),
+    segs:segs.map(sg=>({k:sg[0],t:sg[1],s:sg[2],show:el=>el.innerHTML=G(base(sg[0])),pop:{...P,c:sg[4]||O,h:sg[3]}}))},TH));
+}
+/* 例題1 y=x²+x−6 */
+mk('exq1',1,i=>Object.assign(Q(1,1,-6),{win:{x0:-5,x1:4,y0:-7,y1:7},eq:'y＝x²＋x−6'},i>=2?{roots:[-3,2]}:{}),
+ [['① y＝0','共有点は y ＝ 0 のところ → x² ＋ x − 6 ＝ 0'],
+  ['② 因数分解','(x ＋ 3)(x − 2) ＝ 0 → x ＝ −3，2'],
+  ['③ 答え','共有点 <b style="color:#dc2626">(−3, 0)</b> と <b style="color:#dc2626">(2, 0)</b>']],
+ [[0,'x軸との共有点は，y が 0 になるところです。','エックス軸との共有点は、ワイが 0 になるところです。','x軸上 ⇔ y ＝ 0',B],
+  [0,'だから x² ＋ x − 6 ＝ 0 を解きます。','だから、エックスの2乗 たす エックス ひく 6 イコール 0 を、解きます。','x² ＋ x − 6 ＝ 0'],
+  [1,'かけて −6，たして 1 になる2つの数は 3 と −2。(x ＋ 3)(x − 2) ＝ 0 です。','かけてマイナス6、たして1になる、2つの数は、3と、マイナス2。カッコ エックス たす 3、カッコ エックス ひく 2、イコール 0 です。','(x ＋ 3)(x − 2) ＝ 0'],
+  [2,'x ＝ −3，2。共有点は (−3, 0) と (2, 0) です。','エックスは、マイナス3と、2。共有点は、マイナス3、0 と、2、0 です。','(−3, 0)，(2, 0)',R]]);
+/* 例題2 y=2x²+5x−3 */
+mk('exq2',2,i=>Object.assign(Q(2,5,-3),{win:{x0:-5,x1:3,y0:-7,y1:7},eq:'y＝2x²＋5x−3'},i>=2?{roots:[-3,0.5],rootLab:{0.5:'1/2'}}:{}),
+ [['① y＝0','2x² ＋ 5x − 3 ＝ 0'],
+  ['② 因数分解','(2x − 1)(x ＋ 3) ＝ 0 → x ＝ 1/2，−3'],
+  ['③ 答え','共有点 <b style="color:#dc2626">(−3, 0)</b> と <b style="color:#dc2626">(1/2, 0)</b>']],
+ [[0,'y ＝ 0 として，2x² ＋ 5x − 3 ＝ 0 を解きます。','ワイ イコール 0 として、2エックスの2乗 たす 5エックス ひく 3 イコール 0 を、解きます。','2x² ＋ 5x − 3 ＝ 0'],
+  [1,'たすきがけで (2x − 1)(x ＋ 3) ＝ 0 と因数分解できます。','たすきがけで、カッコ 2エックス ひく 1、カッコ エックス たす 3、イコール 0 と、因数分解できます。','(2x − 1)(x ＋ 3) ＝ 0'],
+  [1,'2x − 1 ＝ 0 から x ＝ 1/2，x ＋ 3 ＝ 0 から x ＝ −3。','2エックス ひく 1 イコール 0 から、エックスは にぶんのいち。エックス たす 3 イコール 0 から、エックスは マイナス3。','x ＝ 1/2，−3'],
+  [2,'共有点は (−3, 0) と (1/2, 0) です。','共有点は、マイナス3、0 と、にぶんのいち、0 です。','(−3, 0)，(1/2, 0)',R]]);
+/* 例題3・4 x²−5x+4 >0 / <0 */
+const g34=(i,out)=>Object.assign(Q(1,-5,4),{win:{x0:-1,x1:6,y0:-3,y1:6},eq:'y＝x²−5x＋4'},i>=1?{roots:[1,4]}:{},
+  i>=2?{xr:out?[{from:-1,to:1},{from:4,to:6}]:[{from:1,to:4,c:B}]}:{});
+mk('exq3',3,i=>g34(i,1),
+ [['① ＝0','x² − 5x ＋ 4 ＝ (x − 1)(x − 4) ＝ 0 → x ＝ 1，4'],
+  ['② グラフ','a ＝ 1 ＞ 0 → 下に凸。x ＝ 1，4 で x軸と交わる'],
+  ['③ 答え','＞0 は x軸より<b>上</b> ＝ 外側 → <b style="color:#dc2626">x ＜ 1，4 ＜ x</b>']],
+ [[0,'まず ＝0 として解きます。(x − 1)(x − 4) ＝ 0 で，x ＝ 1，4 です。','まず、イコール 0 として解きます。カッコ エックス ひく 1、カッコ エックス ひく 4、イコール 0 で、エックスは 1と4 です。','x ＝ 1，4'],
+  [1,'x² の係数がプラスなので，下に凸のグラフ。x ＝ 1 と 4 で x軸と交わります。','エックスの2乗の係数がプラスなので、下に凸のグラフ。エックス イコール 1と4 で、エックス軸と交わります。','下に凸，x＝1，4 で交わる',B],
+  [2,'＞0 は，グラフが x軸より上にあるところ。1 より左と 4 より右の，外側です。','大なり 0 は、グラフが エックス軸より上にあるところ。1より左と、4より右の、外側です。','＞0 → x軸より上 → 外側',R],
+  [2,'答えは x ＜ 1，または x ＞ 4 です。','答えは、エックス しょうなり 1、または、エックス だいなり 4 です。','x ＜ 1，x ＞ 4',R]]);
+mk('exq4',4,i=>g34(i,0),
+ [['① ＝0','同じく x ＝ 1，4'],
+  ['② グラフ','下に凸。x ＝ 1，4 で x軸と交わる'],
+  ['③ 答え','＜0 は x軸より<b>下</b> ＝ 内側 → <b style="color:#2563eb">1 ＜ x ＜ 4</b>']],
+ [[0,'＝0 の解は，さっきと同じ x ＝ 1，4 です。','イコール 0 の解は、さっきと同じ、エックス イコール 1と4 です。','x ＝ 1，4'],
+  [1,'グラフも同じ，下に凸の放物線です。','グラフも同じ、下に凸の、放物線です。','下に凸',B],
+  [2,'＜0 は，グラフが x軸より下にあるところ。1 と 4 の間，内側です。','しょうなり 0 は、グラフが エックス軸より下にあるところ。1と4の間、内側です。','＜0 → x軸より下 → 内側',B],
+  [2,'答えは 1 ＜ x ＜ 4 です。','答えは、1 しょうなり エックス しょうなり 4 です。','1 ＜ x ＜ 4',B]]);
+/* 例題5 3x²−11x+6 ≦ 0 */
+mk('exq5',5,i=>Object.assign(Q(3,-11,6),{win:{x0:-1,x1:5,y0:-5,y1:7}},i>=1?{eq:'y＝3x²−11x＋6'}:{ghost:1,eq:'右辺を 0 に'},
+  i>=2?{roots:[2/3,3],rootLab:{[2/3]:'2/3'}}:{},i>=3?{xr:[{from:2/3,to:3,c:B}]}:{}),
+ [['① 移項','右辺を左へ → 3x² − 11x ＋ 6 ≦ 0'],
+  ['② 因数分解','(3x − 2)(x − 3) ≦ 0'],
+  ['③ ＝0の解','x ＝ 2/3，3'],
+  ['④ 答え','≦0 → 内側（等号ふくむ）→ <b style="color:#2563eb">2/3 ≦ x ≦ 3</b>']],
+ [[0,'右辺に式があるので，まず全部左へ移して，右辺を 0 にします。','右辺に式があるので、まず、全部 左へ移して、右辺を 0 にします。','右辺を 0 にする！',R],
+  [0,'5x² − 2x² で 3x²，−6x − 5x で −11x，2 ＋ 4 で 6。3x² − 11x ＋ 6 ≦ 0 です。','5エックスの2乗 ひく 2エックスの2乗で、3エックスの2乗。マイナス6エックス ひく 5エックスで、マイナス11エックス。2 たす 4 で 6。3エックスの2乗 ひく 11エックス たす 6、しょうなりイコール 0 です。','3x² − 11x ＋ 6 ≦ 0'],
+  [1,'たすきがけで，(3x − 2)(x − 3) ≦ 0 になります。','たすきがけで、カッコ 3エックス ひく 2、カッコ エックス ひく 3、しょうなりイコール 0 に、なります。','(3x − 2)(x − 3) ≦ 0'],
+  [2,'＝0 の解は x ＝ 2/3 と 3 です。','イコール 0 の解は、エックス イコール さんぶんのに と、3 です。','x ＝ 2/3，3'],
+  [3,'≦0 は x軸より下，つまり内側。等号がつくので端もふくめて，2/3 ≦ x ≦ 3 です。','しょうなりイコール 0 は、エックス軸より下、つまり内側。イコールがつくので、はしも ふくめて、さんぶんのに しょうなりイコール エックス しょうなりイコール 3 です。','2/3 ≦ x ≦ 3',B]]);
+})();
 </script>
 <script src="https://realizefield.github.io/gamba-kounin-seito/gamba-ai.js" defer></script>
 </body>
