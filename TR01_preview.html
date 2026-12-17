@@ -144,6 +144,17 @@ details:not([open])>summary::before{content:'▶ ';}
 .ex-step.active{background:#7c3aed;color:#fff;border-color:#7c3aed;}
 .ex-step.seen{background:#ede9fe;}
 .ex-explain{background:#fffbeb;border:2px solid #fde68a;border-radius:10px;padding:12px 14px;font-size:15px;line-height:1.9;color:#374151;min-height:64px;}
+.narr-bar{display:flex;align-items:center;gap:10px;background:#f5f3ff;border:2px solid #ddd6fe;border-radius:12px;padding:8px 10px;margin:6px 0 8px;}
+.narr-btn{flex-shrink:0;padding:9px 14px;border:none;border-radius:20px;background:#7c3aed;color:#fff;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;}
+.narr-track{flex:1;height:8px;background:#ede9fe;border-radius:4px;overflow:hidden;}
+#narr-prog{height:100%;width:0;background:#a78bfa;transition:width .4s;}
+.narr-credit{font-size:10px;color:#9ca3af;text-align:right;margin-top:-4px;margin-bottom:4px;}
+.fig-pop-wrap{position:relative;max-width:420px;margin:0 auto;}
+.fig-pop{position:absolute;transform:translate(-50%,-50%) scale(0);background:#fff;border:3px solid;border-radius:12px;padding:6px 12px;font-size:17px;font-weight:700;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.15);pointer-events:none;opacity:0;}
+.fig-pop.show{animation:popin .35s cubic-bezier(.3,1.6,.6,1) forwards;}
+@keyframes popin{0%{transform:translate(-50%,-50%) scale(0);opacity:0}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.telop{min-height:28px;line-height:1.5;text-align:center;font-size:15px;font-weight:700;color:#1f2937;background:#fef9c3;border-radius:8px;padding:6px 10px;margin:4px 0;opacity:0;transition:opacity .3s;}
+.telop.on{opacity:1;}
 </style>
 </head>
 <body>
@@ -329,6 +340,9 @@ details:not([open])>summary::before{content:'▶ ';}
 <div class="card">
   <div class="card-title">💡 例題1：辺の比から三角比を求める</div>
   <p class="explain" style="margin-bottom:6px;">次の直角三角形ABCについて，sin A，cos A，tan A を求めなさい。</p>
+  <div class="narr-bar"><button id="narr-btn" class="narr-btn" onclick="narrToggle()">▶ 音声で解説を聞く</button><div class="narr-track"><div id="narr-prog"></div></div></div>
+  <div class="narr-credit">音声：VOICEVOX:四国めたん</div>
+  <div class="fig-pop-wrap">
   <svg id="ex1-svg" class="tri-svg" viewBox="0 0 380 250" role="img" aria-label="直角三角形ABC">
     <polygon points="50,200 290,200 290,40" fill="#faf7ff"/>
     <g class="side" data-side="adj"><line x1="50" y1="200" x2="290" y2="200" stroke="#2563eb" stroke-width="6" stroke-linecap="round"/>
@@ -341,13 +355,16 @@ details:not([open])>summary::before{content:'▶ ';}
     <path d="M 50,200 L 92,200 A 42 42 0 0 0 84.9,176.7 Z" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
     <text x="28" y="214" class="vtx">A</text><text x="298" y="220" class="vtx">C</text><text x="298" y="40" class="vtx">B</text>
   </svg>
+    <div id="ex1-pop" class="fig-pop"></div>
+  </div>
+  <div id="ex1-telop" class="telop"></div>
   <div class="ex-steps">
     <button class="ex-step" data-k="0" onclick="ex1Step(0)">① 斜辺は？</button>
     <button class="ex-step" data-k="1" onclick="ex1Step(1)">② 対辺は？</button>
     <button class="ex-step" data-k="2" onclick="ex1Step(2)">③ 隣辺は？</button>
     <button class="ex-step" data-k="3" onclick="ex1Step(3)">④ 答え</button>
   </div>
-  <div id="ex1-explain" class="ex-explain">上のボタンを①から順に押してみよう。図の辺が光って，説明が出てきます。</div>
+  <div id="ex1-explain" class="ex-explain">「▶ 音声で解説を聞く」を押すか，①から順にボタンを押してみよう。図の辺が光って，説明が出てきます。</div>
 </div>
 
 
@@ -560,11 +577,7 @@ function renderIntro(){
 // ===== EXAMPLE レンダリング =====
 function renderExample(){
   waitKatex(()=>{
-    document.getElementById('ex1-solution').innerHTML =
-      '【解】角 A に対して：斜辺＝5，対辺＝3，隣辺＝4<br>' +
-      K('\\sin A = \\dfrac{3}{5}') + '　　' +
-      K('\\cos A = \\dfrac{4}{5}') + '　　' +
-      K('\\tan A = \\dfrac{3}{4}');
+    // 例題1の答えは図と音声つきの説明（EX1 / EX1_NARR）に移動
     document.getElementById('ex2-val').innerHTML =
       K('10 \\times \\sin 30° = 10 \\times \\dfrac{1}{2} = 5');
   });
@@ -997,10 +1010,57 @@ const EX1=[
   {hl:['adj'],t:'<b style="color:#2563eb">隣辺</b>は，角Aの<b>となり</b>にある辺（斜辺ではない方）。<br>→ 辺AC ＝ <b style="color:#2563eb">4</b>'},
   {hl:['hyp','opp','adj'],t:'定義にあてはめます。<br>sin A ＝ <span class="frac"><span class="num" style="color:#dc2626">3</span><span class="den" style="color:#7c3aed">5</span></span>　　cos A ＝ <span class="frac"><span class="num" style="color:#2563eb">4</span><span class="den" style="color:#7c3aed">5</span></span>　　tan A ＝ <span class="frac"><span class="num" style="color:#dc2626">3</span><span class="den" style="color:#2563eb">4</span></span>'}
 ];
-function ex1Step(k){
+function ex1Step(k,fromNarr){
+  if(!fromNarr){narrStop(false);document.getElementById('ex1-pop').classList.remove('show');document.getElementById('ex1-telop').classList.remove('on');}
   document.querySelectorAll('.ex-step').forEach(b=>{const i=+b.dataset.k;b.classList.toggle('active',i===k);if(i<k)b.classList.add('seen');});
   document.querySelectorAll('#ex1-svg .side').forEach(g=>{const on=EX1[k].hl.includes(g.dataset.side);g.classList.toggle('dim',!on);g.classList.toggle('glow',on&&k<3);});
   document.getElementById('ex1-explain').innerHTML=EX1[k].t;
+}
+
+// ===== 音声解説（VOICEVOX:四国めたん）に合わせて図とポップを動かす =====
+const EX1_NARR=[
+ {k:-1,hl:['hyp','opp','adj'],t:'この直角三角形で、sin A・cos A・tan A を求めます。',s:'この直角三角形で、サインエー、コサインエー、タンジェントエーを求めます。',pop:null},
+ {k:0,hl:['hyp'],t:'まず斜辺をさがします。斜辺は、直角の向かいにある一番長いななめの辺です。',s:'まず、斜辺をさがします。斜辺は、直角の向かいにある、一番長いななめのへんです。',pop:{x:112,y:56,c:'#7c3aed',h:'斜辺'}},
+ {k:0,hl:['hyp'],t:'この三角形では辺ABで、長さは5です。',s:'この三角形では、へんエービーで、長さは5です。',pop:{x:112,y:56,c:'#7c3aed',h:'斜辺＝<b>5</b>'}},
+ {k:1,hl:['opp'],t:'次は対辺です。対辺は、角Aの向かい側にある辺です。',s:'次は、たいへんです。たいへんは、かくエーの、向かい側にあるへんです。',pop:{x:232,y:140,c:'#dc2626',h:'対辺'}},
+ {k:1,hl:['opp'],t:'辺BCで、長さは3です。',s:'へんビーシーで、長さは3です。',pop:{x:232,y:140,c:'#dc2626',h:'対辺＝<b>3</b>'}},
+ {k:2,hl:['adj'],t:'最後に隣辺です。角Aのとなりにある、斜辺ではない方の辺です。',s:'最後に、りんぺんです。かくエーのとなりにある、斜辺ではない方のへんです。',pop:{x:178,y:176,c:'#2563eb',h:'隣辺'}},
+ {k:2,hl:['adj'],t:'辺ACで、長さは4です。',s:'へんエーシーで、長さは4です。',pop:{x:178,y:176,c:'#2563eb',h:'隣辺＝<b>4</b>'}},
+ {k:3,hl:['opp','hyp'],t:'定義にあてはめます。sin A は対辺÷斜辺なので、5分の3。',s:'では、定義にあてはめます。サインエーは、たいへん わる 斜辺 なので、5分の3。',pop:{x:105,y:52,c:'#374151',h:'sin A ＝ <span class="frac"><span class="num" style="color:#dc2626">3</span><span class="den" style="color:#7c3aed">5</span></span>'}},
+ {k:3,hl:['adj','hyp'],t:'cos A は隣辺÷斜辺なので、5分の4。',s:'コサインエーは、りんぺん わる 斜辺 なので、5分の4。',pop:{x:105,y:52,c:'#374151',h:'cos A ＝ <span class="frac"><span class="num" style="color:#2563eb">4</span><span class="den" style="color:#7c3aed">5</span></span>'}},
+ {k:3,hl:['opp','adj'],t:'tan A は対辺÷隣辺なので、4分の3です。',s:'タンジェントエーは、たいへん わる りんぺん なので、よんぶんの3です。',pop:{x:105,y:52,c:'#374151',h:'tan A ＝ <span class="frac"><span class="num" style="color:#dc2626">3</span><span class="den" style="color:#2563eb">4</span></span>'}}
+];
+const NV={i:-1,au:null,playing:false};
+function narrShow(i){
+  const n=EX1_NARR[i];
+  if(n.k>=0) ex1Step(n.k,true);
+  document.querySelectorAll('#ex1-svg .side').forEach(g=>{const on=n.hl.includes(g.dataset.side);g.classList.toggle('dim',!on);g.classList.toggle('glow',on&&n.hl.length<3);});
+  const pop=document.getElementById('ex1-pop');
+  if(n.pop){pop.style.left=(n.pop.x/380*100)+'%';pop.style.top=(n.pop.y/250*100)+'%';pop.style.borderColor=n.pop.c;pop.style.color=n.pop.c;pop.innerHTML=n.pop.h;
+    pop.classList.remove('show');void pop.offsetWidth;pop.classList.add('show');}
+  else pop.classList.remove('show');
+  const tel=document.getElementById('ex1-telop');tel.textContent=n.t;tel.classList.add('on');
+  document.getElementById('narr-prog').style.width=((i+1)/EX1_NARR.length*100)+'%';
+}
+function narrPlay(i){
+  if(i>=EX1_NARR.length){narrStop(true);return;}
+  NV.i=i;narrShow(i);
+  const au=new Audio('audio/tr01_ex1_'+i+'.mp3');NV.au=au;
+  const next=()=>{if(NV.playing)setTimeout(()=>narrPlay(i+1),350);};
+  au.onended=next;au.onerror=()=>setTimeout(next,2500);
+  au.play().catch(()=>setTimeout(next,2500));
+}
+function narrToggle(){
+  const b=document.getElementById('narr-btn');
+  if(NV.playing){NV.playing=false;if(NV.au)NV.au.pause();b.innerHTML='▶ つづきを聞く';return;}
+  NV.playing=true;b.innerHTML='⏸ 一時停止';
+  if(NV.au&&NV.i>=0&&!NV.au.ended&&NV.au.currentTime>0){NV.au.play();return;}
+  narrPlay(NV.i>=0&&NV.i<EX1_NARR.length-1?NV.i+1:0);
+}
+function narrStop(done){
+  NV.playing=false;if(NV.au){NV.au.onended=null;NV.au.pause();}
+  const b=document.getElementById('narr-btn');b.innerHTML=done?'↺ もう一度聞く':'▶ 音声で解説を聞く';
+  if(done){NV.i=-1;}
 }
 
 window.addEventListener('load', ()=>{ setTriMode('name'); });
