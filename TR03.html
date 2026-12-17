@@ -92,6 +92,7 @@ body{font-family:'BIZ UDPGothic',sans-serif;background:#f5f3ff;color:#1e1b4b;min
 .tri-table tr:nth-child(even) td{background:#faf5ff;}
 .tri-table .row-label{font-weight:700;color:#5b21b6;background:#f5f3ff !important;}
 </style>
+<script src="narr-lib.js"></script>
 </head>
 <body>
 
@@ -293,13 +294,10 @@ body{font-family:'BIZ UDPGothic',sans-serif;background:#f5f3ff;color:#1e1b4b;min
 <div class="card">
   <div class="card-title">💡 例題1：斜辺と角度がある → sin を使う</div>
   <p class="explain" style="margin-bottom:8px;">
-    下の図のように，屋根の長さ AB が 8 m，∠BAC＝30° のとき，高さ AC を求めなさい。
+    下の図のように，屋根の長さ AB が 8 m，∠ABC＝30° のとき，高さ AC を求めなさい。
   </p>
-  <div class="fig-wrap"><canvas id="c-ex1" width="200" height="160"></canvas></div>
-  <div class="point-box">
-    <div class="label">【考え方】角 B から見て，斜辺 AB がわかっていて，対辺（高さ）AC を求めたい → sin</div>
-    <p class="explain" style="font-size:14px;line-height:2.4;" id="ex1-sol"></p>
-  </div>
+  <div id="ex1"></div>
+  <p id="ex1-sol" style="display:none"></p>
   <div class="hint-box">
     <div class="label">💡 公式の使い方</div>
     斜辺 × sin θ ＝ 対辺（高さ）<br>
@@ -330,13 +328,10 @@ body{font-family:'BIZ UDPGothic',sans-serif;background:#f5f3ff;color:#1e1b4b;min
 <div class="card">
   <div class="card-title">💡 例題2：底辺と角度がある → tan を使う</div>
   <p class="explain" style="margin-bottom:8px;">
-    下の図のように，地面からの水平距離 BC が 20 m，仰角 ∠ACB＝60° のとき，高さ AC を求めなさい。
+    下の図のように，地面からの水平距離 BC が 20 m，仰角 ∠ABC＝60° のとき，高さ AC を求めなさい。
   </p>
-  <div class="fig-wrap"><canvas id="c-ex2" width="200" height="160"></canvas></div>
-  <div class="point-box">
-    <div class="label">【考え方】角 C から見て，隣辺 BC がわかっていて，対辺（高さ）AC を求めたい → tan</div>
-    <p class="explain" style="font-size:14px;line-height:2.4;" id="ex2-sol"></p>
-  </div>
+  <div id="ex2"></div>
+  <p id="ex2-sol" style="display:none"></p>
 </div>
 
 <!-- ミニテスト2 -->
@@ -365,11 +360,8 @@ body{font-family:'BIZ UDPGothic',sans-serif;background:#f5f3ff;color:#1e1b4b;min
     下の図のように，ロープの長さ AB が 10 m，∠ABC＝37° のとき，水平距離 BC を求めなさい。<br>
     <span style="font-size:12px;color:#6b7280;">sin 37°＝0.6018，cos 37°＝0.7986，tan 37°＝0.7536</span>
   </p>
-  <div class="fig-wrap"><canvas id="c-ex3" width="200" height="160"></canvas></div>
-  <div class="point-box">
-    <div class="label">【考え方】角 B から見て，斜辺 AB がわかっていて，隣辺（底辺）BC を求めたい → cos</div>
-    <p class="explain" style="font-size:14px;line-height:2.4;" id="ex3-sol"></p>
-  </div>
+  <div id="ex3"></div>
+  <p id="ex3-sol" style="display:none"></p>
 </div>
 
 <!-- ミニテスト3 -->
@@ -993,5 +985,52 @@ window.addEventListener('load',()=>{
 });
 </script>
 <script src="https://realizefield.github.io/gamba-kounin-seito/gamba-ai.js" defer></script>
+<script>
+/* ===== 例題：音声解説＋ポップ（VOICEVOX:四国めたん） ===== */
+(function(){
+const T=NARR.tri, Fr=(n,d,c)=>`<span class="frac" style="color:${c||'inherit'}"><span class="num">${n}</span><span class="den">${d}</span></span>`;
+const V={th:'B',rt:'C',top:'A'}, P={x:24,y:14};
+const stp=['① 使う三角比','② 式を立てる','③ 計算する'];
+/* 例題1 */
+const e1=o=>T(Object.assign({deg:30,lab:{hyp:'8 m',opp:'AC=?'},theta:'30°',vtx:V},o));
+NARR.mount('ex1',{audio:'audio/tr03_ex1_',fig:el=>el.innerHTML=e1({}),
+  steps:[
+   {label:stp[0],html:'角Bから見て，<b style="color:#7c3aed">斜辺</b>ABがわかり，<b style="color:#dc2626">対辺</b>ACを求めたい → <b>sin</b>',show:el=>el.innerHTML=e1({hl:['hyp','opp']})},
+   {label:stp[1],html:'斜辺 × sin θ ＝ 対辺 より<br>AC ＝ 8 × sin 30°',show:el=>el.innerHTML=e1({hl:['hyp','opp']})},
+   {label:stp[2],html:'AC ＝ 8 × '+Fr('1','2')+' ＝ <b style="color:#dc2626">4 m</b>',show:el=>el.innerHTML=e1({hl:['opp'],lab:{hyp:'8 m',opp:'4 m'}})}],
+  segs:[
+   {k:0,t:'わかっているのは 斜辺AB＝8m と 角B＝30°。求めたいのは高さACです。',s:'わかっているのは、斜辺エービーが8メートルと、かくビーが30度。求めたいのは、高さエーシーです。',show:el=>el.innerHTML=e1({}),pop:{...P,c:'#374151',h:'斜辺 8 m・30°'}},
+   {k:0,t:'角Bから見ると，ACは向かい側の対辺。斜辺と対辺を使うのは sin です。',s:'かくビーから見ると、エーシーは向かい側の、たいへんです。斜辺とたいへんを使うのは、サインです。',show:el=>el.innerHTML=e1({hl:['hyp','opp']}),pop:{...P,c:'#dc2626',h:'sin ＝ '+Fr('対辺','斜辺')}},
+   {k:1,t:'斜辺 × sin 30° ＝ 対辺 なので，AC ＝ 8 × sin 30°。',s:'斜辺 かける サイン30度 が たいへん なので、エーシーは、8 かける サイン30度です。',show:el=>el.innerHTML=e1({hl:['hyp','opp']}),pop:{...P,c:'#7c3aed',h:'AC ＝ 8 × sin 30°'}},
+   {k:2,t:'sin 30° ＝ 1/2 だから，AC ＝ 8 × 1/2 ＝ 4m です。',s:'サイン30度は2分の1だから、エーシーは、8 かける 2分の1 で、4メートルです。',show:el=>el.innerHTML=e1({hl:['opp'],lab:{hyp:'8 m',opp:'4 m'}}),pop:{...P,c:'#dc2626',h:'AC ＝ 4 m'}}
+  ]});
+/* 例題2 */
+const e2=o=>T(Object.assign({deg:60,lab:{adj:'20 m',opp:'AC=?'},theta:'60°',vtx:V},o));
+NARR.mount('ex2',{audio:'audio/tr03_ex2_',fig:el=>el.innerHTML=e2({}),
+  steps:[
+   {label:stp[0],html:'角Bから見て，<b style="color:#2563eb">隣辺</b>BCがわかり，<b style="color:#dc2626">対辺</b>ACを求めたい → <b>tan</b>',show:el=>el.innerHTML=e2({hl:['adj','opp']})},
+   {label:stp[1],html:'隣辺 × tan θ ＝ 対辺 より<br>AC ＝ 20 × tan 60°',show:el=>el.innerHTML=e2({hl:['adj','opp']})},
+   {label:stp[2],html:'AC ＝ 20 × √3 ＝ <b style="color:#dc2626">20√3 m</b>',show:el=>el.innerHTML=e2({hl:['opp'],lab:{adj:'20 m',opp:'20√3 m'}})}],
+  segs:[
+   {k:0,t:'わかっているのは 底辺BC＝20m と 角B＝60°。求めたいのは高さACです。',s:'わかっているのは、底辺ビーシーが20メートルと、かくビーが60度。求めたいのは、高さエーシーです。',show:el=>el.innerHTML=e2({}),pop:{...P,c:'#374151',h:'底辺 20 m・60°'}},
+   {k:0,t:'角Bから見ると，BCは隣辺，ACは対辺。対辺と隣辺を使うのは tan です。',s:'かくビーから見ると、ビーシーはりんぺん、エーシーはたいへんです。たいへんとりんぺんを使うのは、タンジェントです。',show:el=>el.innerHTML=e2({hl:['adj','opp']}),pop:{...P,c:'#059669',h:'tan ＝ '+Fr('対辺','隣辺')}},
+   {k:1,t:'隣辺 × tan 60° ＝ 対辺 なので，AC ＝ 20 × tan 60°。',s:'りんぺん かける タンジェント60度 が たいへん なので、エーシーは、20 かける タンジェント60度です。',show:el=>el.innerHTML=e2({hl:['adj','opp']}),pop:{...P,c:'#7c3aed',h:'AC ＝ 20 × tan 60°'}},
+   {k:2,t:'tan 60° ＝ √3 だから，AC ＝ 20√3 m です。',s:'タンジェント60度はルート3だから、エーシーは、20ルート3メートルです。',show:el=>el.innerHTML=e2({hl:['opp'],lab:{adj:'20 m',opp:'20√3 m'}}),pop:{...P,c:'#dc2626',h:'AC ＝ 20√3 m'}}
+  ]});
+/* 例題3 */
+const e3=o=>T(Object.assign({deg:37,lab:{hyp:'10 m',adj:'BC=?'},theta:'37°',vtx:V},o));
+NARR.mount('ex3',{audio:'audio/tr03_ex3_',fig:el=>el.innerHTML=e3({}),
+  steps:[
+   {label:stp[0],html:'角Bから見て，<b style="color:#7c3aed">斜辺</b>ABがわかり，<b style="color:#2563eb">隣辺</b>BCを求めたい → <b>cos</b>',show:el=>el.innerHTML=e3({hl:['hyp','adj']})},
+   {label:stp[1],html:'斜辺 × cos θ ＝ 隣辺 より<br>BC ＝ 10 × cos 37°',show:el=>el.innerHTML=e3({hl:['hyp','adj']})},
+   {label:stp[2],html:'表より cos 37° ＝ 0.7986<br>BC ＝ 10 × 0.7986 ＝ 7.986 ≒ <b style="color:#2563eb">8.0 m</b>',show:el=>el.innerHTML=e3({hl:['adj'],lab:{hyp:'10 m',adj:'約 8.0 m'}})}],
+  segs:[
+   {k:0,t:'わかっているのは 斜辺AB＝10m と 角B＝37°。求めたいのは底辺BCです。',s:'わかっているのは、斜辺エービーが10メートルと、かくビーが37度。求めたいのは、底辺ビーシーです。',show:el=>el.innerHTML=e3({}),pop:{...P,c:'#374151',h:'斜辺 10 m・37°'}},
+   {k:0,t:'BCは角Bのとなりの隣辺。斜辺と隣辺を使うのは cos です。',s:'ビーシーは、かくビーのとなりの、りんぺんです。斜辺とりんぺんを使うのは、コサインです。',show:el=>el.innerHTML=e3({hl:['hyp','adj']}),pop:{...P,c:'#2563eb',h:'cos ＝ '+Fr('隣辺','斜辺')}},
+   {k:1,t:'斜辺 × cos 37° ＝ 隣辺 なので，BC ＝ 10 × cos 37°。',s:'斜辺 かける コサイン37度 が りんぺん なので、ビーシーは、10 かける コサイン37度です。',show:el=>el.innerHTML=e3({hl:['hyp','adj']}),pop:{...P,c:'#7c3aed',h:'BC ＝ 10 × cos 37°'}},
+   {k:2,t:'表から cos 37° ＝ 0.7986。BC ＝ 10 × 0.7986 ＝ 7.986，およそ 8.0m です。',s:'表から、コサイン37度は、0.7986。ビーシーは、10 かける 0.7986 で、7.986。およそ8.0メートルです。',show:el=>el.innerHTML=e3({hl:['adj'],lab:{hyp:'10 m',adj:'約 8.0 m'}}),pop:{...P,c:'#2563eb',h:'BC ≒ 8.0 m'}}
+  ]});
+})();
+</script>
 </body>
 </html>
