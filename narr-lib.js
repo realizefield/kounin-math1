@@ -64,7 +64,7 @@
        (lab.opp?`<text x="${f1(R.x+12)}" y="${f1((R.y+T.y)/2+4)}" font-size="22" font-weight="700" fill="${C.opp}">${lab.opp}</text>`:'')+
        (tag?`<text x="${f1(R.x+12)}" y="${f1((R.y+T.y)/2+(lab.opp?24:4))}" font-size="13" font-weight="700" fill="${C.opp}">対辺</text>`:'')+`</g>`;
     g+=`<g class="${cls('hyp')}" data-side="hyp">${ln(P,T,C.hyp)}`+
-       (lab.hyp?`<text x="${f1(hm.x+nx*22)}" y="${f1(hm.y+ny*22+8)}" text-anchor="middle" font-size="22" font-weight="700" fill="${C.hyp}">${lab.hyp}</text>`:'')+
+       (lab.hyp?`<text x="${f1(hm.x+nx*(22+Math.max(0,String(lab.hyp).length-3)*6*Math.abs(nx)))}" y="${f1(hm.y+ny*22+8)}" text-anchor="middle" font-size="22" font-weight="700" fill="${C.hyp}">${lab.hyp}</text>`:'')+
        (tag?`<text x="${f1(hm.x+nx*(lab.hyp?22:16)-Math.cos(r)*46)}" y="${f1(hm.y+ny*(lab.hyp?22:16)+Math.sin(r)*46+5)}" text-anchor="middle" font-size="13" font-weight="700" fill="${C.hyp}" transform="rotate(${f1(ang)},${f1(hm.x+nx*(lab.hyp?22:16)-Math.cos(r)*46)},${f1(hm.y+ny*(lab.hyp?22:16)+Math.sin(r)*46+5)})">斜辺</text>`:'')+`</g>`;
     g+=`<polyline points="${f1(R.x-16)},${f1(R.y)} ${f1(R.x-16)},${f1(R.y-16)} ${f1(R.x)},${f1(R.y-16)}" fill="none" stroke="#6b7280" stroke-width="2"/>`;
     const rr=38, e={x:P.x+rr*Math.cos(r),y:P.y-rr*Math.sin(r)};

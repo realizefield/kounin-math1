@@ -84,6 +84,7 @@ body{font-family:'BIZ UDPGothic',sans-serif;background:#f5f3ff;color:#1e1b4b;min
 /* ステップ区切り */
 .step-divider{background:#ede9fe;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:700;color:#5b21b6;margin:14px 0 8px;}
 </style>
+<script src="narr-lib.js"></script>
 </head>
 <body>
 
@@ -187,7 +188,7 @@ body{font-family:'BIZ UDPGothic',sans-serif;background:#f5f3ff;color:#1e1b4b;min
     このとき，∠ABC の大きさとして最も適切なものを選べ。<br>
     <span style="font-size:12px;color:#6b7280;">（三角比の表を使うこと）</span>
   </div>
-  <div class="fig-wrap"><canvas id="c-exA" width="220" height="170"></canvas></div>
+  <div id="exA"></div><canvas id="c-exA" width="1" height="1" style="display:none"></canvas>
 
   <div style="margin:10px 0;">
     <div style="font-size:12px;color:#5b21b6;font-weight:700;margin-bottom:4px;">📋 三角比の表</div>
@@ -221,7 +222,7 @@ body{font-family:'BIZ UDPGothic',sans-serif;background:#f5f3ff;color:#1e1b4b;min
     BC＝5 m，∠ABC＝90°，∠ACB＝57° のとき，<br>
     <b>イルカと花子さんの距離 AC を求める式</b>はどれか。
   </div>
-  <div class="fig-wrap"><canvas id="c-exB" width="260" height="180"></canvas></div>
+  <div id="exB"></div><canvas id="c-exB" width="1" height="1" style="display:none"></canvas>
   <div class="point-box">
     <div class="label">【考え方】</div>
     <p class="explain" style="font-size:13px;line-height:2.4;">
@@ -941,5 +942,27 @@ window.addEventListener('load',()=>{
 });
 </script>
 <script src="https://realizefield.github.io/gamba-kounin-seito/gamba-ai.js" defer></script>
+<script>
+/* ===== 例題：音声解説＋ポップ（VOICEVOX:四国めたん） ===== */
+(function(){
+const T=NARR.tri, Fr=(n,d)=>`<span class="frac"><span class="num">${n}</span><span class="den">${d}</span></span>`;
+const V={th:'B',rt:'C',top:'A'}, P={x:24,y:14};
+const fa=o=>T(Object.assign({deg:18.43,lab:{opp:'10 m',adj:'30 m'},theta:'?',vtx:V,H:230},o));
+NARR.mount('exA',{audio:'audio/tr042_exA_',fig:el=>el.innerHTML=fa({}),
+  steps:[
+   {label:'① 使う三角比',html:'∠ABCから見て，<b style="color:#dc2626">対辺</b>AC＝10，<b style="color:#2563eb">隣辺</b>BC＝30 がわかっている → <b style="color:#059669">tan</b>',show:el=>el.innerHTML=fa({hl:['opp','adj']})},
+   {label:'② tanの値',html:'tan ∠ABC ＝ '+Fr('10','30')+' ＝ 0.333…',show:el=>el.innerHTML=fa({hl:['opp','adj']})},
+   {label:'③ 表で探す',html:'tan 18°＝0.3249 ＜ <b>0.333…</b> ＜ tan 19°＝0.3443<br>よって <b style="color:#7c3aed">18°以上 19°未満</b>',show:el=>el.innerHTML=fa({hl:['opp','adj']})}],
+  segs:[
+   {k:0,t:'わかっているのは 高さAC＝10m と 水平距離BC＝30m。角Bの大きさを求めます。',s:'わかっているのは、高さエーシーが10メートルと、水平距離ビーシーが30メートル。かくビーの大きさを求めます。',show:el=>el.innerHTML=fa({}),pop:{...P,c:'#374151',h:'AC＝10 m・BC＝30 m'}},
+   {k:0,t:'角Bから見ると，ACは対辺，BCは隣辺。対辺と隣辺を使うのは tan です。',s:'かくビーから見ると、エーシーはたいへん、ビーシーはりんぺんです。たいへんとりんぺんを使うのは、タンジェントです。',show:el=>el.innerHTML=fa({hl:['opp','adj']}),pop:{...P,c:'#059669',h:'tan ＝ '+Fr('対辺','隣辺')}},
+   {k:1,t:'tan∠ABC ＝ 10÷30 ＝ 0.333… です。',s:'タンジェント、かくビーは、10 わる 30 で、0.333です。',show:el=>el.innerHTML=fa({hl:['opp','adj']}),pop:{...P,c:'#059669',h:'tan B ＝ '+Fr('10','30')+' ＝ 0.333…'}},
+   {k:2,t:'表の tan の列で 0.333… をさがすと，18°の 0.3249 と 19°の 0.3443 の間です。',s:'表のタンジェントの列で、0.333をさがすと、18度の0.3249と、19度の0.3443の、あいだにあります。',show:el=>el.innerHTML=fa({hl:['opp','adj']}),pop:{...P,c:'#374151',h:'0.3249 ＜ 0.333… ＜ 0.3443'}},
+   {k:2,t:'だから 角B は 18°以上 19°未満 です。',s:'だから、かくビーは、18度以上、19度未満です。',show:el=>el.innerHTML=fa({hl:['opp','adj']}),pop:{...P,c:'#7c3aed',h:'18° ≦ B ＜ 19°'}}
+  ]});
+NARR.sideEx('exB',{deg:57,V:{th:'C',rt:'B',top:'A'},audio:'audio/tr042_exB_',known:{side:'adj',name:'BC',val:'5 m',say:'5メートル',num:'5',numSay:'5'},ask:{side:'hyp',name:'AC'},
+  result:{val:'5÷cos 57°',html:'AC ＝ 5 ÷ cos 57° ＝ <b style="color:#7c3aed">5 × '+Fr('1','cos 57°')+'</b>',t:'わり算は逆数のかけ算になおせるので，AC ＝ 5 × 1/cos 57° とも書けます。',s:'わり算は、逆数のかけ算になおせるので、エーシーは、5 かける コサイン57度ぶんの1、とも書けます。'}});
+})();
+</script>
 </body>
 </html>
