@@ -62,6 +62,7 @@ body{font-family:'BIZ UDPGothic',sans-serif;background:#f0fdf4;color:#14532d;min
 .area-cell{background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:10px 8px;text-align:center;font-size:12px}
 .area-cell .ac-label{color:#b91c1c;font-weight:700;font-size:11px;margin-bottom:4px}
 </style>
+<script src="narr-lib.js"></script>
 </head>
 <body>
 
@@ -185,7 +186,7 @@ body{font-family:'BIZ UDPGothic',sans-serif;background:#f0fdf4;color:#14532d;min
       <div class="prob-label">問題</div>
       <div id="ex1-q"></div>
     </div>
-    <div class="fig-wrap"><canvas id="cv-ex1" width="220" height="160"></canvas></div>
+    <div id="ex1n"></div><canvas id="cv-ex1" width="1" height="1" style="display:none"></canvas>
     <button class="ans-btn" onclick="toggleAns('ex1-ans')">解答を見る</button>
     <div class="ans-body" id="ex1-ans">
       <div class="step-box" id="ex1-s1"></div>
@@ -199,7 +200,7 @@ body{font-family:'BIZ UDPGothic',sans-serif;background:#f0fdf4;color:#14532d;min
       <div class="prob-label">問題</div>
       <div id="ex2-q"></div>
     </div>
-    <div class="fig-wrap"><canvas id="cv-ex2" width="220" height="160"></canvas></div>
+    <div id="ex2n"></div><canvas id="cv-ex2" width="1" height="1" style="display:none"></canvas>
     <button class="ans-btn" onclick="toggleAns('ex2-ans')">解答を見る</button>
     <div class="ans-body" id="ex2-ans">
       <div class="step-box" id="ex2-s1"></div>
@@ -671,6 +672,60 @@ window.addEventListener('load', () => {
   buildQuiz(CHECK, 'check-area', 'cp-fill', 'cp-label', ()=>checkDone, v=>{checkDone=v;},
     () => { document.getElementById('pass-btn').style.display = 'block'; });
 });
+</script>
+<script>
+/* ===== 例題：音声解説＋ポップ（VOICEVOX:四国めたん） ===== */
+(function(){
+const Fr=(n,d)=>`<span class="frac"><span class="num">${n}</span><span class="den">${d}</span></span>`;
+function g2(o){
+  const d=Math.PI/180,a=o.ang*d,P={x:0,y:0},Q={x:o.s1,y:0},R={x:o.s2*Math.cos(a),y:-o.s2*Math.sin(a)};
+  const xs=[P.x,Q.x,R.x],ys=[P.y,Q.y,R.y],minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=0;
+  const W=380,H=250,s=Math.min((W-150)/(maxx-minx),(H-90)/(maxy-miny)),ox=(W-(maxx-minx)*s)/2-minx*s,oy=H-48;
+  const p=v=>({x:v.x*s+ox,y:v.y*s+oy}),pP=p(P),pQ=p(Q),pR=p(R),f=v=>v.toFixed(1);
+  const on=k=>!o.hl||o.hl.includes(k), op=k=>on(k)?1:.15;
+  const G={x:(pP.x+pQ.x+pR.x)/3,y:(pP.y+pQ.y+pR.y)/3};
+  const out=(u,v,dd)=>{const m={x:(u.x+v.x)/2,y:(u.y+v.y)/2},vx=m.x-G.x,vy=m.y-G.y,L=Math.hypot(vx,vy);return {x:m.x+vx/L*dd,y:m.y+vy/L*dd};};
+  const ln=(u,v,c,k)=>`<line x1="${f(u.x)}" y1="${f(u.y)}" x2="${f(v.x)}" y2="${f(v.y)}" stroke="${c}" stroke-width="6" stroke-linecap="round" opacity="${op(k)}"/>`;
+  const tx=(q,t,c,k,sz)=>`<text x="${f(q.x)}" y="${f(q.y+7)}" text-anchor="middle" font-size="${sz||19}" font-weight="700" fill="${c}" opacity="${op(k)}">${t}</text>`;
+  let g=`<polygon points="${f(pP.x)},${f(pP.y)} ${f(pQ.x)},${f(pQ.y)} ${f(pR.x)},${f(pR.y)}" fill="#faf7ff"/>`;
+  if(o.area) g=`<polygon points="${f(pP.x)},${f(pP.y)} ${f(pQ.x)},${f(pQ.y)} ${f(pR.x)},${f(pR.y)}" fill="#bbf7d0"/>`;
+  if(o.h){const F={x:pR.x,y:pP.y};
+    if(F.x<pP.x) g+=`<line x1="${f(F.x-6)}" y1="${f(F.y)}" x2="${f(pP.x)}" y2="${f(pP.y)}" stroke="#9ca3af" stroke-width="2" stroke-dasharray="5 4"/>`;
+    g+=`<line x1="${f(pR.x)}" y1="${f(pR.y)}" x2="${f(F.x)}" y2="${f(F.y)}" stroke="#059669" stroke-width="3" stroke-dasharray="6 4"/>`+
+       `<polyline points="${f(F.x+(F.x<pP.x?10:-10))},${f(F.y)} ${f(F.x+(F.x<pP.x?10:-10))},${f(F.y-10)} ${f(F.x)},${f(F.y-10)}" fill="none" stroke="#059669" stroke-width="1.5"/>`+
+       (F.x<pP.x?`<text x="${f(F.x)}" y="${f(F.y+24)}" text-anchor="middle" font-size="15" font-weight="700" fill="#059669">高さ＝${o.h}</text>`:`<text x="${f(F.x+8)}" y="${f(pR.y+(F.y-pR.y)*.3+6)}" font-size="15" font-weight="700" fill="#059669">高さ</text><text x="${f(F.x+8)}" y="${f(pR.y+(F.y-pR.y)*.3+26)}" font-size="15" font-weight="700" fill="#059669">${o.h}</text>`);}
+  g+=ln(pP,pQ,'#2563eb','s1')+ln(pP,pR,'#2563eb','s2')+ln(pQ,pR,'#9ca3af','op');
+  const r=34,e={x:pP.x+r*Math.cos(-a),y:pP.y+r*Math.sin(-a)};
+  g+=`<path d="M${f(pP.x)},${f(pP.y)} L${f(pP.x+r)},${f(pP.y)} A${r} ${r} 0 0 0 ${f(e.x)},${f(e.y)}Z" fill="#fde68a" stroke="#d97706" stroke-width="2" opacity="${op('ang')}"/>`;
+  const m=-a/2; g+=tx({x:pP.x+(r+22)*Math.cos(m),y:pP.y+(r+22)*Math.sin(m)},o.ang+'°','#b45309','ang',16);
+  g+=tx(out(pP,pQ,22),o.L.s1,'#2563eb','s1')+tx(out(pP,pR,26),o.L.s2,'#2563eb','s2')+tx(out(pQ,pR,30),o.L.op,'#dc2626','op');
+  const vl=(v,t)=>{const vx=v.x-G.x,vy=v.y-G.y,L=Math.hypot(vx,vy);return `<text x="${f(v.x+vx/L*20)}" y="${f(v.y+vy/L*20+7)}" text-anchor="middle" font-size="19" font-weight="700" fill="#1f2937">${t}</text>`;};
+  g+=vl(pP,o.N.P)+vl(pQ,o.N.Q)+vl(pR,o.N.R);
+  return `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
+}
+const P={x:24,y:12}, PR={x:70,y:12}, TH={theme:'#16a34a',theme2:'#dcfce7',theme3:'#f0fdf4'};
+const e1=o=>g2(Object.assign({ang:60,s1:8,s2:5,N:{P:'A',Q:'B',R:'C'},L:{s1:'c＝8 cm',s2:'b＝5 cm',op:''}},o));
+NARR.mount('ex1n',Object.assign({audio:'audio/tr10_ex1_',fig:el=>el.innerHTML=e1({}),
+  steps:[
+   {label:'STEP1 公式',html:'S ＝ '+Fr('1','2')+' bc sin A ＝ '+Fr('1','2')+'×5×8×sin60°',show:el=>el.innerHTML=e1({h:'b sinA'})},
+   {label:'STEP2 計算',html:'S ＝ 20 × '+Fr('√3','2')+' ＝ <b style="color:#059669">10√3 cm²</b>',show:el=>el.innerHTML=e1({area:1})}],
+  segs:[
+   {k:0,t:'2辺 b＝5，c＝8 と，その間の角 A＝60° がわかっています。',s:'2つの辺、ビーが5、シーが8と、そのあいだの、かくエーが60度、がわかっています。',show:el=>el.innerHTML=e1({}),pop:{...PR,c:'#374151',h:'2辺と間の角'}},
+   {k:0,t:'底辺を c とすると，高さは b×sinA。だから 面積 S ＝ 1/2 bc sinA です。',s:'底辺をシーとすると、高さは、ビー かける サインエー。だから、面積エスは、2分の1 ビーシー サインエー です。',show:el=>el.innerHTML=e1({h:'b sinA'}),pop:{...PR,c:'#059669',h:'S ＝ '+Fr('1','2')+' bc sin A'}},
+   {k:0,t:'代入すると S ＝ 1/2 × 5 × 8 × sin60°。',s:'代入すると、エスは、2分の1 かける 5 かける 8 かける サイン60度です。',show:el=>el.innerHTML=e1({h:'5 sin60°'}),pop:{...PR,c:'#059669',h:'S ＝ '+Fr('1','2')+'×5×8×sin60°'}},
+   {k:1,t:'sin60°＝√3/2 なので，S ＝ 20 × √3/2 ＝ 10√3 cm² です。',s:'サイン60度は、2分のルート3なので、エスは、20 かける 2分のルート3 で、10ルート3、平方センチメートルです。',show:el=>el.innerHTML=e1({area:1}),pop:{...PR,c:'#059669',h:'S ＝ 10√3 cm²'}}
+  ]},TH));
+const e2=o=>g2(Object.assign({ang:120,s1:5,s2:4,N:{P:'A',Q:'B',R:'C'},L:{s1:'c＝5 cm',s2:'b＝4 cm',op:''}},o));
+NARR.mount('ex2n',Object.assign({audio:'audio/tr10_ex2_',fig:el=>el.innerHTML=e2({}),
+  steps:[
+   {label:'STEP1 公式',html:'S ＝ '+Fr('1','2')+'×4×5×sin120°<br>sin120° ＝ sin60° ＝ '+Fr('√3','2'),show:el=>el.innerHTML=e2({h:'b sinA'})},
+   {label:'STEP2 計算',html:'S ＝ 10 × '+Fr('√3','2')+' ＝ <b style="color:#059669">5√3 cm²</b>',show:el=>el.innerHTML=e2({area:1})}],
+  segs:[
+   {k:0,t:'A＝120° の鈍角でも，同じ公式 S＝1/2 bc sinA が使えます。',s:'エーが120度の鈍角でも、同じ公式、エス イコール 2分の1 ビーシー サインエー が使えます。',show:el=>el.innerHTML=e2({h:'b sinA'}),pop:{...P,c:'#059669',h:'S ＝ '+Fr('1','2')+' bc sin A'}},
+   {k:0,t:'S ＝ 1/2 × 4 × 5 × sin120°。',s:'エスは、2分の1 かける 4 かける 5 かける サイン120度です。',show:el=>el.innerHTML=e2({h:'4 sin120°'}),pop:{...P,c:'#059669',h:'S ＝ '+Fr('1','2')+'×4×5×sin120°'}},
+   {k:1,t:'sin120°＝sin60°＝√3/2。S ＝ 10 × √3/2 ＝ 5√3 cm² です。',s:'サイン120度は、サイン60度と同じで、2分のルート3。エスは、10 かける 2分のルート3 で、5ルート3、平方センチメートルです。',show:el=>el.innerHTML=e2({area:1}),pop:{...P,c:'#059669',h:'S ＝ 5√3 cm²'}}
+  ]},TH));
+})();
 </script>
 </body>
 </html>
