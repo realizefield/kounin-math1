@@ -129,6 +129,7 @@ details:not([open])>summary::before{content:'▶ ';}
 .drop-cell.correct-cell{background:#d1fae5;border-color:#10b981;color:#065f46;}
 .drop-cell.wrong-cell{background:#fee2e2;border-color:#ef4444;color:#991b1b;}
 </style>
+<script src="narr-lib.js"></script>
 </head>
 <body>
 
@@ -596,10 +597,8 @@ details:not([open])>summary::before{content:'▶ ';}
   <div class="card-title">💡 例題1：表から値を読み取る</div>
   <p class="explain" style="margin-bottom:10px;">次の値を求めなさい。</p>
   <p class="explain" style="margin-bottom:8px;">（1）sin 60°　　（2）cos 30°　　（3）tan 45°</p>
-  <div class="point-box">
-    <div class="label">【解】表から読み取る</div>
-    <p class="explain" style="font-size:14px;line-height:2.4;" id="ex1-sol"></p>
-  </div>
+  <div id="ex1"></div>
+  <p id="ex1-sol" style="display:none"></p>
 </div>
 
 <div class="nav-row">
@@ -1553,5 +1552,36 @@ window.addEventListener('load',()=>{
 });
 </script>
 <script src="https://realizefield.github.io/gamba-kounin-seito/gamba-ai.js" defer></script>
+<script>
+/* ===== 例題1：音声解説＋ポップ（VOICEVOX:四国めたん） ===== */
+(function(){
+const T=NARR.tri, Fr=(n,d,c)=>`<span class="frac" style="color:${c||'inherit'}"><span class="num">${n}</span><span class="den">${d}</span></span>`;
+const t60=o=>T(Object.assign({deg:60,lab:{hyp:'2',opp:'√3',adj:'1'},theta:'60°',top:'30°'},o));
+const t30=o=>T(Object.assign({deg:30,lab:{hyp:'2',opp:'1',adj:'√3'},theta:'30°',top:'60°'},o));
+const t45=o=>T(Object.assign({deg:45,lab:{hyp:'√2',opp:'1',adj:'1'},theta:'45°',top:'45°'},o));
+const P={x:24,y:16};
+NARR.mount('ex1',{
+  audio:'audio/tr02_ex1_',
+  fig:el=>el.innerHTML=t60({}),
+  steps:[
+    {label:'(1) sin 60°',html:'60°の三角形で <b style="color:#dc2626">対辺</b>÷<b style="color:#7c3aed">斜辺</b><br>sin 60° ＝ '+Fr('√3','2'),show:el=>el.innerHTML=t60({hl:['opp','hyp']})},
+    {label:'(2) cos 30°',html:'30°の三角形で <b style="color:#2563eb">隣辺</b>÷<b style="color:#7c3aed">斜辺</b><br>cos 30° ＝ '+Fr('√3','2'),show:el=>el.innerHTML=t30({hl:['adj','hyp']})},
+    {label:'(3) tan 45°',html:'45°の三角形で <b style="color:#dc2626">対辺</b>÷<b style="color:#2563eb">隣辺</b><br>tan 45° ＝ 1÷1 ＝ <b>1</b>',show:el=>el.innerHTML=t45({hl:['opp','adj']})}
+  ],
+  segs:[
+    {k:0,t:'sin 60°は，60°の直角三角形で考えます。辺の比は 斜辺2・対辺√3・隣辺1 です。',s:'サイン60度は、60度の直角三角形で考えます。辺の比は、斜辺が2、たいへんがルート3、りんぺんが1です。',show:el=>el.innerHTML=t60({}),pop:{...P,c:'#374151',h:'60°の三角形'}},
+    {k:0,t:'sin は 対辺÷斜辺 なので，sin 60° ＝ √3/2 です。',s:'サインは、たいへん わる 斜辺 なので、サイン60度は、2分のルート3です。',show:el=>el.innerHTML=t60({hl:['opp','hyp']}),pop:{...P,c:'#dc2626',h:'sin 60° ＝ '+Fr('√3','2')}},
+    {k:1,t:'cos 30°は，30°の直角三角形。斜辺2・対辺1・隣辺√3 です。',s:'コサイン30度は、30度の直角三角形で考えます。斜辺が2、たいへんが1、りんぺんがルート3です。',show:el=>el.innerHTML=t30({}),pop:{...P,c:'#374151',h:'30°の三角形'}},
+    {k:1,t:'cos は 隣辺÷斜辺 なので，cos 30° ＝ √3/2 です。',s:'コサインは、りんぺん わる 斜辺 なので、コサイン30度は、2分のルート3です。',show:el=>el.innerHTML=t30({hl:['adj','hyp']}),pop:{...P,c:'#2563eb',h:'cos 30° ＝ '+Fr('√3','2')}},
+    {k:2,t:'tan 45°は，45°の直角二等辺三角形。斜辺√2・対辺1・隣辺1 です。',s:'タンジェント45度は、45度の、直角二等辺三角形で考えます。斜辺がルート2、たいへんとりんぺんは、どちらも1です。',show:el=>el.innerHTML=t45({}),pop:{...P,c:'#374151',h:'45°の三角形'}},
+    {k:2,t:'tan は 対辺÷隣辺 なので，tan 45° ＝ 1÷1 ＝ 1 です。',s:'タンジェントは、たいへん わる りんぺん なので、タンジェント45度は、1わる1で、1です。',show:el=>el.innerHTML=t45({hl:['opp','adj']}),pop:{...P,c:'#059669',h:'tan 45° ＝ 1'}},
+    {k:2,t:'sin 60° と cos 30° は同じ値になることも覚えておこう。',s:'サイン60度と、コサイン30度は、同じ値になることも、覚えておきましょう。',show:el=>el.innerHTML=t60({hl:['opp','hyp']}),pop:{...P,c:'#7c3aed',h:'sin 60° ＝ cos 30° ＝ '+Fr('√3','2')}}
+  ]
+});
+/* 説明の3つの三角形を大きな色分けの図に */
+const rep=()=>{NARR.replaceCanvas('c-exp30',t30({}));NARR.replaceCanvas('c-exp60',t60({}));NARR.replaceCanvas('c-exp45',t45({}));};
+if(document.readyState==='complete')rep();else window.addEventListener('load',rep);
+})();
+</script>
 </body>
 </html>

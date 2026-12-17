@@ -1,0 +1,149 @@
+/* =========================================================
+   高認数学 例題の「音声解説＋ポップ」共通ライブラリ
+   音声：VOICEVOX:四国めたん（audio/ に1文1ファイル）
+   使い方（各単元のHTML）：
+     <div id="ex1"></div>
+     NARR.mount('ex1', {
+       fig: (el)=>{ ...el に図をかく... },        // 最初の図
+       steps: [{label:'① …', html:'説明', show:(el)=>{…}}, …],
+       segs:  [{k:0, t:'テロップ', s:'読み', pop:{x:30,y:20,c:'#色',h:'ポップ'}, show:(el)=>{…}}, …],
+       audio: 'audio/tr02_ex1_', theme:'#7c3aed'
+     });
+   ========================================================= */
+(function(){
+  const css = `
+.nx{--nx:#7c3aed;--nx2:#ede9fe;--nx3:#f5f3ff}
+.nx-bar{display:flex;align-items:center;gap:10px;background:var(--nx3);border:2px solid var(--nx2);border-radius:12px;padding:8px 10px;margin:6px 0 2px;}
+.nx-btn{flex-shrink:0;padding:9px 14px;border:none;border-radius:20px;background:var(--nx);color:#fff;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;}
+.nx-track{flex:1;height:8px;background:var(--nx2);border-radius:4px;overflow:hidden;}
+.nx-prog{height:100%;width:0;background:var(--nx);opacity:.55;transition:width .4s;}
+.nx-credit{font-size:10px;color:#9ca3af;text-align:right;margin-bottom:4px;}
+.nx-fig{position:relative;max-width:440px;margin:0 auto;}
+.nx-fig svg{display:block;width:100%;height:auto;font-family:'BIZ UDPGothic',sans-serif;}
+.nx-pop{position:absolute;transform:translate(-50%,-50%) scale(0);background:#fff;border:3px solid;border-radius:12px;padding:6px 12px;font-size:17px;font-weight:700;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.15);pointer-events:none;opacity:0;z-index:2;line-height:1.4;}
+.nx-pop.show{animation:nxpop .35s cubic-bezier(.3,1.6,.6,1) forwards;}
+@keyframes nxpop{0%{transform:translate(-50%,-50%) scale(0);opacity:0}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.nx-telop{min-height:30px;text-align:center;font-size:15px;font-weight:700;color:#1f2937;background:#fef9c3;border-radius:8px;padding:6px 10px;margin:4px 0;line-height:1.5;opacity:0;transition:opacity .3s;}
+.nx-telop.on{opacity:1;}
+.nx-steps{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:8px 0;}
+.nx-step{padding:8px 12px;border-radius:10px;border:2px solid var(--nx2);background:#fff;font-family:inherit;font-size:14px;font-weight:700;color:var(--nx);cursor:pointer;}
+.nx-step.active{background:var(--nx);color:#fff;border-color:var(--nx);}
+.nx-step.seen{background:var(--nx3);}
+.nx-explain{background:#fffbeb;border:2px solid #fde68a;border-radius:10px;padding:12px 14px;font-size:15px;line-height:1.9;color:#374151;min-height:60px;}
+.nx-fig .side,.nx-fig .hlg{transition:opacity .25s;}
+.nx-fig .dim{opacity:.15;}
+.nx-fig .glow line,.nx-fig .glow path.ln{filter:drop-shadow(0 0 5px rgba(250,204,21,.95));}
+.nx .frac,.nx-pop .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.25;}
+.nx .frac .num,.nx-pop .frac .num{border-bottom:2px solid currentColor;padding:0 3px;}
+`;
+  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+
+  const C={hyp:'#7c3aed',opp:'#dc2626',adj:'#2563eb',th:'#d97706'};
+  const f1=v=>(+v).toFixed(1);
+
+  /* 直角三角形（θ=左下、直角=右下）
+     o={deg:30, lab:{hyp,opp,adj}, tag:true, theta:'θ', hl:['opp','hyp'], glow:true, vtx:{th:'A',rt:'C',top:'B'}, W:380,H:250} */
+  function tri(o){
+    const W=o.W||380,H=o.H||250,deg=o.deg||34,r=deg*Math.PI/180;
+    const cb=Math.cos(r),sa=Math.sin(r);
+    const s=Math.min(250/cb,(H-90)/sa);
+    const bw=cb*s,bh=sa*s, x0=(W-bw)/2-14, y0=H-54;
+    const P={x:x0,y:y0},R={x:x0+bw,y:y0},T={x:x0+bw,y:y0-bh};
+    const hl=o.hl, on=k=>!hl||hl.includes(k);
+    const cls=k=>'side'+(on(k)?'':' dim')+(hl&&on(k)&&o.glow!==false?' glow':'');
+    const lab=o.lab||{}, tag=o.tag!==false;
+    const ln=(a,b,col)=>`<line x1="${f1(a.x)}" y1="${f1(a.y)}" x2="${f1(b.x)}" y2="${f1(b.y)}" stroke="${col}" stroke-width="6" stroke-linecap="round"/>`;
+    const ang=-Math.atan2(bh,bw)*180/Math.PI;
+    const hm={x:(P.x+T.x)/2,y:(P.y+T.y)/2}, nx=-Math.sin(r), ny=-Math.cos(r); // 斜辺の外向き法線
+    let g='';
+    g+=`<polygon points="${f1(P.x)},${f1(P.y)} ${f1(R.x)},${f1(R.y)} ${f1(T.x)},${f1(T.y)}" fill="#faf7ff"/>`;
+    g+=`<g class="${cls('adj')}" data-side="adj">${ln(P,R,C.adj)}`+
+       (lab.adj?`<text x="${f1((P.x+R.x)/2)}" y="${f1(y0+27)}" text-anchor="middle" font-size="22" font-weight="700" fill="${C.adj}">${lab.adj}</text>`:'')+
+       (tag?`<text x="${f1((P.x+R.x)/2)}" y="${f1(y0+(lab.adj?46:26))}" text-anchor="middle" font-size="13" font-weight="700" fill="${C.adj}">隣辺</text>`:'')+`</g>`;
+    g+=`<g class="${cls('opp')}" data-side="opp">${ln(R,T,C.opp)}`+
+       (lab.opp?`<text x="${f1(R.x+12)}" y="${f1((R.y+T.y)/2+4)}" font-size="22" font-weight="700" fill="${C.opp}">${lab.opp}</text>`:'')+
+       (tag?`<text x="${f1(R.x+12)}" y="${f1((R.y+T.y)/2+(lab.opp?24:4))}" font-size="13" font-weight="700" fill="${C.opp}">対辺</text>`:'')+`</g>`;
+    g+=`<g class="${cls('hyp')}" data-side="hyp">${ln(P,T,C.hyp)}`+
+       (lab.hyp?`<text x="${f1(hm.x+nx*22)}" y="${f1(hm.y+ny*22+8)}" text-anchor="middle" font-size="22" font-weight="700" fill="${C.hyp}">${lab.hyp}</text>`:'')+
+       (tag?`<text x="${f1(hm.x+nx*(lab.hyp?22:16)-Math.cos(r)*46)}" y="${f1(hm.y+ny*(lab.hyp?22:16)+Math.sin(r)*46+5)}" text-anchor="middle" font-size="13" font-weight="700" fill="${C.hyp}" transform="rotate(${f1(ang)},${f1(hm.x+nx*(lab.hyp?22:16)-Math.cos(r)*46)},${f1(hm.y+ny*(lab.hyp?22:16)+Math.sin(r)*46+5)})">斜辺</text>`:'')+`</g>`;
+    g+=`<polyline points="${f1(R.x-16)},${f1(R.y)} ${f1(R.x-16)},${f1(R.y-16)} ${f1(R.x)},${f1(R.y-16)}" fill="none" stroke="#6b7280" stroke-width="2"/>`;
+    const rr=38, e={x:P.x+rr*Math.cos(r),y:P.y-rr*Math.sin(r)};
+    g+=`<path d="M${f1(P.x)},${f1(P.y)} L${f1(P.x+rr)},${f1(P.y)} A${rr} ${rr} 0 0 0 ${f1(e.x)},${f1(e.y)}Z" fill="#fde68a" stroke="${C.th}" stroke-width="2"/>`;
+    const tl=o.theta===undefined?'θ':o.theta;
+    if(tl){const m=r/2;g+=`<text x="${f1(P.x+(rr+20)*Math.cos(m))}" y="${f1(P.y-(rr+20)*Math.sin(m)+7)}" text-anchor="middle" font-size="${tl.length>2?17:21}" font-weight="700" fill="#b45309" ${tl==='θ'?'font-style="italic" font-family="serif"':''}>${tl}</text>`;}
+    if(o.top){const ux=(P.x-T.x),uy=(P.y-T.y),L=Math.hypot(ux,uy),bx=ux/L,by=uy/L+1,BL=Math.hypot(bx,by),dd=Math.max(40,14/Math.sin(Math.atan2(bw,bh)/2));
+      if(deg>50)g+=`<text x="${f1(T.x-12)}" y="${f1(T.y+2)}" text-anchor="end" font-size="15" font-weight="700" fill="#6b7280">${o.top}</text>`;
+      else g+=`<text x="${f1(T.x+bx/BL*dd)}" y="${f1(T.y+by/BL*dd+5)}" text-anchor="middle" font-size="15" font-weight="700" fill="#6b7280">${o.top}</text>`;}
+    if(o.vtx){const v=o.vtx;
+      if(v.th)g+=`<text x="${f1(P.x-20)}" y="${f1(P.y+12)}" font-size="19" font-weight="700" fill="#1f2937">${v.th}</text>`;
+      if(v.rt)g+=`<text x="${f1(R.x+8)}" y="${f1(R.y+22)}" font-size="19" font-weight="700" fill="#1f2937">${v.rt}</text>`;
+      if(v.top)g+=`<text x="${f1(T.x+8)}" y="${f1(T.y+4)}" font-size="19" font-weight="700" fill="#1f2937">${v.top}</text>`;}
+    return `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
+  }
+
+  /* 高解像度画面でも canvas の図をくっきり表示 */
+  function sharpenCanvas(){
+    const dpr=Math.min(window.devicePixelRatio||1,3); if(dpr<=1)return;
+    const orig=HTMLCanvasElement.prototype.getContext;
+    const DW=Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype,'width');
+    const DH=Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype,'height');
+    HTMLCanvasElement.prototype.getContext=function(type,...a){
+      if(type!=='2d'||this._nxSharp)return orig.call(this,type,...a);
+      this._nxSharp=true;const cv=this;let w=DW.get.call(cv),h=DH.get.call(cv);
+      if(!cv.style.width){cv.style.width=w+'px';cv.style.maxWidth='100%';cv.style.height='auto';}
+      DW.set.call(cv,w*dpr);DH.set.call(cv,h*dpr);
+      const ctx=orig.call(cv,type,...a);ctx.scale(dpr,dpr);
+      // プログラムからは元の大きさに見えるようにする
+      Object.defineProperty(cv,'width',{configurable:true,get:()=>w,set:v=>{w=v;DW.set.call(cv,v*dpr);sT(dpr,0,0,dpr,0,0);}});
+      Object.defineProperty(cv,'height',{configurable:true,get:()=>h,set:v=>{h=v;DH.set.call(cv,v*dpr);sT(dpr,0,0,dpr,0,0);}});
+      const sT=ctx.setTransform.bind(ctx);
+      ctx.setTransform=function(a1,b1,c1,d1,e1,f1){if(typeof a1==='number')return sT(a1*dpr,b1*dpr,c1*dpr,d1*dpr,e1*dpr,f1*dpr);return sT(a1);};
+      ctx.resetTransform=()=>sT(dpr,0,0,dpr,0,0);
+      return ctx;
+    };
+  }
+
+  const players={};
+  function mount(id,o){
+    const box=document.getElementById(id); if(!box)return;
+    box.classList.add('nx'); if(o.theme){box.style.setProperty('--nx',o.theme);if(o.theme2)box.style.setProperty('--nx2',o.theme2);if(o.theme3)box.style.setProperty('--nx3',o.theme3);}
+    box.innerHTML=
+      `<div class="nx-bar"><button class="nx-btn">▶ 音声で解説を聞く</button><div class="nx-track"><div class="nx-prog"></div></div></div>`+
+      `<div class="nx-credit">音声：VOICEVOX:四国めたん</div>`+
+      `<div class="nx-fig"><div class="nx-figbody"></div><div class="nx-pop"></div></div>`+
+      `<div class="nx-telop"></div>`+
+      `<div class="nx-steps">${o.steps.map((s,i)=>`<button class="nx-step" data-k="${i}">${s.label}</button>`).join('')}</div>`+
+      `<div class="nx-explain">${o.intro||'「▶ 音声で解説を聞く」を押すか，ボタンを順に押してみよう。'}</div>`;
+    const q=s=>box.querySelector(s), fig=q('.nx-figbody'), pop=q('.nx-pop'), tel=q('.nx-telop'), btn=q('.nx-btn'), prog=q('.nx-prog'), ex=q('.nx-explain');
+    const P={i:-1,au:null,playing:false};
+    const setStep=k=>{box.querySelectorAll('.nx-step').forEach(b=>{const i=+b.dataset.k;b.classList.toggle('active',i===k);if(i<k)b.classList.add('seen');});
+      if(k>=0&&o.steps[k]){ex.innerHTML=o.steps[k].html;}};
+    const hidePop=()=>{pop.classList.remove('show');tel.classList.remove('on');};
+    const stop=done=>{P.playing=false;if(P.au){P.au.onended=null;P.au.pause();}btn.innerHTML=done?'↺ もう一度聞く':'▶ 音声で解説を聞く';if(done)P.i=-1;};
+    const show=i=>{const n=o.segs[i];
+      if(n.k!==undefined&&n.k>=0)setStep(n.k);
+      if(n.show)n.show(fig);
+      if(n.pop){pop.style.left=n.pop.x+'%';pop.style.top=n.pop.y+'%';pop.style.borderColor=n.pop.c||'#374151';pop.style.color=n.pop.c||'#374151';pop.innerHTML=n.pop.h;
+        pop.classList.remove('show');void pop.offsetWidth;pop.classList.add('show');}else pop.classList.remove('show');
+      tel.innerHTML=n.t;tel.classList.add('on');prog.style.width=((i+1)/o.segs.length*100)+'%';};
+    const play=i=>{if(i>=o.segs.length){stop(true);return;}
+      P.i=i;show(i);const au=new Audio(o.audio+i+'.mp3');P.au=au;
+      const next=()=>{if(P.playing)setTimeout(()=>play(i+1),350);};
+      au.onended=next;au.onerror=()=>setTimeout(next,2500);au.play().catch(()=>setTimeout(next,2500));};
+    btn.onclick=()=>{
+      if(P.playing){P.playing=false;if(P.au)P.au.pause();btn.innerHTML='▶ つづきを聞く';return;}
+      P.playing=true;btn.innerHTML='⏸ 一時停止';
+      if(P.au&&P.i>=0&&!P.au.ended&&P.au.currentTime>0){P.au.play();return;}
+      play(P.i>=0&&P.i<o.segs.length-1?P.i+1:0);};
+    box.querySelectorAll('.nx-step').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;stop(false);hidePop();setStep(k);if(o.steps[k].show)o.steps[k].show(fig);});
+    if(o.fig)o.fig(fig);
+    players[id]={show,stop,play,fig};
+    return players[id];
+  }
+  /* canvas の図を SVG の図に置きかえる（canvas は隠して残す） */
+  function replaceCanvas(id,svg,maxw){const cv=document.getElementById(id);if(!cv)return;cv.style.display='none';
+    let d=cv.nextElementSibling;if(!d||!d.classList.contains('nx-rep')){d=document.createElement('div');d.className='nx-fig nx-rep';cv.parentNode.insertBefore(d,cv.nextSibling);}
+    d.style.maxWidth=(maxw||340)+'px';d.style.width='100%';d.innerHTML=svg;}
+  window.NARR={tri,mount,sharpenCanvas,replaceCanvas,players,C};
+  sharpenCanvas();
+})();
