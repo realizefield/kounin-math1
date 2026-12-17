@@ -85,6 +85,7 @@ details .proof-body .step{margin-bottom:8px;padding-left:12px;border-left:3px so
 .use-row:last-child{margin-bottom:0;}
 .use-key{background:#7c3aed;color:#fff;border-radius:6px;padding:2px 10px;font-weight:700;font-size:12px;white-space:nowrap;}
 </style>
+<script src="narr-lib.js"></script>
 </head>
 <body>
 
@@ -232,10 +233,7 @@ details .proof-body .step{margin-bottom:8px;padding-left:12px;border-left:3px so
   <p class="explain" style="margin-bottom:8px;">
     cosθ＝<span id="ex1-given-a"></span>、sinθ＝<span id="ex1-given-b"></span> のとき、tanθを求めよ。
   </p>
-  <div class="point-box">
-    <div class="label">【考え方】sin・cos・tanが揃っている → 公式①</div>
-    <p class="explain" style="font-size:14px;line-height:2.4;" id="ex1-sol"></p>
-  </div>
+  <div id="ex1"></div><p id="ex1-sol" style="display:none"></p>
 </div>
 
 <!-- ミニテスト1 -->
@@ -252,10 +250,7 @@ details .proof-body .step{margin-bottom:8px;padding-left:12px;border-left:3px so
   <p class="explain" style="margin-bottom:8px;">
     sinθ＝<span id="ex2-given"></span> のとき、cosθを求めよ。（θは鋭角）
   </p>
-  <div class="point-box">
-    <div class="label">【考え方】sinとcosの関係 → 公式②</div>
-    <p class="explain" style="font-size:14px;line-height:2.4;" id="ex2-sol"></p>
-  </div>
+  <div id="ex2"></div><p id="ex2-sol" style="display:none"></p>
 </div>
 
 <!-- ミニテスト2 -->
@@ -274,10 +269,7 @@ details .proof-body .step{margin-bottom:8px;padding-left:12px;border-left:3px so
   <p class="explain" style="margin-bottom:8px;">
     A が<strong>鈍角</strong>で、sinA＝<span id="ex4-given"></span> のとき、cosA を求めよ。
   </p>
-  <div class="point-box">
-    <div class="label">【考え方】鈍角では cosA＜0 に注意！</div>
-    <p class="explain" style="font-size:14px;line-height:2.4;" id="ex4-sol"></p>
-  </div>
+  <div id="ex4"></div><p id="ex4-sol" style="display:none"></p>
   <div class="hint-box">
     <div class="label">【ポイント：鋭角 vs 鈍角の符号】</div>
     鋭角（0°＜θ＜90°）→ cosθ＞0 なので <strong>＋を選ぶ</strong><br>
@@ -463,7 +455,7 @@ const MT4 = [
    a:1, exp:`cos²A＝1−${F('16','25')}＝${F('9','25')}　鋭角なのでcosA＞0 → ${F('3','5')}　→ ②`},
 ];
 
-const allMT=[null,MT1,MT2,MT4];
+const allMT=[null,MT1,MT2,MT3,MT4];
 const mtAns=[null,[],[],[]];
 const mtDone=[null,false,false,false];
 
@@ -694,5 +686,59 @@ function fireConfetti(){
 window.addEventListener('load',()=>renderIntro());
 </script>
 <script src="https://realizefield.github.io/gamba-kounin-seito/gamba-ai.js" defer></script>
+<script>
+/* ===== 例題：音声解説＋ポップ（VOICEVOX:四国めたん） ===== */
+(function(){
+const T=NARR.tri, Fr=(n,d)=>`<span class="frac"><span class="num">${n}</span><span class="den">${d}</span></span>`;
+const P={x:24,y:13}, PR={x:66,y:12};
+const t1=o=>T(Object.assign({deg:36.87,lab:{hyp:'5',adj:'4',opp:'3'},theta:'θ'},o));
+NARR.mount('ex1',{audio:'audio/tr07_ex1_',fig:el=>el.innerHTML=t1({}),
+  steps:[
+   {label:'① 図にする',html:'cosθ＝'+Fr('4','5')+'，sinθ＝'+Fr('3','5')+' → 斜辺5・隣辺4・対辺3 の直角三角形',show:el=>el.innerHTML=t1({})},
+   {label:'② 公式①',html:'tanθ ＝ '+Fr('sinθ','cosθ'),show:el=>el.innerHTML=t1({hl:['opp','adj']})},
+   {label:'③ 計算する',html:'tanθ ＝ '+Fr('3','5')+' ÷ '+Fr('4','5')+' ＝ '+Fr('3','5')+' × '+Fr('5','4')+' ＝ <b style="color:#059669">'+Fr('3','4')+'</b>',show:el=>el.innerHTML=t1({hl:['opp','adj']})}],
+  segs:[
+   {k:0,t:'cosθ＝4/5，sinθ＝3/5 は，斜辺5・隣辺4・対辺3 の直角三角形と考えられます。',s:'コサインシータが5分の4、サインシータが5分の3ということは、斜辺5、りんぺん4、たいへん3の、直角三角形と考えられます。',show:el=>el.innerHTML=t1({}),pop:{...P,c:'#374151',h:'斜辺5・隣辺4・対辺3'}},
+   {k:1,t:'公式①は tanθ＝sinθ÷cosθ です。',s:'公式1は、タンジェントシータ イコール サインシータ わる コサインシータ です。',show:el=>el.innerHTML=t1({hl:['opp','adj']}),pop:{...P,c:'#059669',h:'tanθ ＝ '+Fr('sinθ','cosθ')}},
+   {k:2,t:'3/5 ÷ 4/5 ＝ 3/5 × 5/4 ＝ 3/4。図でも 対辺÷隣辺＝3/4 になっています。',s:'5分の3 わる 5分の4 は、5分の3 かける 4分の5 で、4分の3。図で見ても、たいへん わる りんぺん で、4分の3になっています。',show:el=>el.innerHTML=t1({hl:['opp','adj']}),pop:{...P,c:'#059669',h:'tanθ ＝ '+Fr('3','4')}}
+  ]});
+const t2=o=>T(Object.assign({deg:36.87,lab:{hyp:'5',adj:'?',opp:'3'},theta:'θ'},o));
+NARR.mount('ex2',{audio:'audio/tr07_ex2_',fig:el=>el.innerHTML=t2({}),
+  steps:[
+   {label:'① 図にする',html:'sinθ＝'+Fr('3','5')+' → 斜辺5・対辺3',show:el=>el.innerHTML=t2({hl:['hyp','opp']})},
+   {label:'② 公式②',html:'('+Fr('3','5')+')² ＋ cos²θ ＝ 1<br>cos²θ ＝ 1 − '+Fr('9','25')+' ＝ '+Fr('16','25'),show:el=>el.innerHTML=t2({hl:['adj','hyp']})},
+   {label:'③ 符号を決める',html:'θは鋭角 → cosθ＞0<br><b style="color:#2563eb">cosθ ＝ '+Fr('4','5')+'</b>',show:el=>el.innerHTML=t2({hl:['adj','hyp'],lab:{hyp:'5',adj:'4',opp:'3'}})}],
+  segs:[
+   {k:0,t:'sinθ＝3/5 なので，斜辺5・対辺3 の直角三角形をかきます。',s:'サインシータが5分の3なので、斜辺5、たいへん3の、直角三角形をかきます。',show:el=>el.innerHTML=t2({hl:['hyp','opp']}),pop:{...P,c:'#dc2626',h:'sinθ ＝ '+Fr('3','5')}},
+   {k:1,t:'公式② sin²θ＋cos²θ＝1 に入れると，9/25＋cos²θ＝1。',s:'公式2、サイン2乗シータ たす コサイン2乗シータ イコール 1 に入れると、25分の9 たす コサイン2乗シータ イコール 1。',show:el=>el.innerHTML=t2({}),pop:{...P,c:'#7c3aed',h:Fr('9','25')+' ＋ cos²θ ＝ 1'}},
+   {k:1,t:'cos²θ ＝ 1 − 9/25 ＝ 16/25 です。',s:'コサイン2乗シータは、1 ひく 25分の9 で、25分の16です。',show:el=>el.innerHTML=t2({hl:['adj','hyp']}),pop:{...P,c:'#7c3aed',h:'cos²θ ＝ '+Fr('16','25')}},
+   {k:2,t:'θは鋭角なので cosθ はプラス。cosθ＝4/5。図の隣辺は 4 になります。',s:'シータは鋭角なので、コサインシータはプラス。コサインシータは5分の4です。図のりんぺんは、4になります。',show:el=>el.innerHTML=t2({hl:['adj','hyp'],lab:{hyp:'5',adj:'4',opp:'3'}}),pop:{...P,c:'#2563eb',h:'cosθ ＝ '+Fr('4','5')}}
+  ]});
+/* 鈍角の単位円 */
+function uo(o){
+  const cx=200,cy=200,R=140,f=v=>v.toFixed(1),r=o.deg*Math.PI/180,px=cx+R*Math.cos(r),py=cy-R*Math.sin(r);
+  let g=`<line x1="20" y1="${cy}" x2="362" y2="${cy}" stroke="#9ca3af" stroke-width="1.6"/><line x1="${cx}" y1="${cy+10}" x2="${cx}" y2="30" stroke="#9ca3af" stroke-width="1.6"/>`+
+   `<text x="352" y="${cy+18}" font-size="14" fill="#6b7280">x</text><text x="${cx+7}" y="38" font-size="14" fill="#6b7280">y</text><text x="${cx-14}" y="${cy+18}" font-size="14" fill="#6b7280">O</text>`+
+   `<path d="M${cx-R},${cy} A${R} ${R} 0 0 1 ${cx+R},${cy}" fill="none" stroke="#c4b5fd" stroke-width="2" stroke-dasharray="6 5"/>`;
+  const ar=30,ex=cx+ar*Math.cos(r),ey=cy-ar*Math.sin(r);
+  g+=`<path d="M${cx},${cy} L${cx+ar},${cy} A${ar} ${ar} 0 0 0 ${f(ex)},${f(ey)}Z" fill="#fde68a" stroke="#d97706" stroke-width="2"/><text x="${cx+8}" y="${cy-ar-6}" font-size="16" font-weight="700" fill="#b45309">A</text>`;
+  const sh=!o.hl||o.hl==='sin',ch=!o.hl||o.hl==='cos';
+  g+=`<line x1="${f(px)}" y1="${cy}" x2="${f(px)}" y2="${f(py)}" stroke="#dc2626" stroke-width="7" opacity="${sh?1:.2}"/><text x="${f(px+10)}" y="${f((cy+py)/2+24)}" text-anchor="start" font-size="16" font-weight="700" fill="#dc2626" opacity="${sh?1:.2}">sinA＝4/7</text>`;
+  if(o.cos)g+=`<line x1="${cx}" y1="${cy}" x2="${f(px)}" y2="${cy}" stroke="#2563eb" stroke-width="7" opacity="${ch?1:.2}"/><text x="${f((cx+px)/2)}" y="${cy+30}" text-anchor="middle" font-size="16" font-weight="700" fill="#2563eb">${o.cos}</text>`;
+  g+=`<line x1="${cx}" y1="${cy}" x2="${f(px)}" y2="${f(py)}" stroke="#7c3aed" stroke-width="5" stroke-linecap="round"/><circle cx="${f(px)}" cy="${f(py)}" r="6" fill="#7c3aed"/><text x="${f((cx+px)/2+12)}" y="${f((cy+py)/2-8)}" font-size="16" font-weight="700" fill="#7c3aed">1</text>`;
+  return `<svg viewBox="0 0 380 245">${g}</svg>`;
+}
+NARR.mount('ex4',{audio:'audio/tr07_ex4_',fig:el=>el.innerHTML=uo({deg:145.15}),
+  steps:[
+   {label:'① 図にする',html:'A は鈍角 → 単位円の<b>左上</b>の点。高さ sinA＝'+Fr('4','7'),show:el=>el.innerHTML=uo({deg:145.15,hl:'sin'})},
+   {label:'② 公式②',html:'cos²A ＝ 1 − '+Fr('16','49')+' ＝ '+Fr('33','49')+'<br>cosA ＝ ±'+Fr('√33','7'),show:el=>el.innerHTML=uo({deg:145.15,cos:'cosA＝?'})},
+   {label:'③ 符号を決める',html:'点は y軸より左 → x座標はマイナス<br><b style="color:#2563eb">cosA ＝ −'+Fr('√33','7')+'</b>',show:el=>el.innerHTML=uo({deg:145.15,hl:'cos',cos:'cosA＜0'})}],
+  segs:[
+   {k:0,t:'A は鈍角なので，単位円では左上の点になります。高さ（sin）は 4/7 です。',s:'エーは鈍角なので、単位円では、左上の点になります。高さ、つまりサインは、7分の4です。',show:el=>el.innerHTML=uo({deg:145.15,hl:'sin'}),pop:{...PR,c:'#dc2626',h:'sinA ＝ '+Fr('4','7')}},
+   {k:1,t:'公式②より cos²A ＝ 1 − 16/49 ＝ 33/49。だから cosA ＝ ±√33/7。',s:'公式2より、コサイン2乗エーは、1 ひく 49分の16 で、49分の33。だから、コサインエーは、プラスマイナス、7分のルート33です。',show:el=>el.innerHTML=uo({deg:145.15,cos:'cosA＝?'}),pop:{...PR,c:'#7c3aed',h:'cosA ＝ ±'+Fr('√33','7')}},
+   {k:2,t:'点は y軸より左にあるので，x座標はマイナス。cosA＝−√33/7 です。',s:'点は、ワイ軸より左にあるので、エックス座標はマイナス。コサインエーは、マイナス7分のルート33です。',show:el=>el.innerHTML=uo({deg:145.15,hl:'cos',cos:'cosA＜0'}),pop:{...PR,c:'#2563eb',h:'cosA ＝ −'+Fr('√33','7')}}
+  ]});
+})();
+</script>
 </body>
 </html>
