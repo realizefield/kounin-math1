@@ -67,6 +67,17 @@ body{font-family:'BIZ UDPGothic',sans-serif;background:#f0fdf4;color:#14532d;min
 .pair-cap{text-align:center;font-size:15px;font-weight:700;line-height:1.8;min-height:56px;margin-bottom:6px;}
 .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 4px;line-height:1.3}.frac .num{border-bottom:2px solid currentColor;padding:0 4px}
 .step-box.now{border-left-color:#f59e0b;background:#fffbeb;}
+.narr-bar{display:flex;align-items:center;gap:10px;background:#f0fdf4;border:2px solid #bbf7d0;border-radius:12px;padding:8px 10px;margin:6px 0 8px;}
+.narr-btn{flex-shrink:0;padding:9px 14px;border:none;border-radius:20px;background:#16a34a;color:#fff;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;}
+.narr-track{flex:1;height:8px;background:#dcfce7;border-radius:4px;overflow:hidden;}
+#narr-prog{height:100%;width:0;background:#4ade80;transition:width .4s;}
+.narr-credit{font-size:10px;color:#9ca3af;text-align:right;margin-top:-4px;margin-bottom:4px;}
+.fig-pop-wrap{position:relative;max-width:420px;margin:0 auto;}
+.fig-pop{position:absolute;transform:translate(-50%,-50%) scale(0);background:#fff;border:3px solid;border-radius:12px;padding:6px 12px;font-size:17px;font-weight:700;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.15);pointer-events:none;opacity:0;}
+.fig-pop.show{animation:popin .35s cubic-bezier(.3,1.6,.6,1) forwards;}
+@keyframes popin{0%{transform:translate(-50%,-50%) scale(0);opacity:0}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.telop{min-height:28px;line-height:1.5;text-align:center;font-size:15px;font-weight:700;color:#1f2937;background:#fef9c3;border-radius:8px;padding:6px 10px;margin:4px 0;opacity:0;transition:opacity .3s;}
+.telop.on{opacity:1;}
 </style>
 </head>
 <body>
@@ -176,7 +187,10 @@ body{font-family:'BIZ UDPGothic',sans-serif;background:#f0fdf4;color:#14532d;min
       <div class="prob-label">問題</div>
       <div id="ex1-q"></div>
     </div>
-    <div id="ex1-fig"></div>
+    <div class="narr-bar"><button id="narr-btn" class="narr-btn" onclick="narrToggle()">▶ 音声で解説を聞く</button><div class="narr-track"><div id="narr-prog"></div></div></div>
+    <div class="narr-credit">音声：VOICEVOX:四国めたん</div>
+    <div class="fig-pop-wrap"><div id="ex1-fig"></div><div id="ex1-pop" class="fig-pop" style="left:30%;top:16%"></div></div>
+    <div id="ex1-telop" class="telop"></div>
     <div id="ex1-stepbtns" class="pbtns">
       <button class="sbtn" onclick="ex1Go(0)">STEP1 ペアを見つける</button>
       <button class="sbtn" onclick="ex1Go(1)">STEP2 式を立てる</button>
@@ -360,12 +374,54 @@ const EX1_STEPS=[
   {pairs:['a','b'],lab:{a:'a = √6',b:'b = ?',c:'c'}},
   {pairs:['b'],lab:{a:'a = √6',b:'b = 2',c:'c'}}
 ];
-function ex1Go(k){
+function ex1Go(k,fromNarr){
+  if(!fromNarr&&typeof narrStop==='function'){narrStop(false);document.getElementById('ex1-pop').classList.remove('show');document.getElementById('ex1-telop').classList.remove('on');}
   document.querySelectorAll('#ex1-stepbtns .sbtn').forEach((b,i)=>{b.classList.toggle('active',i===k);if(i<k)b.classList.add('seen');});
   ['ex1-s1','ex1-s2','ex1-s3'].forEach((id,i)=>{const e=document.getElementById(id);e.style.display=i<=k?'':'none';e.classList.toggle('now',i===k);});
   const st=EX1_STEPS[k], el=document.getElementById('ex1-fig');
   buildSineTri(el,{A:60,B:45,labels:st.lab,angleLabels:{a:'60°',b:'45°'}});
   showPairs(el,st.pairs);
+}
+
+// ===== 例題1 音声解説（VOICEVOX:四国めたん）に合わせて図とポップを動かす =====
+const FR=(n,d,c1,c2)=>`<span class="frac"><span class="num" style="color:${c1}">${n}</span><span class="den" style="color:${c2||c1}">${d}</span></span>`;
+const EX1_NARR=[
+ {k:0,p:['a'],t:'まず、辺と向かいの角のペアを見つけます。辺aの向かいは角Aで、60°です。',s:'まず、へんと、向かいのかくのペアを見つけます。へんエーの向かいは、かくエーで、60度です。',pop:{c:'#dc2626',h:'<i>a</i> = √6 と A = 60°'}},
+ {k:0,p:['b'],t:'求めたい辺bの向かいは角Bで、45°です。',s:'求めたい、へんビーの向かいは、かくビーで、45度です。',pop:{c:'#2563eb',h:'<i>b</i> = ? と B = 45°'}},
+ {k:1,p:['a','b'],t:'2つのペアを、正弦定理の式にならべます。',s:'この2つのペアを、正弦定理の式にならべます。',pop:{c:'#374151',h:FR('<i>a</i>','sin A','#dc2626')+' ＝ '+FR('<i>b</i>','sin B','#2563eb')}},
+ {k:1,p:['a','b'],t:'数字を入れると、√6÷sin60° ＝ b÷sin45° です。',s:'数字を入れると、ルート6 わる サイン60度 イコール ビー わる サイン45度 です。',pop:{c:'#374151',h:FR('√6','sin 60°','#dc2626')+' ＝ '+FR('<i>b</i>','sin 45°','#2563eb')}},
+ {k:2,p:['a','b'],t:'bについて解くと、b ＝ √6 × sin45° ÷ sin60° です。',s:'ビーについて解くと、ビーは、ルート6 かける サイン45度 わる サイン60度 です。',pop:{c:'#374151',h:'<i>b</i> ＝ √6 × '+FR('sin 45°','sin 60°','#374151')}},
+ {k:2,p:['b'],t:'計算すると、b ＝ 2 です。',s:'計算すると、ビーは、2です。',pop:{c:'#2563eb',h:'<i>b</i> ＝ 2'}}
+];
+const NV={i:-1,au:null,playing:false};
+function narrShow(i){
+  const n=EX1_NARR[i];
+  ex1Go(n.k,true); showPairs(document.getElementById('ex1-fig'),n.p);
+  const pop=document.getElementById('ex1-pop');
+  pop.style.borderColor=n.pop.c;pop.style.color=n.pop.c;pop.innerHTML=n.pop.h;
+  pop.classList.remove('show');void pop.offsetWidth;pop.classList.add('show');
+  const tel=document.getElementById('ex1-telop');tel.textContent=n.t;tel.classList.add('on');
+  document.getElementById('narr-prog').style.width=((i+1)/EX1_NARR.length*100)+'%';
+}
+function narrPlay(i){
+  if(i>=EX1_NARR.length){narrStop(true);return;}
+  NV.i=i;narrShow(i);
+  const au=new Audio('audio/tr08_ex1_'+i+'.mp3');NV.au=au;
+  const next=()=>{if(NV.playing)setTimeout(()=>narrPlay(i+1),350);};
+  au.onended=next;au.onerror=()=>setTimeout(next,2500);
+  au.play().catch(()=>setTimeout(next,2500));
+}
+function narrToggle(){
+  const b=document.getElementById('narr-btn');
+  if(NV.playing){NV.playing=false;if(NV.au)NV.au.pause();b.innerHTML='▶ つづきを聞く';return;}
+  NV.playing=true;b.innerHTML='⏸ 一時停止';
+  if(NV.au&&NV.i>=0&&!NV.au.ended&&NV.au.currentTime>0){NV.au.play();return;}
+  narrPlay(NV.i>=0&&NV.i<EX1_NARR.length-1?NV.i+1:0);
+}
+function narrStop(done){
+  NV.playing=false;if(NV.au){NV.au.onended=null;NV.au.pause();}
+  const b=document.getElementById('narr-btn');if(b)b.innerHTML=done?'↺ もう一度聞く':'▶ 音声で解説を聞く';
+  if(done)NV.i=-1;
 }
 
 // ===== Explain render =====
