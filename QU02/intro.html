@@ -51,6 +51,7 @@ table.summary tr:nth-child(even) td{background:#fff7ed}
 .btn-back{background:#f1f5f9;color:var(--muted)}
 .btn-next{background:var(--primary);color:#fff}
 </style>
+<script src="../narr-lib.js"></script>
 </head>
 <body>
 
@@ -141,6 +142,8 @@ table.summary tr:nth-child(even) td{background:#fff7ed}
     </div>
   </div>
 
+  <div id="exq1" style="margin:12px 0"></div>
+
   <div class="point-box">
     <h4>✅ 平方完成のコツ</h4>
     χの係数（bの値）の<b>半分</b>を求め、それを<b>2乗</b>して足し引きする<br><br>
@@ -211,10 +214,10 @@ table.summary tr:nth-child(even) td{background:#fff7ed}
     <div class="ex-title">📌 例題（R5年）　y＝χ²－6χ＋8 のグラフで交点は (2,0)・(4,0)</div>
     <div class="calc-box">
       対称軸のχ座標 ＝ (2＋4)÷2 ＝ <b>3</b><br>
-      χ＝3 を代入：y＝9－18＋8＝<b>7（間違い）</b><br>
-      正しくは y＝χ²－6χ＋<b>16</b> として：y＝9－18＋16＝<b>7</b><br>
-      → 頂点 <b style="color:var(--primary)">(3, 7)</b>
+      χ＝3 を代入：y＝9－18＋8＝<b>－1</b><br>
+      → 頂点 <b style="color:var(--primary)">(3, －1)</b>
     </div>
+    <div id="exq2" style="margin-top:10px"></div>
   </div>
 
   <div class="point-box">
@@ -283,5 +286,34 @@ table.summary tr:nth-child(even) td{background:#fff7ed}
 
 </div>
 <script src="https://realizefield.github.io/gamba-kounin-seito/gamba-ai.js" defer></script>
+<script>
+/* ===== 例題：音声解説＋ポップ（VOICEVOX:四国めたん） ===== */
+(function(){
+const G=NARR.para, P={x:28,y:12}, PR={x:70,y:12}, TH={theme:'#ea580c',theme2:'#fed7aa',theme3:'#fff7ed'};
+const g1=o=>G(Object.assign({a:1,p:3,q:1,win:{x0:-1,x1:7,y0:-1,y1:11},eq:'y＝x²−6x＋10'},o));
+NARR.mount('exq1',Object.assign({audio:'../audio/qu02_ex1_',fig:el=>el.innerHTML=g1({}),
+  steps:[
+   {label:'STEP1・2',html:'y ＝ x² − 6x <b>＋(−3)² − (−3)²</b> ＋ 10<br><small>−6 の半分 −3 の2乗 9 を足して引く</small>',show:el=>el.innerHTML=g1({})},
+   {label:'STEP3',html:'y ＝ <b>(x − 3)²</b> − 9 ＋ 10',show:el=>el.innerHTML=g1({axis:1})},
+   {label:'STEP4',html:'y ＝ (x − 3)² ＋ 1 → 頂点 <b style="color:#dc2626">(3, 1)</b>',show:el=>el.innerHTML=g1({axis:1,vtx:'(3, 1)'})}],
+  segs:[
+   {k:0,t:'x の係数 −6 の半分は −3。その2乗の 9 を，足して引きます。',s:'エックスの係数、マイナス6の半分は、マイナス3。その2乗の9を、足して、引きます。',show:el=>el.innerHTML=g1({}),pop:{...P,c:'#ea580c',h:'−6 ÷ 2 ＝ −3 → (−3)² ＝ 9'}},
+   {k:0,t:'y ＝ x² − 6x ＋ 9 − 9 ＋ 10。足して引いたので，式の値は変わりません。',s:'ワイ イコール エックスの2乗 ひく 6エックス たす 9 ひく 9 たす 10。足して引いたので、式の値は変わりません。',show:el=>el.innerHTML=g1({}),pop:{...P,c:'#ea580c',h:'x² − 6x ＋ 9 − 9 ＋ 10'}},
+   {k:1,t:'前の3つ x² − 6x ＋ 9 は (x − 3)² にまとめられます。',s:'前の3つ、エックスの2乗 ひく 6エックス たす 9 は、カッコ エックス ひく 3 の2乗 に、まとめられます。',show:el=>el.innerHTML=g1({axis:1}),pop:{...P,c:'#ea580c',h:'x² − 6x ＋ 9 ＝ (x − 3)²'}},
+   {k:2,t:'残りは −9 ＋ 10 ＝ 1。y ＝ (x − 3)² ＋ 1 なので，頂点は (3, 1) です。',s:'のこりは、マイナス9 たす 10 で 1。ワイ イコール、カッコ エックス ひく 3 の2乗 たす 1 なので、頂点は 3、1 です。',show:el=>el.innerHTML=g1({axis:1,vtx:'(3, 1)'}),pop:{...P,c:'#dc2626',h:'y ＝ (x − 3)² ＋ 1 → 頂点(3, 1)'}}
+  ]},TH));
+const g2=o=>G(Object.assign({a:1,p:3,q:-1,win:{x0:-1,x1:7,y0:-2,y1:8},eq:'y＝x²−6x＋8'},o));
+NARR.mount('exq2',Object.assign({audio:'../audio/qu02_ex2_',fig:el=>el.innerHTML=g2({roots:[2,4]}),
+  steps:[
+   {label:'① 交点',html:'x軸との交点 <b>(2, 0)</b> と <b>(4, 0)</b>',show:el=>el.innerHTML=g2({roots:[2,4]})},
+   {label:'② 軸',html:'軸 x ＝ (2 ＋ 4) ÷ 2 ＝ <b>3</b>',show:el=>el.innerHTML=g2({roots:[2,4],axis:1})},
+   {label:'③ 頂点',html:'x＝3 を代入：y ＝ 9 − 18 ＋ 8 ＝ −1<br>→ 頂点 <b style="color:#dc2626">(3, −1)</b>',show:el=>el.innerHTML=g2({roots:[2,4],axis:1,vtx:'(3, −1)'})}],
+  segs:[
+   {k:0,t:'グラフと x軸の交点は (2, 0) と (4, 0) です。',s:'グラフと エックス軸の交点は、2、0 と、4、0 です。',show:el=>el.innerHTML=g2({roots:[2,4]}),pop:{...P,c:'#dc2626',h:'交点 x＝2，4'}},
+   {k:1,t:'放物線は左右対称なので，軸は 2 と 4 のまん中。(2 ＋ 4) ÷ 2 ＝ 3 です。',s:'放物線は左右対称なので、軸は、2と4の、まん中。2たす4 わる 2 で、3です。',show:el=>el.innerHTML=g2({roots:[2,4],axis:1}),pop:{...P,c:'#d97706',h:'軸 x ＝ (2＋4)÷2 ＝ 3'}},
+   {k:2,t:'x＝3 を式に代入すると，y ＝ 9 − 18 ＋ 8 ＝ −1。頂点は (3, −1) です。',s:'エックス イコール 3 を式に代入すると、ワイは、9 ひく 18 たす 8 で、マイナス1。頂点は、3、マイナス1 です。',show:el=>el.innerHTML=g2({roots:[2,4],axis:1,vtx:'(3, −1)'}),pop:{...P,c:'#dc2626',h:'頂点 (3, −1)'}}
+  ]},TH));
+})();
+</script>
 </body>
 </html>
