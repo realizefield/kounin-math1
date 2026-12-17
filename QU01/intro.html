@@ -51,6 +51,7 @@ table.summary tr:nth-child(even) td{background:#fff7ed}
 .btn-next{background:var(--primary);color:#fff}
 canvas{display:block}
 </style>
+<script src="../narr-lib.js"></script>
 </head>
 <body>
 
@@ -193,6 +194,7 @@ canvas{display:block}
     <b>① y＝3(χ－1)²＋2</b>　→ p＝1, q＝2 → 頂点 <b>(1, 2)</b>、軸 χ＝1<br><br>
     <b>② y＝－2(χ＋3)²－1</b>　→ p＝－3, q＝－1 → 頂点 <b>(－3, －1)</b>、軸 χ＝－3<br><br>
     <b>③ y＝(χ－4)²</b>　→ q＝0（数字なし）→ 頂点 <b>(4, 0)</b>、軸 χ＝4
+    <div id="exq" style="margin-top:10px"></div>
   </div>
 </div>
 
@@ -501,5 +503,26 @@ window.addEventListener('load', function() {
 });
 </script>
 <script src="https://realizefield.github.io/gamba-kounin-seito/gamba-ai.js" defer></script>
+<script>
+/* ===== 例題：音声解説＋ポップ（VOICEVOX:四国めたん） ===== */
+(function(){
+const G=NARR.para, P={x:26,y:12}, TH={theme:'#ea580c',theme2:'#fed7aa',theme3:'#fff7ed'};
+const g1=o=>G(Object.assign({a:3,p:1,q:2,win:{x0:-3,x1:5,y0:-1,y1:9},eq:'y＝3(x−1)²＋2'},o));
+const g2=o=>G(Object.assign({a:-2,p:-3,q:-1,win:{x0:-7,x1:1,y0:-8,y1:2},eq:'y＝−2(x＋3)²−1',col:'#2563eb'},o));
+const g3=o=>G(Object.assign({a:1,p:4,q:0,win:{x0:0,x1:8,y0:-1,y1:8},eq:'y＝(x−4)²'},o));
+NARR.mount('exq',Object.assign({audio:'../audio/qu01_ex1_',fig:el=>el.innerHTML=g1({}),
+  steps:[
+   {label:'①',html:'p＝1, q＝2 → 頂点 <b>(1, 2)</b>，軸 x＝1',show:el=>el.innerHTML=g1({vtx:'(1, 2)',axis:1})},
+   {label:'②',html:'p＝−3, q＝−1 → 頂点 <b>(−3, −1)</b>，軸 x＝−3（上に凸）',show:el=>el.innerHTML=g2({vtx:'(−3, −1)',axis:1})},
+   {label:'③',html:'q＝0 → 頂点 <b>(4, 0)</b>，軸 x＝4',show:el=>el.innerHTML=g3({vtx:'(4, 0)',axis:1})}],
+  segs:[
+   {k:-1,t:'y＝a(x−p)²＋q の形なら，頂点は (p, q)，軸は x＝p です。',s:'ワイ イコール エー、カッコ エックス ひく ピー、の2乗 たす キュー の形なら、頂点は ピー キュー、軸は エックス イコール ピー です。',show:el=>el.innerHTML=g1({}),pop:{...P,c:'#ea580c',h:'y＝a(x−p)²＋q → 頂点(p, q)'}},
+   {k:0,t:'① y＝3(x−1)²＋2 は p＝1，q＝2。頂点は (1, 2)，軸は x＝1 です。',s:'1番、ワイ イコール 3、カッコ エックス ひく 1、の2乗 たす 2 は、ピーが1、キューが2。頂点は 1、2、軸は エックス イコール 1 です。',show:el=>el.innerHTML=g1({vtx:'(1, 2)',axis:1}),pop:{...P,c:'#dc2626',h:'頂点 (1, 2)'}},
+   {k:1,t:'② y＝−2(x＋3)²−1。「＋3」は「−(−3)」なので p＝−3。頂点は (−3, −1)，軸は x＝−3。',s:'2番、ワイ イコール マイナス2、カッコ エックス たす 3、の2乗 ひく 1。たす3は、ひく マイナス3 のことなので、ピーはマイナス3。頂点は マイナス3、マイナス1、軸は エックス イコール マイナス3 です。',show:el=>el.innerHTML=g2({vtx:'(−3, −1)',axis:1}),pop:{x:70,y:12,c:'#dc2626',h:'＋3 → p＝−3'}},
+   {k:1,t:'a がマイナスなので，上に凸の山の形になります。',s:'エーがマイナスなので、上に凸の、山の形になります。',show:el=>el.innerHTML=g2({vtx:'(−3, −1)',axis:1}),pop:{x:70,y:12,c:'#2563eb',h:'a＜0 → 上に凸'}},
+   {k:2,t:'③ y＝(x−4)² は q が書いていないので q＝0。頂点は (4, 0)，軸は x＝4 です。',s:'3番、ワイ イコール、カッコ エックス ひく 4、の2乗 は、キューが書いていないので、キューは0。頂点は 4、0、軸は エックス イコール 4 です。',show:el=>el.innerHTML=g3({vtx:'(4, 0)',axis:1}),pop:{...P,c:'#dc2626',h:'頂点 (4, 0)'}}
+  ]},TH));
+})();
+</script>
 </body>
 </html>

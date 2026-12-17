@@ -179,6 +179,39 @@
     if(c.result)segs.push({k:2,t:c.result.t,s:c.result.s,show:el=>el.innerHTML=fig({hl:[a.side],lab:lab1}),pop:{...P,c:C[a.side],h:`${a.name} ＝ ${c.result.val}`}});
     return mount(id,{audio:c.audio,theme:c.theme,theme2:c.theme2,theme3:c.theme3,intro:c.intro,fig:el=>el.innerHTML=fig({}),steps,segs});
   }
-  window.NARR={tri,mount,sideEx,sharpenCanvas,replaceCanvas,players,C};
+
+  /* 放物線 y=a(x-p)²+q のグラフ
+     o={a,p,q, win:{x0,x1,y0,y1}, vtx:'頂点(1,2)', axis:true, roots:[x1,x2], dom:[s,t], pts:[{x,y,t,c}],
+        xr:[{from,to,c}](x軸上を色で強調), eq:'y=…', col:'#7c3aed', fill:[s,t,'above'|'below'] } */
+  function para(o){
+    const W=o.W||380,H=o.H||260,w=o.win||{x0:o.p-4,x1:o.p+4,y0:Math.min(0,o.q)-2,y1:Math.max(0,o.q)+6};
+    const X=x=>30+(x-w.x0)/(w.x1-w.x0)*(W-50), Y=y=>H-24-(y-w.y0)/(w.y1-w.y0)*(H-44), f=v=>v.toFixed(1);
+    const F=x=>o.a*(x-o.p)*(x-o.p)+o.q, col=o.col||'#7c3aed';
+    let g='';
+    // 目盛り線
+    const step=(w.x1-w.x0)>16?2:1;
+    for(let x=Math.ceil(w.x0);x<=w.x1;x+=step)g+=`<line x1="${f(X(x))}" y1="${f(Y(w.y0))}" x2="${f(X(x))}" y2="${f(Y(w.y1))}" stroke="#f1f5f9" stroke-width="1"/>`;
+    const ys=(w.y1-w.y0)>16?2:1;
+    for(let y=Math.ceil(w.y0);y<=w.y1;y+=ys)g+=`<line x1="${f(X(w.x0))}" y1="${f(Y(y))}" x2="${f(X(w.x1))}" y2="${f(Y(y))}" stroke="#f1f5f9" stroke-width="1"/>`;
+    // 軸
+    if(w.y0<=0&&w.y1>=0)g+=`<line x1="${f(X(w.x0))}" y1="${f(Y(0))}" x2="${f(X(w.x1))}" y2="${f(Y(0))}" stroke="#6b7280" stroke-width="1.6"/><text x="${f(X(w.x1)-4)}" y="${f(Y(0)+16)}" font-size="13" fill="#6b7280" font-style="italic">x</text>`;
+    if(w.x0<=0&&w.x1>=0)g+=`<line x1="${f(X(0))}" y1="${f(Y(w.y0))}" x2="${f(X(0))}" y2="${f(Y(w.y1))}" stroke="#6b7280" stroke-width="1.6"/><text x="${f(X(0)+6)}" y="${f(Y(w.y1)+12)}" font-size="13" fill="#6b7280" font-style="italic">y</text><text x="${f(X(0)-12)}" y="${f(Y(0)+15)}" font-size="12" fill="#6b7280">O</text>`;
+    // x軸上の強調
+    (o.xr||[]).forEach(r=>{const a=Math.max(r.from,w.x0),b=Math.min(r.to,w.x1);g+=`<line x1="${f(X(a))}" y1="${f(Y(0))}" x2="${f(X(b))}" y2="${f(Y(0))}" stroke="${r.c||'#dc2626'}" stroke-width="7" stroke-linecap="round" opacity=".85"/>`;});
+    // 放物線
+    const pts=[];for(let i=0;i<=160;i++){const x=w.x0+(w.x1-w.x0)*i/160,y=F(x);if(y>=w.y0-3&&y<=w.y1+3)pts.push(f(X(x))+','+f(Y(Math.max(Math.min(y,w.y1+3),w.y0-3))));}
+    g+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${col}" stroke-width="${o.dom?2:4}" opacity="${o.dom?.35:1}"/>`;
+    if(o.dom){const [s0,t0]=o.dom,dp=[];for(let i=0;i<=80;i++){const x=s0+(t0-s0)*i/80;dp.push(f(X(x))+','+f(Y(F(x))));}
+      g+=`<polyline points="${dp.join(' ')}" fill="none" stroke="${col}" stroke-width="5"/>`+
+         `<line x1="${f(X(s0))}" y1="${f(Y(w.y0))}" x2="${f(X(s0))}" y2="${f(Y(w.y1))}" stroke="#94a3b8" stroke-dasharray="4 4"/><line x1="${f(X(t0))}" y1="${f(Y(w.y0))}" x2="${f(X(t0))}" y2="${f(Y(w.y1))}" stroke="#94a3b8" stroke-dasharray="4 4"/>`;}
+    // 軸（対称の軸）
+    if(o.axis)g+=`<line x1="${f(X(o.p))}" y1="${f(Y(w.y0))}" x2="${f(X(o.p))}" y2="${f(Y(w.y1))}" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="7 5"/><text x="${f(X(o.p)+6)}" y="${f(Y(w.y1)+30)}" font-size="14" font-weight="700" fill="#d97706">軸 x＝${o.p}</text>`;
+    (o.roots||[]).forEach(r=>{g+=`<circle cx="${f(X(r))}" cy="${f(Y(0))}" r="6" fill="#fff" stroke="#dc2626" stroke-width="3"/><text x="${f(X(r))}" y="${f(Y(0)+22)}" text-anchor="middle" font-size="15" font-weight="700" fill="#dc2626">${(o.rootLab&&o.rootLab[r])||r}</text>`;});
+    (o.pts||[]).forEach(q=>{g+=`<circle cx="${f(X(q.x))}" cy="${f(Y(q.y))}" r="6" fill="${q.c||'#2563eb'}"/>`+(q.t?`<text x="${f(X(q.x)+(q.dx||8))}" y="${f(Y(q.y)+(q.dy||-10))}" text-anchor="${q.anc||'start'}" font-size="15" font-weight="700" fill="${q.c||'#2563eb'}">${q.t}</text>`:'');});
+    if(o.vtx)g+=`<circle cx="${f(X(o.p))}" cy="${f(Y(o.q))}" r="7" fill="#dc2626"/><text x="${f(X(o.p)+10)}" y="${f(Y(o.q)+(o.a>0?20:-10))}" font-size="16" font-weight="700" fill="#dc2626">${o.vtx}</text>`;
+    if(o.eq)g+=`<text x="${f(X(w.x0)+6)}" y="${f(Y(w.y0)-8)}" font-size="15" font-weight="700" fill="${col}">${o.eq}</text>`;
+    return `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
+  }
+  window.NARR={tri,para,mount,sideEx,sharpenCanvas,replaceCanvas,players,C};
   sharpenCanvas();
 })();
