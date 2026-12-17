@@ -34,6 +34,7 @@ canvas{display:block;margin:8px auto;}
 .back-link{display:block;text-align:center;color:#a8a29e;font-size:0.85rem;margin-top:14px;text-decoration:none;}
 .back-link:hover{color:#d97706;}
 </style>
+<script src="../narr-lib.js"></script>
 </head>
 <body>
 <div class="header">
@@ -52,7 +53,7 @@ canvas{display:block;margin:8px auto;}
   <div class="card">
     <h2>【例題1】> 0（外側）先生テキスト例題2(1)</h2>
     <div class="problem-box"><p id="p1"></p></div>
-    <canvas id="cv1" width="300" height="160"></canvas>
+    <div id="exq1" style="margin:10px 0"></div><canvas id="cv1" width="1" height="1" style="display:none"></canvas>
     <button class="toggle-btn" onclick="tog('s1',this)">解答・解説を見る</button>
     <div id="s1" class="hidden">
       <div class="sol-step"><div class="sol-num">1</div>
@@ -67,7 +68,7 @@ canvas{display:block;margin:8px auto;}
   <div class="card">
     <h2>【例題2】&lt; 0（内側）先生テキスト例題2(2)</h2>
     <div class="problem-box"><p id="p2"></p></div>
-    <canvas id="cv2" width="300" height="160"></canvas>
+    <div id="exq2" style="margin:10px 0"></div><canvas id="cv2" width="1" height="1" style="display:none"></canvas>
     <button class="toggle-btn" onclick="tog('s2',this)">解答・解説を見る</button>
     <div id="s2" class="hidden">
       <div class="sol-step"><div class="sol-num">1</div>
@@ -82,7 +83,7 @@ canvas{display:block;margin:8px auto;}
   <div class="card">
     <h2>【例題3】≦ 0（等号あり）過去問類似</h2>
     <div class="problem-box"><p id="p3"></p></div>
-    <canvas id="cv3" width="300" height="160"></canvas>
+    <div id="exq3" style="margin:10px 0"></div><canvas id="cv3" width="1" height="1" style="display:none"></canvas>
     <button class="toggle-btn" onclick="tog('s3',this)">解答・解説を見る</button>
     <div id="s3" class="hidden">
       <div class="sol-step"><div class="sol-num">1</div>
@@ -97,7 +98,7 @@ canvas{display:block;margin:8px auto;}
   <div class="card">
     <h2>【例題4】係数が負（a &lt; 0）の場合 ― R7-1 類似</h2>
     <div class="problem-box"><p id="p4"></p></div>
-    <canvas id="cv4" width="300" height="160"></canvas>
+    <div id="exq4" style="margin:10px 0"></div><canvas id="cv4" width="1" height="1" style="display:none"></canvas>
     <button class="toggle-btn" onclick="tog('s4',this)">解答・解説を見る</button>
     <div id="s4" class="hidden">
       <div class="sol-step"><div class="sol-num">1</div>
@@ -114,7 +115,7 @@ canvas{display:block;margin:8px auto;}
   <div class="card">
     <h2>【例題5】係数あり（R4-1 類似）</h2>
     <div class="problem-box"><p id="p5"></p></div>
-    <canvas id="cv5" width="300" height="160"></canvas>
+    <div id="exq5" style="margin:10px 0"></div><canvas id="cv5" width="1" height="1" style="display:none"></canvas>
     <button class="toggle-btn" onclick="tog('s5',this)">解答・解説を見る</button>
     <div id="s5" class="hidden">
       <div class="sol-step"><div class="sol-num">1</div>
@@ -206,6 +207,57 @@ drawIneq('cv2',x=>x*x-5*x+4,1,4,'inner');
 drawIneq('cv3',x=>(x+1)*(x-3),-1,3,'inner');
 drawIneq('cv4',x=>-(x*x)-3*x+10,-5,2,'inner');
 drawIneq('cv5',x=>(2*x+1)*(x-3),-0.5,3,'outer');
+</script>
+<script>
+/* ===== 例題：音声解説＋ポップ（VOICEVOX:四国めたん） ===== */
+(function(){
+const G=NARR.para, P={x:28,y:12}, TH={theme:'#d97706',theme2:'#fde68a',theme3:'#fffbeb'};
+const B='#2563eb', R='#dc2626', O='#d97706';
+const Q=(a,b,c)=>({a,p:-b/(2*a),q:c-b*b/(4*a)});
+function mk(id,n,base,steps,segs){
+  NARR.mount(id,Object.assign({audio:'../audio/qu09_ex'+n+'_',fig:el=>el.innerHTML=G(base(0)),
+    steps:steps.map((st,i)=>({label:st[0],html:st[1],show:el=>el.innerHTML=G(base(i))})),
+    segs:segs.map(sg=>({k:sg[0],t:sg[1],s:sg[2],show:el=>el.innerHTML=G(base(sg[0])),pop:{...P,c:sg[4]||O,h:sg[3]}}))},TH));
+}
+const ins=(a,b,c)=>[{from:a,to:b,c:c||B}], outs=(L,a,b,R0)=>[{from:L,to:a},{from:b,to:R0}];
+/* 例題1・2 x²−5x+4 */
+const g12=(i,out)=>Object.assign(Q(1,-5,4),{win:{x0:-1,x1:6,y0:-3,y1:6},eq:'y＝x²−5x＋4',roots:[1,4]},i>=1?{xr:out?outs(-1,1,4,6):ins(1,4)}:{});
+mk('exq1',1,i=>g12(i,1),
+ [['STEP1','(x − 1)(x − 4) ＝ 0 → x ＝ 1，4'],
+  ['STEP2','＞0 → x軸より上 → 外側 → <b style="color:#dc2626">x ＜ 1，4 ＜ x</b>']],
+ [[0,'まず ＝0 として，(x − 1)(x − 4) ＝ 0。x ＝ 1，4 で x軸と交わります。','まず、イコール 0 として、カッコ エックス ひく 1、カッコ エックス ひく 4、イコール 0。エックス イコール 1と4 で、エックス軸と交わります。','x ＝ 1，4'],
+  [1,'＞0 は，グラフが x軸より上のところ。1 より左と，4 より右です。','大なり 0 は、グラフが エックス軸より上のところ。1より左と、4より右です。','＞0 → 上 → 外側',R],
+  [1,'答えは x ＜ 1，または x ＞ 4 です。','答えは、エックス しょうなり 1、または、エックス だいなり 4 です。','x ＜ 1，x ＞ 4',R]]);
+mk('exq2',2,i=>g12(i,0),
+ [['STEP1','交点は同じ x ＝ 1，4'],
+  ['STEP2','＜0 → x軸より下 → 内側 → <b style="color:#2563eb">1 ＜ x ＜ 4</b>']],
+ [[0,'交点は例題1と同じ，x ＝ 1，4 です。','交点は、例題1と同じ、エックス イコール 1と4 です。','x ＝ 1，4'],
+  [1,'＜0 は，グラフが x軸より下のところ。1 と 4 の間です。','しょうなり 0 は、グラフが エックス軸より下のところ。1と4の、間です。','＜0 → 下 → 内側',B],
+  [1,'答えは 1 ＜ x ＜ 4 です。','答えは、1 しょうなり エックス しょうなり 4 です。','1 ＜ x ＜ 4',B]]);
+/* 例題3 (x+1)(x−3)≦0 */
+mk('exq3',3,i=>Object.assign(Q(1,-2,-3),{win:{x0:-3,x1:5,y0:-5,y1:6},eq:'y＝(x＋1)(x−3)',roots:[-1,3]},i>=1?{xr:ins(-1,3)}:{}),
+ [['STEP1','(x ＋ 1)(x − 3) ＝ 0 → x ＝ −1，3'],
+  ['STEP2','≦0 → 内側，はしもふくむ → <b style="color:#2563eb">−1 ≦ x ≦ 3</b>']],
+ [[0,'もう因数分解されています。x ＝ −1 と x ＝ 3 で x軸と交わります。','もう、因数分解されています。エックス イコール マイナス1 と、エックス イコール 3 で、エックス軸と交わります。','x ＝ −1，3'],
+  [1,'≦0 は x軸より下，つまり内側。イコールがつくので，はしの −1 と 3 もふくみます。','しょうなりイコール 0 は、エックス軸より下、つまり内側。イコールがつくので、はしの マイナス1と 3 も、ふくみます。','≦0 → 内側（はしもふくむ）',B],
+  [1,'答えは −1 ≦ x ≦ 3 です。','答えは、マイナス1 しょうなりイコール エックス しょうなりイコール 3 です。','−1 ≦ x ≦ 3',B]]);
+/* 例題4 −x²−3x+10>0 */
+mk('exq4',4,i=>Object.assign(Q(-1,-3,10),{win:{x0:-7,x1:4,y0:-7,y1:14},eq:'y＝−x²−3x＋10'},i>=1?{roots:[-5,2]}:{},i>=2?{xr:ins(-5,2,R)}:{}),
+ [['STEP1','両辺に −1 をかける（不等号の向きが逆！）→ x² ＋ 3x − 10 ＜ 0'],
+  ['STEP2','(x ＋ 5)(x − 2) ＝ 0 → x ＝ −5，2'],
+  ['STEP3','＜0 → 内側 → <b style="color:#dc2626">−5 ＜ x ＜ 2</b>']],
+ [[0,'x² の係数がマイナスです。両辺に −1 をかけて，プラスにします。','エックスの2乗の係数が、マイナスです。両方に マイナス1をかけて、プラスにします。','両辺 ×(−1)'],
+  [0,'マイナスをかけると，不等号の向きが逆になります。x² ＋ 3x − 10 ＜ 0 です。','マイナスをかけると、不等号の向きが、逆になります。エックスの2乗 たす 3エックス ひく 10、しょうなり 0 です。','＞ が ＜ に変わる！',R],
+  [1,'(x ＋ 5)(x − 2) ＝ 0 なので，x ＝ −5，2 です。','カッコ エックス たす 5、カッコ エックス ひく 2、イコール 0 なので、エックスは、マイナス5と 2 です。','x ＝ −5，2'],
+  [2,'＜0 は内側なので，−5 ＜ x ＜ 2。もとのグラフでも，x軸より上の部分です。','しょうなり 0 は内側なので、マイナス5 しょうなり エックス しょうなり 2。もとのグラフでも、エックス軸より上の部分です。','−5 ＜ x ＜ 2',R]]);
+/* 例題5 (2x+1)(x−3)>0 */
+mk('exq5',5,i=>Object.assign(Q(2,-5,-3),{win:{x0:-3,x1:5,y0:-9,y1:7},eq:'y＝(2x＋1)(x−3)',roots:[-0.5,3],rootLab:{'-0.5':'−1/2'}},i>=1?{xr:outs(-3,-0.5,3,5)}:{}),
+ [['STEP1','(2x ＋ 1)(x − 3) ＝ 0 → x ＝ −1/2，3'],
+  ['STEP2','＞0 → 外側 → <b style="color:#dc2626">x ＜ −1/2，3 ＜ x</b>']],
+ [[0,'2x ＋ 1 ＝ 0 から x ＝ −1/2，x − 3 ＝ 0 から x ＝ 3 です。','2エックス たす 1 イコール 0 から、エックスは マイナス にぶんのいち。エックス ひく 3 イコール 0 から、エックスは 3 です。','x ＝ −1/2，3'],
+  [1,'x² の係数 2 はプラス。＞0 なので外側です。','エックスの2乗の係数、2 は、プラス。大なり 0 なので、外側です。','＞0 → 外側',R],
+  [1,'答えは x ＜ −1/2，または x ＞ 3 です。','答えは、エックス しょうなり マイナス にぶんのいち、または、エックス だいなり 3 です。','x ＜ −1/2，x ＞ 3',R]]);
+})();
 </script>
 </body>
 </html>
