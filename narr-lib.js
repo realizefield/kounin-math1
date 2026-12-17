@@ -200,7 +200,7 @@
     (o.xr||[]).forEach(r=>{const a=Math.max(r.from,w.x0),b=Math.min(r.to,w.x1);g+=`<line x1="${f(X(a))}" y1="${f(Y(0))}" x2="${f(X(b))}" y2="${f(Y(0))}" stroke="${r.c||'#dc2626'}" stroke-width="7" stroke-linecap="round" opacity=".85"/>`;});
     // 放物線
     const pts=[];for(let i=0;i<=160;i++){const x=w.x0+(w.x1-w.x0)*i/160,y=F(x);if(y>=w.y0-3&&y<=w.y1+3)pts.push(f(X(x))+','+f(Y(Math.max(Math.min(y,w.y1+3),w.y0-3))));}
-    g+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${col}" stroke-width="${o.dom?2:4}" opacity="${o.dom?.35:1}"/>`;
+    if(!o.hide)g+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${col}" stroke-width="${o.dom||o.ghost?2.5:4}" opacity="${o.dom||o.ghost?.35:1}"${o.ghost?' stroke-dasharray="6 6"':''}/>`;
     if(o.dom){const [s0,t0]=o.dom,dp=[];for(let i=0;i<=80;i++){const x=s0+(t0-s0)*i/80;dp.push(f(X(x))+','+f(Y(F(x))));}
       g+=`<polyline points="${dp.join(' ')}" fill="none" stroke="${col}" stroke-width="5"/>`+
          `<line x1="${f(X(s0))}" y1="${f(Y(w.y0))}" x2="${f(X(s0))}" y2="${f(Y(w.y1))}" stroke="#94a3b8" stroke-dasharray="4 4"/><line x1="${f(X(t0))}" y1="${f(Y(w.y0))}" x2="${f(X(t0))}" y2="${f(Y(w.y1))}" stroke="#94a3b8" stroke-dasharray="4 4"/>`;}
@@ -209,7 +209,7 @@
     (o.roots||[]).forEach(r=>{g+=`<circle cx="${f(X(r))}" cy="${f(Y(0))}" r="6" fill="#fff" stroke="#dc2626" stroke-width="3"/><text x="${f(X(r))}" y="${f(Y(0)+22)}" text-anchor="middle" font-size="15" font-weight="700" fill="#dc2626">${(o.rootLab&&o.rootLab[r])||r}</text>`;});
     (o.pts||[]).forEach(q=>{g+=`<circle cx="${f(X(q.x))}" cy="${f(Y(q.y))}" r="6" fill="${q.c||'#2563eb'}"/>`+(q.t?`<text x="${f(X(q.x)+(q.dx||8))}" y="${f(Y(q.y)+(q.dy||-10))}" text-anchor="${q.anc||'start'}" font-size="15" font-weight="700" fill="${q.c||'#2563eb'}">${q.t}</text>`:'');});
     if(o.vtx)g+=`<circle cx="${f(X(o.p))}" cy="${f(Y(o.q))}" r="7" fill="#dc2626"/><text x="${f(X(o.p)+10)}" y="${f(Y(o.q)+(o.a>0?20:-10))}" font-size="16" font-weight="700" fill="#dc2626">${o.vtx}</text>`;
-    if(o.eq)g+=`<text x="${f(X(w.x0)+6)}" y="${f(Y(w.y0)-8)}" font-size="15" font-weight="700" fill="${col}">${o.eq}</text>`;
+    if(o.eq){const L=!(w.x0<=0&&w.x1>=0)||X(0)-X(w.x0)>150;g+=`<text x="${f(L?X(w.x0)+6:X(w.x1)-22)}" y="${f(Y(w.y0)-8)}" text-anchor="${L?'start':'end'}" font-size="15" font-weight="700" fill="${col}" stroke="#fff" stroke-width="4" paint-order="stroke">${o.eq}</text>`;}
     return `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
   }
   window.NARR={tri,para,mount,sideEx,sharpenCanvas,replaceCanvas,players,C};

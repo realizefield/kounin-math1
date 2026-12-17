@@ -44,6 +44,7 @@ table.summary tr:nth-child(even) td{background:#fff7ed}
 .btn-next{background:var(--primary);color:#fff}
 canvas{display:block}
 </style>
+<script src="../narr-lib.js"></script>
 </head>
 <body>
 
@@ -89,6 +90,7 @@ canvas{display:block}
       <span class="eq">　　　　　　　　　2 ＝ 3＋k</span><br>
       <span class="eq">　　　　　　　　　k ＝ －1</span>
     </div>
+    <div id="exq1" style="margin-top:10px"></div>
   </div>
 
   <div class="example">
@@ -98,6 +100,7 @@ canvas{display:block}
       <span class="eq">　　　　　　　　　6 ＝ 2×1＋k</span><br>
       <span class="eq">　　　　　　　　　k ＝ 4</span>
     </div>
+    <div id="exq2" style="margin-top:10px"></div>
   </div>
 
   <h3 style="font-size:.95em;color:var(--primary-d);margin:18px 0 8px;padding-bottom:4px;border-bottom:1px dashed var(--border)">【タイプ2】a（係数）を求める</h3>
@@ -110,6 +113,7 @@ canvas{display:block}
       <span class="eq">　　　　　　　　　　8 ＝ 4a</span><br>
       <span class="eq">　　　　　　　　　　a ＝ 2</span>
     </div>
+    <div id="exq3" style="margin-top:10px"></div>
   </div>
 
   <div class="warn-box">
@@ -150,6 +154,7 @@ canvas{display:block}
       <span class="eq">　　　　　　　　　m ＝ 3</span><br>
       <span class="eq">よって　y＝<b>3(χ－1)²－2</b></span>
     </div>
+    <div id="exq4" style="margin-top:10px"></div>
   </div>
 
   <div class="example">
@@ -161,6 +166,7 @@ canvas{display:block}
       <span class="eq">　　　　　　　　　m ＝ －3</span><br>
       <span class="eq">よって　y＝<b>－3(χ－1)²＋3</b></span>
     </div>
+    <div id="exq5" style="margin-top:10px"></div>
   </div>
 
   <div class="tip">
@@ -244,6 +250,67 @@ window.addEventListener('load',function(){
   [-1,1,2].forEach(v=>drawTick(ctx,ox,oy,sc,v,true));
   [-2,-1,1,2,3].forEach(v=>drawTick(ctx,ox,oy,sc,v,false));
 });
+</script>
+<script>
+/* ===== 例題：音声解説＋ポップ（VOICEVOX:四国めたん） ===== */
+(function(){
+const G=NARR.para, P={x:28,y:12}, TH={theme:'#ea580c',theme2:'#fed7aa',theme3:'#fff7ed'};
+const B='#2563eb', R='#dc2626', O='#ea580c';
+function mk(id,n,base,steps,segs){
+  NARR.mount(id,Object.assign({audio:'../audio/qu03_ex'+n+'_',fig:el=>el.innerHTML=G(base(0)),
+    steps:steps.map((st,i)=>({label:st[0],html:st[1],show:el=>el.innerHTML=G(base(i))})),
+    segs:segs.map(sg=>({k:sg[0],t:sg[1],s:sg[2],show:el=>el.innerHTML=G(base(sg[0])),pop:{...P,c:sg[4]||O,h:sg[3]}}))},TH));
+}
+/* 例題1 y=x²−2x+k が (3,2) を通る → k=−1 */
+mk('exq1',1,i=>Object.assign({a:1,p:1,q:-2,win:{x0:-2,x1:5,y0:-3,y1:6},pts:[{x:3,y:2,t:'(3, 2)',c:B}]},
+   i<2?{ghost:1,eq:'y＝x²−2x＋k'}:{eq:'y＝x²−2x−1'}),
+ [['① 代入','x＝<b style="color:#2563eb">3</b>，y＝<b style="color:#2563eb">2</b> を代入<br>2 ＝ 3² − 2×3 ＋ k'],
+  ['② 計算','2 ＝ 9 − 6 ＋ k → 2 ＝ 3 ＋ k'],
+  ['③ 答え','k ＝ <b style="color:#dc2626">−1</b>　（y ＝ x² − 2x − 1）']],
+ [[0,'グラフが点(3, 2)を通るので，x に 3，y に 2 を代入します。','グラフが、点、3、2 を通るので、エックスに3、ワイに2を、代入します。','x＝3，y＝2 を代入',B],
+  [0,'2 ＝ 3² − 2×3 ＋ k という式になります。','2 イコール、3の2乗 ひく 2かける3 たす ケイ、という式になります。','2 ＝ 3² − 2×3 ＋ k'],
+  [1,'計算すると，2 ＝ 9 − 6 ＋ k，つまり 2 ＝ 3 ＋ k です。','計算すると、2 イコール 9 ひく 6 たす ケイ。つまり、2 イコール 3 たす ケイ です。','2 ＝ 3 ＋ k'],
+  [2,'k ＝ 2 − 3 ＝ −1。グラフはちゃんと点(3, 2)を通っています。','ケイは、2 ひく 3 で、マイナス1。グラフは、ちゃんと、点 3、2 を通っています。','k ＝ −1',R]]);
+/* 例題2 y=2(x−1)²+k が (0,6) を通る → k=4 */
+mk('exq2',2,i=>Object.assign({a:2,p:1,q:4,win:{x0:-2,x1:4,y0:-1,y1:10},pts:[{x:0,y:6,t:'(0, 6)',c:B,dx:-10,anc:'end'}]},
+   i<2?{ghost:1,eq:'y＝2(x−1)²＋k'}:{eq:'y＝2(x−1)²＋4'}),
+ [['① 代入','x＝<b style="color:#2563eb">0</b>，y＝<b style="color:#2563eb">6</b> を代入<br>6 ＝ 2(0 − 1)² ＋ k'],
+  ['② 計算','(0 − 1)² ＝ 1 なので　6 ＝ 2 ＋ k'],
+  ['③ 答え','k ＝ <b style="color:#dc2626">4</b>　（y ＝ 2(x − 1)² ＋ 4）']],
+ [[0,'点(0, 6)を通るので，x に 0，y に 6 を代入します。','点、0、6 を通るので、エックスに0、ワイに6を、代入します。','x＝0，y＝6 を代入',B],
+  [1,'(0 − 1)² は (−1)² で 1。だから 6 ＝ 2×1 ＋ k です。','カッコ 0 ひく 1 の2乗は、マイナス1の2乗で、1。だから、6 イコール 2かける1 たす ケイ です。','(0 − 1)² ＝ 1 → 6 ＝ 2 ＋ k'],
+  [2,'k ＝ 6 − 2 ＝ 4。頂点は (1, 4) のグラフになります。','ケイは、6 ひく 2 で、4。頂点が 1、4 のグラフになります。','k ＝ 4',R]]);
+/* 例題3 y=a(x+2)²−3 が (−4,5) を通る → a=2 */
+mk('exq3',3,i=>Object.assign({a:2,p:-2,q:-3,win:{x0:-6,x1:2,y0:-4,y1:8},pts:[{x:-4,y:5,t:'(−4, 5)',c:B,dx:-10,anc:'end'}]},
+   i<2?{ghost:1,eq:'y＝a(x＋2)²−3'}:{eq:'y＝2(x＋2)²−3',vtx:'(−2, −3)'}),
+ [['① 代入','x＝<b style="color:#2563eb">−4</b>，y＝<b style="color:#2563eb">5</b> を代入<br>5 ＝ a(−4 ＋ 2)² − 3'],
+  ['② 計算','(−2)² ＝ 4 なので　5 ＝ 4a − 3 → 8 ＝ 4a'],
+  ['③ 答え','a ＝ <b style="color:#dc2626">2</b>　（y ＝ 2(x ＋ 2)² − 3）']],
+ [[0,'点(−4, 5)を通るので，x に −4，y に 5 を代入します。','点、マイナス4、5 を通るので、エックスにマイナス4、ワイに5を、代入します。','x＝−4，y＝5 を代入',B],
+  [1,'(−4 ＋ 2)² は (−2)² で 4。5 ＝ 4a − 3 になります。','カッコ マイナス4 たす 2 の2乗は、マイナス2の2乗で、4。5 イコール 4エー ひく 3 に、なります。','(−2)² ＝ 4 → 5 ＝ 4a − 3'],
+  [1,'−3 を左へ移すと，8 ＝ 4a です。','マイナス3を、左へうつすと、8 イコール 4エー です。','8 ＝ 4a'],
+  [2,'両辺を 4 でわって，a ＝ 2 です。','両方を、4でわって、エーは 2 です。','a ＝ 2',R]]);
+/* 例題4 頂点(1,−2)，(0,1) → y=3(x−1)²−2 */
+mk('exq4',4,i=>Object.assign({a:3,p:1,q:-2,win:{x0:-2,x1:4,y0:-3,y1:8},vtx:'頂点(1, −2)',pts:i>0?[{x:0,y:1,t:'(0, 1)',c:B,dx:-10,anc:'end'}]:[]},
+   i<2?{ghost:1,eq:'y＝m(x−1)²−2'}:{eq:'y＝3(x−1)²−2'}),
+ [['① おく','頂点(1, −2) → <b>y ＝ m(x − 1)² − 2</b> とおく'],
+  ['② 代入','点(0, 1)を代入　1 ＝ m(0 − 1)² − 2 → 1 ＝ m − 2'],
+  ['③ 答え','m ＝ 3 → <b style="color:#dc2626">y ＝ 3(x − 1)² − 2</b>']],
+ [[0,'頂点が (1, −2) なので，y ＝ m(x − 1)² − 2 とおきます。','頂点が、1、マイナス2 なので、ワイ イコール、エム、カッコ エックス ひく 1 の2乗、ひく 2、とおきます。','y ＝ m(x − 1)² − 2',R],
+  [1,'点(0, 1)を通るので，x に 0，y に 1 を代入します。','点、0、1 を通るので、エックスに0、ワイに1を、代入します。','x＝0，y＝1 を代入',B],
+  [1,'(0 − 1)² ＝ 1 なので，1 ＝ m − 2 です。','カッコ 0 ひく 1 の2乗は 1 なので、1 イコール エム ひく 2 です。','1 ＝ m − 2'],
+  [2,'m ＝ 3。答えは y ＝ 3(x − 1)² − 2 です。','エムは 3。答えは、ワイ イコール 3、カッコ エックス ひく 1 の2乗、ひく 2 です。','y ＝ 3(x − 1)² − 2',R]]);
+/* 例題5 頂点(1,3)，原点 → y=−3(x−1)²+3 */
+mk('exq5',5,i=>Object.assign({a:-3,p:1,q:3,win:{x0:-2,x1:4,y0:-4,y1:5},vtx:'頂点(1, 3)',pts:i>0?[{x:0,y:0,t:'原点',c:B,dx:-10,dy:-12,anc:'end'}]:[]},
+   i<2?{ghost:1,eq:'y＝m(x−1)²＋3'}:{eq:'y＝−3(x−1)²＋3'}),
+ [['① おく','頂点(1, 3) → <b>y ＝ m(x − 1)² ＋ 3</b> とおく'],
+  ['② 代入','原点(0, 0)を代入　0 ＝ m(0 − 1)² ＋ 3 → 0 ＝ m ＋ 3'],
+  ['③ 答え','m ＝ −3 → <b style="color:#dc2626">y ＝ −3(x − 1)² ＋ 3</b>']],
+ [[0,'頂点が (1, 3) なので，y ＝ m(x − 1)² ＋ 3 とおきます。','頂点が、1、3 なので、ワイ イコール、エム、カッコ エックス ひく 1 の2乗、たす 3、とおきます。','y ＝ m(x − 1)² ＋ 3',R],
+  [1,'原点 (0, 0) を通るので，x も y も 0 を代入します。','原点、0、0 を通るので、エックスにも、ワイにも、0を代入します。','x＝0，y＝0 を代入',B],
+  [1,'0 ＝ m ＋ 3 になります。','0 イコール エム たす 3 に、なります。','0 ＝ m ＋ 3'],
+  [2,'m ＝ −3。m がマイナスなので，上に出っぱったグラフです。','エムは マイナス3。エムがマイナスなので、上に出っぱった、グラフです。','y ＝ −3(x − 1)² ＋ 3',R]]);
+})();
 </script>
 <script src="https://realizefield.github.io/gamba-kounin-seito/gamba-ai.js" defer></script>
 </body>
