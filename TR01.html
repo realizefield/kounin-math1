@@ -112,6 +112,48 @@ details:not([open])>summary::before{content:'▶ ';}
 .frac .den{padding:1px 3px 0;text-align:center;font-size:.95em;}
 .choice .frac .num,.choice .frac .den{font-size:.85em;}
 .feedback .frac .num,.feedback .frac .den{font-size:.85em;}
+/* 三角比の図（改訂版） */
+.tri-modes{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0 4px;}
+.tri-mode{padding:7px 14px;border-radius:20px;border:2px solid #ede9fe;background:#fff;font-family:'BIZ UDPGothic',sans-serif;font-size:14px;font-weight:700;color:#6b7280;cursor:pointer;}
+.tri-mode.active{background:#7c3aed;border-color:#7c3aed;color:#fff;}
+.tri-svg{display:block;width:100%;max-width:420px;margin:0 auto;font-family:'BIZ UDPGothic',sans-serif;}
+.tri-svg .side{transition:opacity .25s;}
+.tri-svg .side.dim{opacity:.15;}
+.tri-svg .lbl{font-size:17px;font-weight:700;}
+.tri-svg .lbl-s{font-size:13px;}
+.tri-svg .letter{font-family:'Times New Roman',serif;font-style:italic;font-size:19px;font-weight:700;}
+.tri-svg .theta{font-family:'Times New Roman',serif;font-style:italic;font-size:22px;font-weight:700;fill:#b45309;}
+.tri-svg .badge rect{fill:#dc2626;}
+.tri-svg .badge text{fill:#fff;font-size:14px;font-weight:700;}
+.tri-svg .badge.den rect{fill:#374151;}
+.tri-caption{min-height:52px;text-align:center;font-size:15px;font-weight:700;color:#374151;margin:4px 0 6px;line-height:1.6;}
+.mini-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;}
+.mini{background:#faf9ff;border:1px solid #ede9fe;border-radius:10px;padding:8px 4px;text-align:center;}
+.mini-head{font-size:15px;font-weight:700;}
+.mini svg{display:block;width:100%;max-width:170px;margin:0 auto;font-family:'BIZ UDPGothic',sans-serif;}
+.mini .m-lbl{font-size:14px;font-weight:700;}
+.mini-f{font-size:13px;font-weight:700;color:#374151;}
+@media(max-width:420px){.mini-grid{grid-template-columns:1fr;}.mini svg{max-width:200px;}}
+.tri-svg .num-lbl{font-size:22px;font-weight:700;}
+.tri-svg .tag{font-size:13px;font-weight:700;}
+.tri-svg .vtx{font-size:19px;font-weight:700;fill:#1f2937;}
+.tri-svg .side.glow line{filter:drop-shadow(0 0 5px rgba(250,204,21,.95));stroke-width:9;}
+.ex-steps{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:8px 0;}
+.ex-step{padding:8px 12px;border-radius:10px;border:2px solid #ddd6fe;background:#fff;font-family:'BIZ UDPGothic',sans-serif;font-size:14px;font-weight:700;color:#5b21b6;cursor:pointer;}
+.ex-step.active{background:#7c3aed;color:#fff;border-color:#7c3aed;}
+.ex-step.seen{background:#ede9fe;}
+.ex-explain{background:#fffbeb;border:2px solid #fde68a;border-radius:10px;padding:12px 14px;font-size:15px;line-height:1.9;color:#374151;min-height:64px;}
+.narr-bar{display:flex;align-items:center;gap:10px;background:#f5f3ff;border:2px solid #ddd6fe;border-radius:12px;padding:8px 10px;margin:6px 0 8px;}
+.narr-btn{flex-shrink:0;padding:9px 14px;border:none;border-radius:20px;background:#7c3aed;color:#fff;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;}
+.narr-track{flex:1;height:8px;background:#ede9fe;border-radius:4px;overflow:hidden;}
+#narr-prog{height:100%;width:0;background:#a78bfa;transition:width .4s;}
+.narr-credit{font-size:10px;color:#9ca3af;text-align:right;margin-top:-4px;margin-bottom:4px;}
+.fig-pop-wrap{position:relative;max-width:420px;margin:0 auto;}
+.fig-pop{position:absolute;transform:translate(-50%,-50%) scale(0);background:#fff;border:3px solid;border-radius:12px;padding:6px 12px;font-size:17px;font-weight:700;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.15);pointer-events:none;opacity:0;}
+.fig-pop.show{animation:popin .35s cubic-bezier(.3,1.6,.6,1) forwards;}
+@keyframes popin{0%{transform:translate(-50%,-50%) scale(0);opacity:0}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.telop{min-height:28px;line-height:1.5;text-align:center;font-size:15px;font-weight:700;color:#1f2937;background:#fef9c3;border-radius:8px;padding:6px 10px;margin:4px 0;opacity:0;transition:opacity .3s;}
+.telop.on{opacity:1;}
 </style>
 </head>
 <body>
@@ -146,30 +188,93 @@ details:not([open])>summary::before{content:'▶ ';}
 
 <div class="card">
   <div class="card-title">📐 直角三角形の辺の名前</div>
-  <p class="explain" style="margin-bottom:10px;">直角三角形の3つの辺には，角度θ（シータ）を基準にした名前があります。</p>
-  <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px;">
-    <div style="text-align:center;">
-      <canvas id="c-sin" width="96" height="84" style="display:block;margin:0 auto;"></canvas>
-      <div style="font-size:11px;color:#dc2626;font-weight:700;margin-top:3px;">sin θ＝<span class="frac"><span class="num">高さ</span><span class="den">斜辺</span></span></div>
-    </div>
-    <div style="text-align:center;">
-      <canvas id="c-cos" width="96" height="84" style="display:block;margin:0 auto;"></canvas>
-      <div style="font-size:11px;color:#2563eb;font-weight:700;margin-top:3px;">cos θ＝<span class="frac"><span class="num">底辺</span><span class="den">斜辺</span></span></div>
-    </div>
-    <div style="text-align:center;">
-      <canvas id="c-tan" width="96" height="84" style="display:block;margin:0 auto;"></canvas>
-      <div style="font-size:11px;color:#059669;font-weight:700;margin-top:3px;">tan θ＝<span class="frac"><span class="num">高さ</span><span class="den">底辺</span></span></div>
-    </div>
+  <p class="explain" style="margin-bottom:6px;">直角三角形の3つの辺には，<b style="color:#d97706">角θ（シータ）</b>から見た名前があります。<br>色で覚えましょう。<b style="color:#7c3aed">むらさき＝斜辺</b>，<b style="color:#dc2626">赤＝対辺</b>，<b style="color:#2563eb">青＝隣辺</b>です。</p>
+
+  <div class="tri-modes" role="tablist">
+    <button class="tri-mode active" data-mode="name" onclick="setTriMode('name')">辺の名前</button>
+    <button class="tri-mode" data-mode="sin" onclick="setTriMode('sin')">sin θ</button>
+    <button class="tri-mode" data-mode="cos" onclick="setTriMode('cos')">cos θ</button>
+    <button class="tri-mode" data-mode="tan" onclick="setTriMode('tan')">tan θ</button>
   </div>
+
+  <svg id="tri-main" class="tri-svg" viewBox="0 0 380 250" role="img" aria-label="直角三角形の辺の名前">
+    <polygon points="50,205 290,205 290,45" fill="#faf7ff"/>
+    <!-- 隣辺 -->
+    <g class="side" data-side="adj">
+      <line x1="50" y1="205" x2="290" y2="205" stroke="#2563eb" stroke-width="6" stroke-linecap="round"/>
+      <text x="170" y="232" text-anchor="middle" class="lbl" fill="#2563eb">隣辺（底辺）<tspan class="letter"> b</tspan></text>
+    </g>
+    <!-- 対辺 -->
+    <g class="side" data-side="opp">
+      <line x1="290" y1="205" x2="290" y2="45" stroke="#dc2626" stroke-width="6" stroke-linecap="round"/>
+      <text x="302" y="120" class="lbl" fill="#dc2626">対辺</text>
+      <text x="302" y="140" class="lbl-s" fill="#dc2626">（高さ）</text>
+      <text x="302" y="162" class="letter" fill="#dc2626">a</text>
+    </g>
+    <!-- 斜辺 -->
+    <g class="side" data-side="hyp">
+      <line x1="50" y1="205" x2="290" y2="45" stroke="#7c3aed" stroke-width="6" stroke-linecap="round"/>
+      <text x="150" y="112" text-anchor="middle" class="lbl" fill="#7c3aed" transform="rotate(-33.7,150,112)">斜辺 <tspan class="letter">c</tspan></text>
+    </g>
+    <!-- 直角 -->
+    <polyline points="272,205 272,187 290,187" fill="none" stroke="#6b7280" stroke-width="2"/>
+    <!-- 角θ -->
+    <path d="M 50,205 L 92,205 A 42 42 0 0 0 84.9,181.7 Z" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+    <text x="100" y="196" class="theta">θ</text>
+    <!-- 分子・分母バッジ -->
+    <g id="badge-num" class="badge" style="display:none"><rect rx="9" width="52" height="24"/><text x="26" y="17" text-anchor="middle">分子</text></g>
+    <g id="badge-den" class="badge den" style="display:none"><rect rx="9" width="52" height="24"/><text x="26" y="17" text-anchor="middle">分母</text></g>
+  </svg>
+
+  <div id="tri-caption" class="tri-caption"></div>
+
   <div class="point-box">
-    <div class="label">🔑 辺の名前</div>
+    <div class="label">🔑 辺の名前（θから見る）</div>
     <p class="explain" style="font-size:13px;">
-      <b style="color:#7c3aed">斜辺</b>：直角と向かいあう一番長い辺<br>
-      <b style="color:#dc2626">対辺（高さ）</b>：角度θと向かいあう辺<br>
-      <b style="color:#2563eb">隣辺（底辺）</b>：角度θに隣り合う辺（斜辺以外）
+      <b style="color:#7c3aed">斜辺</b>：直角の向かいにある，一番長いななめの辺<br>
+      <b style="color:#dc2626">対辺（高さ）</b>：θの向かい側にある辺（θにふれていない辺）<br>
+      <b style="color:#2563eb">隣辺（底辺）</b>：θのとなりにある辺（斜辺ではない方）
     </p>
   </div>
+
+  <div class="mini-grid">
+    <div class="mini">
+      <div class="mini-head" style="color:#dc2626">sin θ</div>
+      <svg viewBox="0 0 170 120"><polygon points="18,100 132,100 132,24" fill="#faf7ff"/>
+        <line x1="18" y1="100" x2="132" y2="100" stroke="#d1d5db" stroke-width="2.5"/>
+        <line x1="132" y1="100" x2="132" y2="24" stroke="#dc2626" stroke-width="6" stroke-linecap="round"/>
+        <line x1="18" y1="100" x2="132" y2="24" stroke="#7c3aed" stroke-width="6" stroke-linecap="round"/>
+        <path d="M18,100 L42,100 A24 24 0 0 0 38,86.7Z" fill="#fde68a" stroke="#d97706" stroke-width="1.5"/>
+        <text x="140" y="66" class="m-lbl" fill="#dc2626">分子</text>
+        <text x="58" y="52" class="m-lbl" fill="#7c3aed" text-anchor="middle" transform="rotate(-33.7,58,52)">分母</text></svg>
+      <div class="mini-f">sin θ ＝ <span class="frac"><span class="num" style="color:#dc2626">対辺</span><span class="den" style="color:#7c3aed">斜辺</span></span></div>
+    </div>
+    <div class="mini">
+      <div class="mini-head" style="color:#2563eb">cos θ</div>
+      <svg viewBox="0 0 170 120"><polygon points="18,100 132,100 132,24" fill="#faf7ff"/>
+        <line x1="132" y1="100" x2="132" y2="24" stroke="#d1d5db" stroke-width="2.5"/>
+        <line x1="18" y1="100" x2="132" y2="100" stroke="#2563eb" stroke-width="6" stroke-linecap="round"/>
+        <line x1="18" y1="100" x2="132" y2="24" stroke="#7c3aed" stroke-width="6" stroke-linecap="round"/>
+        <path d="M18,100 L42,100 A24 24 0 0 0 38,86.7Z" fill="#fde68a" stroke="#d97706" stroke-width="1.5"/>
+        <text x="75" y="117" class="m-lbl" fill="#2563eb" text-anchor="middle">分子</text>
+        <text x="58" y="52" class="m-lbl" fill="#7c3aed" text-anchor="middle" transform="rotate(-33.7,58,52)">分母</text></svg>
+      <div class="mini-f">cos θ ＝ <span class="frac"><span class="num" style="color:#2563eb">隣辺</span><span class="den" style="color:#7c3aed">斜辺</span></span></div>
+    </div>
+    <div class="mini">
+      <div class="mini-head" style="color:#059669">tan θ</div>
+      <svg viewBox="0 0 170 120"><polygon points="18,100 132,100 132,24" fill="#faf7ff"/>
+        <line x1="18" y1="100" x2="132" y2="24" stroke="#d1d5db" stroke-width="2.5"/>
+        <line x1="132" y1="100" x2="132" y2="24" stroke="#dc2626" stroke-width="6" stroke-linecap="round"/>
+        <line x1="18" y1="100" x2="132" y2="100" stroke="#2563eb" stroke-width="6" stroke-linecap="round"/>
+        <path d="M18,100 L42,100 A24 24 0 0 0 38,86.7Z" fill="#fde68a" stroke="#d97706" stroke-width="1.5"/>
+        <text x="140" y="66" class="m-lbl" fill="#dc2626">分子</text>
+        <text x="75" y="117" class="m-lbl" fill="#2563eb" text-anchor="middle">分母</text></svg>
+      <div class="mini-f">tan θ ＝ <span class="frac"><span class="num" style="color:#dc2626">対辺</span><span class="den" style="color:#2563eb">隣辺</span></span></div>
+    </div>
+  </div>
+  <p class="explain" style="font-size:12px;color:#6b7280;text-align:center;margin-top:4px;">太い色の線が使う2本の辺。うすい灰色の辺はその三角比では使いません。</p>
 </div>
+
 
 <div class="card">
   <div class="card-title">📐 三角比の定義</div>
@@ -210,15 +315,18 @@ details:not([open])>summary::before{content:'▶ ';}
 <div class="card" style="padding:14px 16px;">
   <div class="card-title" style="margin-bottom:10px;">📌 辺の名前（いつでも確認！）</div>
   <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
-    <svg width="220" height="145" viewBox="0 0 220 145" style="flex-shrink:0;">
-      <polygon points="20,120 160,120 160,20" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2.2"/>
-      <polyline points="147,120 147,107 160,107" fill="none" stroke="#7c3aed" stroke-width="1.8"/>
-      <path d="M 44,120 A 24 24 0 0 0 30.6,98.8" fill="none" stroke="#7c3aed" stroke-width="1.6"/>
-      <text x="46" y="108" font-size="14" font-style="italic" fill="#7c3aed" font-family="serif">θ</text>
-      <text x="78" y="62" font-size="13" font-weight="bold" fill="#7c3aed" font-family="'BIZ UDPGothic',sans-serif" text-anchor="middle" transform="rotate(-33,78,62)">斜辺</text>
-      <text x="163" y="73" font-size="13" font-weight="bold" fill="#dc2626" font-family="'BIZ UDPGothic',sans-serif">対辺</text>
-      <text x="163" y="88" font-size="11" fill="#dc2626" font-family="'BIZ UDPGothic',sans-serif">（高さ）</text>
-      <text x="90" y="136" font-size="13" font-weight="bold" fill="#2563eb" font-family="'BIZ UDPGothic',sans-serif" text-anchor="middle">隣辺（底辺）</text>
+    <svg viewBox="0 0 230 150" style="flex-shrink:0;width:230px;max-width:100%;font-family:'BIZ UDPGothic',sans-serif;">
+      <polygon points="20,120 160,120 160,24" fill="#faf7ff"/>
+      <line x1="20" y1="120" x2="160" y2="120" stroke="#2563eb" stroke-width="5" stroke-linecap="round"/>
+      <line x1="160" y1="120" x2="160" y2="24" stroke="#dc2626" stroke-width="5" stroke-linecap="round"/>
+      <line x1="20" y1="120" x2="160" y2="24" stroke="#7c3aed" stroke-width="5" stroke-linecap="round"/>
+      <polyline points="148,120 148,108 160,108" fill="none" stroke="#6b7280" stroke-width="1.6"/>
+      <path d="M20,120 L46,120 A26 26 0 0 0 41.4,105.3Z" fill="#fde68a" stroke="#d97706" stroke-width="1.5"/>
+      <text x="50" y="113" font-size="16" font-style="italic" font-weight="bold" fill="#b45309" font-family="serif">θ</text>
+      <text x="80" y="64" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="middle" transform="rotate(-34.4,80,64)">斜辺</text>
+      <text x="168" y="70" font-size="14" font-weight="bold" fill="#dc2626">対辺</text>
+      <text x="168" y="87" font-size="11" fill="#dc2626">（高さ）</text>
+      <text x="90" y="141" font-size="14" font-weight="bold" fill="#2563eb" text-anchor="middle">隣辺（底辺）</text>
     </svg>
     <div style="font-size:13px;line-height:2.2;">
       <div><b style="color:#7c3aed">斜辺</b>：直角と向かいあう一番長い辺</div>
@@ -230,12 +338,34 @@ details:not([open])>summary::before{content:'▶ ';}
 
 <div class="card">
   <div class="card-title">💡 例題1：辺の比から三角比を求める</div>
-  <p class="explain" style="margin-bottom:10px;">次の直角三角形について，sin A，cos A，tan A を求めなさい。</p>
-  <div class="fig-wrap">
-    <canvas id="ex-canvas" width="240" height="175" style="max-width:100%;"></canvas>
+  <p class="explain" style="margin-bottom:6px;">次の直角三角形ABCについて，sin A，cos A，tan A を求めなさい。</p>
+  <div class="narr-bar"><button id="narr-btn" class="narr-btn" onclick="narrToggle()">▶ 音声で解説を聞く</button><div class="narr-track"><div id="narr-prog"></div></div></div>
+  <div class="narr-credit">音声：VOICEVOX:四国めたん</div>
+  <div class="fig-pop-wrap">
+  <svg id="ex1-svg" class="tri-svg" viewBox="0 0 380 250" role="img" aria-label="直角三角形ABC">
+    <polygon points="50,200 290,200 290,40" fill="#faf7ff"/>
+    <g class="side" data-side="adj"><line x1="50" y1="200" x2="290" y2="200" stroke="#2563eb" stroke-width="6" stroke-linecap="round"/>
+      <text x="170" y="226" text-anchor="middle" class="num-lbl" fill="#2563eb">4</text><text x="170" y="245" text-anchor="middle" class="tag" fill="#2563eb">隣辺</text></g>
+    <g class="side" data-side="opp"><line x1="290" y1="200" x2="290" y2="40" stroke="#dc2626" stroke-width="6" stroke-linecap="round"/>
+      <text x="304" y="128" class="num-lbl" fill="#dc2626">3</text><text x="304" y="148" class="tag" fill="#dc2626">対辺</text></g>
+    <g class="side" data-side="hyp"><line x1="50" y1="200" x2="290" y2="40" stroke="#7c3aed" stroke-width="6" stroke-linecap="round"/>
+      <text x="152" y="104" text-anchor="middle" class="num-lbl" fill="#7c3aed">5</text><text x="128" y="122" text-anchor="middle" class="tag" fill="#7c3aed" transform="rotate(-33.7,128,122)">斜辺</text></g>
+    <polyline points="272,200 272,182 290,182" fill="none" stroke="#6b7280" stroke-width="2"/>
+    <path d="M 50,200 L 92,200 A 42 42 0 0 0 84.9,176.7 Z" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+    <text x="28" y="214" class="vtx">A</text><text x="298" y="220" class="vtx">C</text><text x="298" y="40" class="vtx">B</text>
+  </svg>
+    <div id="ex1-pop" class="fig-pop"></div>
   </div>
-  <div id="ex1-solution" style="font-size:14px;line-height:2.2;"></div>
+  <div id="ex1-telop" class="telop"></div>
+  <div class="ex-steps">
+    <button class="ex-step" data-k="0" onclick="ex1Step(0)">① 斜辺は？</button>
+    <button class="ex-step" data-k="1" onclick="ex1Step(1)">② 対辺は？</button>
+    <button class="ex-step" data-k="2" onclick="ex1Step(2)">③ 隣辺は？</button>
+    <button class="ex-step" data-k="3" onclick="ex1Step(3)">④ 答え</button>
+  </div>
+  <div id="ex1-explain" class="ex-explain">「▶ 音声で解説を聞く」を押すか，①から順にボタンを押してみよう。図の辺が光って，説明が出てきます。</div>
 </div>
+
 
 <div class="card">
   <div class="card-title">💡 例題2：三角比の式の意味</div>
@@ -311,15 +441,18 @@ details:not([open])>summary::before{content:'▶ ';}
 <div class="card" style="padding:14px 16px;">
   <div class="card-title" style="margin-bottom:10px;">📌 辺の名前（いつでも確認！）</div>
   <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
-    <svg width="220" height="145" viewBox="0 0 220 145" style="flex-shrink:0;">
-      <polygon points="20,120 160,120 160,20" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2.2"/>
-      <polyline points="147,120 147,107 160,107" fill="none" stroke="#7c3aed" stroke-width="1.8"/>
-      <path d="M 44,120 A 24 24 0 0 0 30.6,98.8" fill="none" stroke="#7c3aed" stroke-width="1.6"/>
-      <text x="46" y="108" font-size="14" font-style="italic" fill="#7c3aed" font-family="serif">θ</text>
-      <text x="78" y="62" font-size="13" font-weight="bold" fill="#7c3aed" font-family="'BIZ UDPGothic',sans-serif" text-anchor="middle" transform="rotate(-33,78,62)">斜辺</text>
-      <text x="163" y="73" font-size="13" font-weight="bold" fill="#dc2626" font-family="'BIZ UDPGothic',sans-serif">対辺</text>
-      <text x="163" y="88" font-size="11" fill="#dc2626" font-family="'BIZ UDPGothic',sans-serif">（高さ）</text>
-      <text x="90" y="136" font-size="13" font-weight="bold" fill="#2563eb" font-family="'BIZ UDPGothic',sans-serif" text-anchor="middle">隣辺（底辺）</text>
+    <svg viewBox="0 0 230 150" style="flex-shrink:0;width:230px;max-width:100%;font-family:'BIZ UDPGothic',sans-serif;">
+      <polygon points="20,120 160,120 160,24" fill="#faf7ff"/>
+      <line x1="20" y1="120" x2="160" y2="120" stroke="#2563eb" stroke-width="5" stroke-linecap="round"/>
+      <line x1="160" y1="120" x2="160" y2="24" stroke="#dc2626" stroke-width="5" stroke-linecap="round"/>
+      <line x1="20" y1="120" x2="160" y2="24" stroke="#7c3aed" stroke-width="5" stroke-linecap="round"/>
+      <polyline points="148,120 148,108 160,108" fill="none" stroke="#6b7280" stroke-width="1.6"/>
+      <path d="M20,120 L46,120 A26 26 0 0 0 41.4,105.3Z" fill="#fde68a" stroke="#d97706" stroke-width="1.5"/>
+      <text x="50" y="113" font-size="16" font-style="italic" font-weight="bold" fill="#b45309" font-family="serif">θ</text>
+      <text x="80" y="64" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="middle" transform="rotate(-34.4,80,64)">斜辺</text>
+      <text x="168" y="70" font-size="14" font-weight="bold" fill="#dc2626">対辺</text>
+      <text x="168" y="87" font-size="11" fill="#dc2626">（高さ）</text>
+      <text x="90" y="141" font-size="14" font-weight="bold" fill="#2563eb" text-anchor="middle">隣辺（底辺）</text>
     </svg>
     <div style="font-size:13px;line-height:2.2;">
       <div><b style="color:#7c3aed">斜辺</b>：直角と向かいあう一番長い辺</div>
@@ -360,15 +493,18 @@ details:not([open])>summary::before{content:'▶ ';}
 <div class="card" style="padding:14px 16px;">
   <div class="card-title" style="margin-bottom:10px;">📌 辺の名前（いつでも確認！）</div>
   <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
-    <svg width="220" height="145" viewBox="0 0 220 145" style="flex-shrink:0;">
-      <polygon points="20,120 160,120 160,20" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2.2"/>
-      <polyline points="147,120 147,107 160,107" fill="none" stroke="#7c3aed" stroke-width="1.8"/>
-      <path d="M 44,120 A 24 24 0 0 0 30.6,98.8" fill="none" stroke="#7c3aed" stroke-width="1.6"/>
-      <text x="46" y="108" font-size="14" font-style="italic" fill="#7c3aed" font-family="serif">θ</text>
-      <text x="78" y="62" font-size="13" font-weight="bold" fill="#7c3aed" font-family="'BIZ UDPGothic',sans-serif" text-anchor="middle" transform="rotate(-33,78,62)">斜辺</text>
-      <text x="163" y="73" font-size="13" font-weight="bold" fill="#dc2626" font-family="'BIZ UDPGothic',sans-serif">対辺</text>
-      <text x="163" y="88" font-size="11" fill="#dc2626" font-family="'BIZ UDPGothic',sans-serif">（高さ）</text>
-      <text x="90" y="136" font-size="13" font-weight="bold" fill="#2563eb" font-family="'BIZ UDPGothic',sans-serif" text-anchor="middle">隣辺（底辺）</text>
+    <svg viewBox="0 0 230 150" style="flex-shrink:0;width:230px;max-width:100%;font-family:'BIZ UDPGothic',sans-serif;">
+      <polygon points="20,120 160,120 160,24" fill="#faf7ff"/>
+      <line x1="20" y1="120" x2="160" y2="120" stroke="#2563eb" stroke-width="5" stroke-linecap="round"/>
+      <line x1="160" y1="120" x2="160" y2="24" stroke="#dc2626" stroke-width="5" stroke-linecap="round"/>
+      <line x1="20" y1="120" x2="160" y2="24" stroke="#7c3aed" stroke-width="5" stroke-linecap="round"/>
+      <polyline points="148,120 148,108 160,108" fill="none" stroke="#6b7280" stroke-width="1.6"/>
+      <path d="M20,120 L46,120 A26 26 0 0 0 41.4,105.3Z" fill="#fde68a" stroke="#d97706" stroke-width="1.5"/>
+      <text x="50" y="113" font-size="16" font-style="italic" font-weight="bold" fill="#b45309" font-family="serif">θ</text>
+      <text x="80" y="64" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="middle" transform="rotate(-34.4,80,64)">斜辺</text>
+      <text x="168" y="70" font-size="14" font-weight="bold" fill="#dc2626">対辺</text>
+      <text x="168" y="87" font-size="11" fill="#dc2626">（高さ）</text>
+      <text x="90" y="141" font-size="14" font-weight="bold" fill="#2563eb" text-anchor="middle">隣辺（底辺）</text>
     </svg>
     <div style="font-size:13px;line-height:2.2;">
       <div><b style="color:#7c3aed">斜辺</b>：直角と向かいあう一番長い辺</div>
@@ -440,11 +576,7 @@ function renderIntro(){
 // ===== EXAMPLE レンダリング =====
 function renderExample(){
   waitKatex(()=>{
-    document.getElementById('ex1-solution').innerHTML =
-      '【解】角 A に対して：斜辺＝5，対辺＝3，隣辺＝4<br>' +
-      K('\\sin A = \\dfrac{3}{5}') + '　　' +
-      K('\\cos A = \\dfrac{4}{5}') + '　　' +
-      K('\\tan A = \\dfrac{3}{4}');
+    // 例題1の答えは図と音声つきの説明（EX1 / EX1_NARR）に移動
     document.getElementById('ex2-val').innerHTML =
       K('10 \\times \\sin 30° = 10 \\times \\dfrac{1}{2} = 5');
   });
@@ -851,7 +983,86 @@ function drawExFig(){
 // ===== 初期化 =====
 function initDrill(){if(!drillSubmitted||drillAnswers.every(a=>a===-1))loadDrill(0);}
 waitKatex(renderIntro);
-window.addEventListener('load', ()=>{ drawSinFig(); drawCosFig(); drawTanFig(); drawExFig(); });
+// ===== 三角比の図（改訂版） =====
+function setTriMode(mode){
+  document.querySelectorAll('.tri-mode').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
+  const use={name:null,sin:['opp','hyp'],cos:['adj','hyp'],tan:['opp','adj']}[mode];
+  document.querySelectorAll('#tri-main .side').forEach(g=>{g.classList.toggle('dim',!!use&&!use.includes(g.dataset.side));});
+  const pos={opp:[298,72],adj:[196,172],hyp:[118,140]}; // 辺の上のバッジ位置
+  const bn=document.getElementById('badge-num'), bd=document.getElementById('badge-den');
+  if(!use){bn.style.display='none';bd.style.display='none';}
+  else{
+    bn.setAttribute('transform','translate('+pos[use[0]].join(',')+')'); bn.style.display='';
+    bd.setAttribute('transform','translate('+pos[use[1]].join(',')+')'); bd.style.display='';
+  }
+  const C={opp:'#dc2626',adj:'#2563eb',hyp:'#7c3aed'}, N={opp:'対辺',adj:'隣辺',hyp:'斜辺'}, L={opp:'a',adj:'b',hyp:'c'};
+  const cap=document.getElementById('tri-caption');
+  if(!use){cap.innerHTML='上のボタンを押すと，<br>sin・cos・tan で使う辺が光ります。';return;}
+  const f=(k)=>'<span style="color:'+C[k]+'">'+N[k]+'</span>';
+  const fl=(k)=>'<span style="color:'+C[k]+';font-family:serif;font-style:italic">'+L[k]+'</span>';
+  cap.innerHTML=mode+' θ ＝ <span class="frac"><span class="num">'+f(use[0])+'</span><span class="den">'+f(use[1])+'</span></span>'
+    +' ＝ <span class="frac"><span class="num">'+fl(use[0])+'</span><span class="den">'+fl(use[1])+'</span></span>';
+}
+const EX1=[
+  {hl:['hyp'],t:'<b style="color:#7c3aed">斜辺</b>は，直角（Cの角）の<b>向かい側</b>にある一番長い辺。<br>→ 辺AB ＝ <b style="color:#7c3aed">5</b>'},
+  {hl:['opp'],t:'<b style="color:#dc2626">対辺</b>は，角Aの<b>向かい側</b>にある辺（Aにふれていない辺）。<br>→ 辺BC ＝ <b style="color:#dc2626">3</b>'},
+  {hl:['adj'],t:'<b style="color:#2563eb">隣辺</b>は，角Aの<b>となり</b>にある辺（斜辺ではない方）。<br>→ 辺AC ＝ <b style="color:#2563eb">4</b>'},
+  {hl:['hyp','opp','adj'],t:'定義にあてはめます。<br>sin A ＝ <span class="frac"><span class="num" style="color:#dc2626">3</span><span class="den" style="color:#7c3aed">5</span></span>　　cos A ＝ <span class="frac"><span class="num" style="color:#2563eb">4</span><span class="den" style="color:#7c3aed">5</span></span>　　tan A ＝ <span class="frac"><span class="num" style="color:#dc2626">3</span><span class="den" style="color:#2563eb">4</span></span>'}
+];
+function ex1Step(k,fromNarr){
+  if(!fromNarr){narrStop(false);document.getElementById('ex1-pop').classList.remove('show');document.getElementById('ex1-telop').classList.remove('on');}
+  document.querySelectorAll('.ex-step').forEach(b=>{const i=+b.dataset.k;b.classList.toggle('active',i===k);if(i<k)b.classList.add('seen');});
+  document.querySelectorAll('#ex1-svg .side').forEach(g=>{const on=EX1[k].hl.includes(g.dataset.side);g.classList.toggle('dim',!on);g.classList.toggle('glow',on&&k<3);});
+  document.getElementById('ex1-explain').innerHTML=EX1[k].t;
+}
+
+// ===== 音声解説（VOICEVOX:四国めたん）に合わせて図とポップを動かす =====
+const EX1_NARR=[
+ {k:-1,hl:['hyp','opp','adj'],t:'この直角三角形で、sin A・cos A・tan A を求めます。',s:'この直角三角形で、サインエー、コサインエー、タンジェントエーを求めます。',pop:null},
+ {k:0,hl:['hyp'],t:'まず斜辺をさがします。斜辺は、直角の向かいにある一番長いななめの辺です。',s:'まず、斜辺をさがします。斜辺は、直角の向かいにある、一番長いななめのへんです。',pop:{x:112,y:56,c:'#7c3aed',h:'斜辺'}},
+ {k:0,hl:['hyp'],t:'この三角形では辺ABで、長さは5です。',s:'この三角形では、へんエービーで、長さは5です。',pop:{x:112,y:56,c:'#7c3aed',h:'斜辺＝<b>5</b>'}},
+ {k:1,hl:['opp'],t:'次は対辺です。対辺は、角Aの向かい側にある辺です。',s:'次は、たいへんです。たいへんは、かくエーの、向かい側にあるへんです。',pop:{x:232,y:140,c:'#dc2626',h:'対辺'}},
+ {k:1,hl:['opp'],t:'辺BCで、長さは3です。',s:'へんビーシーで、長さは3です。',pop:{x:232,y:140,c:'#dc2626',h:'対辺＝<b>3</b>'}},
+ {k:2,hl:['adj'],t:'最後に隣辺です。角Aのとなりにある、斜辺ではない方の辺です。',s:'最後に、りんぺんです。かくエーのとなりにある、斜辺ではない方のへんです。',pop:{x:178,y:176,c:'#2563eb',h:'隣辺'}},
+ {k:2,hl:['adj'],t:'辺ACで、長さは4です。',s:'へんエーシーで、長さは4です。',pop:{x:178,y:176,c:'#2563eb',h:'隣辺＝<b>4</b>'}},
+ {k:3,hl:['opp','hyp'],t:'定義にあてはめます。sin A は対辺÷斜辺なので、5分の3。',s:'では、定義にあてはめます。サインエーは、たいへん わる 斜辺 なので、5分の3。',pop:{x:105,y:52,c:'#374151',h:'sin A ＝ <span class="frac"><span class="num" style="color:#dc2626">3</span><span class="den" style="color:#7c3aed">5</span></span>'}},
+ {k:3,hl:['adj','hyp'],t:'cos A は隣辺÷斜辺なので、5分の4。',s:'コサインエーは、りんぺん わる 斜辺 なので、5分の4。',pop:{x:105,y:52,c:'#374151',h:'cos A ＝ <span class="frac"><span class="num" style="color:#2563eb">4</span><span class="den" style="color:#7c3aed">5</span></span>'}},
+ {k:3,hl:['opp','adj'],t:'tan A は対辺÷隣辺なので、4分の3です。',s:'タンジェントエーは、たいへん わる りんぺん なので、よんぶんの3です。',pop:{x:105,y:52,c:'#374151',h:'tan A ＝ <span class="frac"><span class="num" style="color:#dc2626">3</span><span class="den" style="color:#2563eb">4</span></span>'}}
+];
+const NV={i:-1,au:null,playing:false};
+function narrShow(i){
+  const n=EX1_NARR[i];
+  if(n.k>=0) ex1Step(n.k,true);
+  document.querySelectorAll('#ex1-svg .side').forEach(g=>{const on=n.hl.includes(g.dataset.side);g.classList.toggle('dim',!on);g.classList.toggle('glow',on&&n.hl.length<3);});
+  const pop=document.getElementById('ex1-pop');
+  if(n.pop){pop.style.left=(n.pop.x/380*100)+'%';pop.style.top=(n.pop.y/250*100)+'%';pop.style.borderColor=n.pop.c;pop.style.color=n.pop.c;pop.innerHTML=n.pop.h;
+    pop.classList.remove('show');void pop.offsetWidth;pop.classList.add('show');}
+  else pop.classList.remove('show');
+  const tel=document.getElementById('ex1-telop');tel.textContent=n.t;tel.classList.add('on');
+  document.getElementById('narr-prog').style.width=((i+1)/EX1_NARR.length*100)+'%';
+}
+function narrPlay(i){
+  if(i>=EX1_NARR.length){narrStop(true);return;}
+  NV.i=i;narrShow(i);
+  const au=new Audio('audio/tr01_ex1_'+i+'.mp3');NV.au=au;
+  const next=()=>{if(NV.playing)setTimeout(()=>narrPlay(i+1),350);};
+  au.onended=next;au.onerror=()=>setTimeout(next,2500);
+  au.play().catch(()=>setTimeout(next,2500));
+}
+function narrToggle(){
+  const b=document.getElementById('narr-btn');
+  if(NV.playing){NV.playing=false;if(NV.au)NV.au.pause();b.innerHTML='▶ つづきを聞く';return;}
+  NV.playing=true;b.innerHTML='⏸ 一時停止';
+  if(NV.au&&NV.i>=0&&!NV.au.ended&&NV.au.currentTime>0){NV.au.play();return;}
+  narrPlay(NV.i>=0&&NV.i<EX1_NARR.length-1?NV.i+1:0);
+}
+function narrStop(done){
+  NV.playing=false;if(NV.au){NV.au.onended=null;NV.au.pause();}
+  const b=document.getElementById('narr-btn');b.innerHTML=done?'↺ もう一度聞く':'▶ 音声で解説を聞く';
+  if(done){NV.i=-1;}
+}
+
+window.addEventListener('load', ()=>{ setTriMode('name'); });
 </script>
 <script src="https://realizefield.github.io/gamba-kounin-seito/gamba-ai.js" defer></script>
 </body>

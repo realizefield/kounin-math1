@@ -53,6 +53,20 @@ body{font-family:'BIZ UDPGothic',sans-serif;background:#f0fdf4;color:#14532d;min
 .progress-label{font-size:11px;color:#16a34a;text-align:right;margin-bottom:10px}
 .pass-btn{display:block;width:100%;background:#16a34a;color:#fff;border:none;padding:12px;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;margin-top:16px}
 .pass-btn:hover{background:#6d28d9}
+/* 正弦定理の図（改訂版） */
+.sine-svg{display:block;width:100%;max-width:400px;margin:0 auto;font-family:'BIZ UDPGothic',sans-serif;}
+.sine-svg .pair{transition:opacity .25s;}
+.sine-svg .pair.dim{opacity:.13;}
+.sine-svg .s-lbl{font-size:19px;font-weight:700;font-style:italic;font-family:'Times New Roman',serif;}
+.sine-svg .a-lbl{font-size:15px;font-weight:700;}
+.sine-svg .v-lbl{font-size:19px;font-weight:700;}
+.pbtns{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0;}
+.pbtn,.sbtn{padding:7px 13px;border-radius:20px;border:2px solid #dcfce7;background:#fff;font-family:inherit;font-size:14px;font-weight:700;color:#15803d;cursor:pointer;}
+.pbtn.active,.sbtn.active{background:#16a34a;border-color:#16a34a;color:#fff;}
+.sbtn.seen{background:#dcfce7;}
+.pair-cap{text-align:center;font-size:15px;font-weight:700;line-height:1.8;min-height:56px;margin-bottom:6px;}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 4px;line-height:1.3}.frac .num{border-bottom:2px solid currentColor;padding:0 4px}
+.step-box.now{border-left-color:#f59e0b;background:#fffbeb;}
 </style>
 </head>
 <body>
@@ -79,10 +93,15 @@ body{font-family:'BIZ UDPGothic',sans-serif;background:#f0fdf4;color:#14532d;min
       三角形の辺の長さとその向かいにある角には、美しい関係があります。<br>
       それが <strong>正弦定理</strong> です。
     </p>
-    <div class="fig-wrap">
-      <canvas id="cvTri" width="300" height="260"></canvas>
-      <div class="fig-caption">三角形ABCと外接円（半径 R）</div>
+    <div id="pair-btns" class="pbtns">
+      <button class="pbtn active" onclick="explainPair('all',this)">ぜんぶ</button>
+      <button class="pbtn" onclick="explainPair('a',this)">辺a と 角A</button>
+      <button class="pbtn" onclick="explainPair('b',this)">辺b と 角B</button>
+      <button class="pbtn" onclick="explainPair('c',this)">辺c と 角C</button>
     </div>
+    <div id="sine-fig"></div>
+    <div id="pair-cap" class="pair-cap"></div>
+    <div class="fig-caption" style="text-align:center;font-size:12px;color:#6b7280;margin-bottom:8px">三角形ABCと外接円（半径 R）。ボタンを押すと，その辺と向かいの角が光ります。</div>
     <div class="formula-box">
       <div class="ftitle">🔷 正弦定理</div>
       <div id="f-main"></div>
@@ -157,11 +176,16 @@ body{font-family:'BIZ UDPGothic',sans-serif;background:#f0fdf4;color:#14532d;min
       <div class="prob-label">問題</div>
       <div id="ex1-q"></div>
     </div>
-    <button class="ans-btn" onclick="toggleAns('ex1-ans')">解答を見る</button>
-    <div class="ans-body" id="ex1-ans">
-      <div class="step-box" id="ex1-s1"></div>
-      <div class="step-box" id="ex1-s2"></div>
-      <div class="step-box" id="ex1-s3"></div>
+    <div id="ex1-fig"></div>
+    <div id="ex1-stepbtns" class="pbtns">
+      <button class="sbtn" onclick="ex1Go(0)">STEP1 ペアを見つける</button>
+      <button class="sbtn" onclick="ex1Go(1)">STEP2 式を立てる</button>
+      <button class="sbtn" onclick="ex1Go(2)">STEP3 計算する</button>
+    </div>
+    <div id="ex1-ans">
+      <div class="step-box" id="ex1-s1" style="display:none"></div>
+      <div class="step-box" id="ex1-s2" style="display:none"></div>
+      <div class="step-box" id="ex1-s3" style="display:none"></div>
     </div>
   </div>
 
@@ -286,6 +310,62 @@ function drawTriangle(){
   // R ラベル
   ctx.font='bold 13px sans-serif'; ctx.fillStyle='#b91c1c';
   ctx.fillText('R', (ox+C.x)/2+4, (oy+C.y)/2-5);
+}
+
+// ===== 正弦定理：対応する角と辺を色で示す図（改訂版） =====
+const PAIR_COL={a:'#dc2626',b:'#2563eb',c:'#059669'};
+function buildSineTri(el,o){
+  const d=Math.PI/180, Aa=o.A*d, Bb=o.B*d, Cc=Math.PI-Aa-Bb;
+  const a=Math.sin(Aa), b=Math.sin(Bb), c=Math.sin(Cc);
+  const B={x:0,y:0}, C={x:a,y:0}, A={x:c*Math.cos(Bb),y:-c*Math.sin(Bb)};
+  // 外接円
+  const R=a/(2*Math.sin(Aa)), O={x:a/2,y:-Math.sqrt(Math.max(R*R-a*a/4,0))*(o.A<90?1:-1)};
+  let minx=Math.min(A.x,B.x,C.x),maxx=Math.max(A.x,B.x,C.x),miny=Math.min(A.y,B.y,C.y),maxy=0;
+  if(o.circle){minx=Math.min(minx,O.x-R);maxx=Math.max(maxx,O.x+R);miny=Math.min(miny,O.y-R);maxy=Math.max(maxy,O.y+R);}
+  const W=300, s=W/(maxx-minx), pad=46;
+  const P=p=>({x:(p.x-minx)*s+pad,y:(p.y-miny)*s+pad});
+  const pA=P(A),pB=P(B),pC=P(C),pO=P(O), H=(maxy-miny)*s+pad*2;
+  const ln=(p,q,col,w)=>`<line x1="${p.x.toFixed(1)}" y1="${p.y.toFixed(1)}" x2="${q.x.toFixed(1)}" y2="${q.y.toFixed(1)}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+  const wedge=(v,p,q,col)=>{const r=26,a1=Math.atan2(p.y-v.y,p.x-v.x),a2=Math.atan2(q.y-v.y,q.x-v.x);
+    let da=a2-a1; while(da<=-Math.PI)da+=2*Math.PI; while(da>Math.PI)da-=2*Math.PI;
+    const e={x:v.x+r*Math.cos(a1+da),y:v.y+r*Math.sin(a1+da)}, st={x:v.x+r*Math.cos(a1),y:v.y+r*Math.sin(a1)};
+    return `<path d="M${v.x.toFixed(1)},${v.y.toFixed(1)} L${st.x.toFixed(1)},${st.y.toFixed(1)} A${r} ${r} 0 0 ${da>0?1:0} ${e.x.toFixed(1)},${e.y.toFixed(1)}Z" fill="${col}" fill-opacity=".28" stroke="${col}" stroke-width="2"/>`;};
+  const G={x:(pA.x+pB.x+pC.x)/3,y:(pA.y+pB.y+pC.y)/3};
+  const out=(p,q,dist)=>{const m={x:(p.x+q.x)/2,y:(p.y+q.y)/2},vx=m.x-G.x,vy=m.y-G.y,L=Math.hypot(vx,vy);return {x:m.x+vx/L*dist,y:m.y+vy/L*dist};};
+  const vlab=(v,dist)=>{const vx=v.x-G.x,vy=v.y-G.y,L=Math.hypot(vx,vy);return {x:v.x+vx/L*dist,y:v.y+vy/L*dist};};
+  const inn=(v,dist)=>{const vx=G.x-v.x,vy=G.y-v.y,L=Math.hypot(vx,vy);return {x:v.x+vx/L*dist,y:v.y+vy/L*dist};};
+  const T=(p,txt,col,cls)=>`<text x="${p.x.toFixed(1)}" y="${(p.y+7).toFixed(1)}" text-anchor="middle" fill="${col}" class="${cls}">${txt}</text>`;
+  const L=o.labels||{}, AL=o.angleLabels||{};
+  const pair=(k,v,p,q,V,sideP,sideQ)=>`<g class="pair" data-pair="${k}">${ln(sideP,sideQ,PAIR_COL[k],6)}${wedge(v,p,q,PAIR_COL[k])}
+    ${T(out(sideP,sideQ,(L[k]||k).length>2?34:22),L[k]||k,PAIR_COL[k],'s-lbl')}${AL[k]?T(inn(v,48),AL[k],PAIR_COL[k],'a-lbl'):''}</g>`;
+  let svg=`<svg viewBox="0 0 ${W+pad*2} ${H.toFixed(0)}" class="sine-svg">`;
+  if(o.circle) svg+=`<circle cx="${pO.x.toFixed(1)}" cy="${pO.y.toFixed(1)}" r="${(R*s).toFixed(1)}" fill="none" stroke="#9ca3af" stroke-width="1.6" stroke-dasharray="5 4"/><circle cx="${pO.x.toFixed(1)}" cy="${pO.y.toFixed(1)}" r="3.5" fill="#6b7280"/>`
+    +ln(pO,pC,'#6b7280',1.6)+T({x:(pO.x+pC.x)/2+10,y:(pO.y+pC.y)/2-12},'R','#4b5563','s-lbl');
+  svg+=`<polygon points="${[pA,pB,pC].map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ')}" fill="#f8fafc"/>`;
+  svg+=pair('a',pA,pB,pC,'A',pB,pC)+pair('b',pB,pC,pA,'B',pC,pA)+pair('c',pC,pA,pB,'C',pA,pB);
+  svg+=T(vlab(pA,18),'A','#111827','v-lbl')+T(vlab(pB,18),'B','#111827','v-lbl')+T(vlab(pC,18),'C','#111827','v-lbl');
+  el.innerHTML=svg+'</svg>';
+}
+function showPairs(el,keys){el.querySelectorAll('.pair').forEach(g=>g.classList.toggle('dim',!!keys&&!keys.includes(g.dataset.pair)));}
+function explainPair(k,btn){
+  document.querySelectorAll('#pair-btns .pbtn').forEach(b=>b.classList.toggle('active',b===btn));
+  showPairs(document.getElementById('sine-fig'),k==='all'?null:[k]);
+  const N={a:['a','A'],b:['b','B'],c:['c','C']};
+  document.getElementById('pair-cap').innerHTML = k==='all'
+    ? '同じ色どうしが「辺」と「向かいの角」のペアです。'
+    : `<span style="color:${PAIR_COL[k]}">辺 <i>${N[k][0]}</i></span> の向かいにあるのは <span style="color:${PAIR_COL[k]}">角 ${N[k][1]}</span>。<br>この2つで <span style="color:${PAIR_COL[k]}"><span class="frac"><span class="num"><i>${N[k][0]}</i></span><span class="den">sin ${N[k][1]}</span></span></span> の1組をつくります。`;
+}
+const EX1_STEPS=[
+  {pairs:['a','b'],lab:{a:'a = √6',b:'b = ?',c:'c'}},
+  {pairs:['a','b'],lab:{a:'a = √6',b:'b = ?',c:'c'}},
+  {pairs:['b'],lab:{a:'a = √6',b:'b = 2',c:'c'}}
+];
+function ex1Go(k){
+  document.querySelectorAll('#ex1-stepbtns .sbtn').forEach((b,i)=>{b.classList.toggle('active',i===k);if(i<k)b.classList.add('seen');});
+  ['ex1-s1','ex1-s2','ex1-s3'].forEach((id,i)=>{const e=document.getElementById(id);e.style.display=i<=k?'':'none';e.classList.toggle('now',i===k);});
+  const st=EX1_STEPS[k], el=document.getElementById('ex1-fig');
+  buildSineTri(el,{A:60,B:45,labels:st.lab,angleLabels:{a:'60°',b:'45°'}});
+  showPairs(el,st.pairs);
 }
 
 // ===== Explain render =====
@@ -583,7 +663,9 @@ function markPassed(){
 window.addEventListener('load', () => {
   renderExplain();
   renderExamples();
-  drawTriangle();
+  buildSineTri(document.getElementById('sine-fig'),{A:62,B:50,circle:true});
+  explainPair('all',document.querySelector('#pair-btns .pbtn'));
+  buildSineTri(document.getElementById('ex1-fig'),{A:60,B:45,labels:{a:'a = √6',b:'b = ?',c:'c'},angleLabels:{a:'60°',b:'45°'}});
   buildQuiz(
     DRILL, 'drill-area', 'dp-fill', 'dp-label',
     () => drillDone, v => { drillDone = v; }, null
