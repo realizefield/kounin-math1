@@ -66,6 +66,7 @@ body{font-family:'BIZ UDPGothic',sans-serif;background:#f5f3ff;color:#1e1b4b;min
 .coslaw-cell{background:#f5f3ff;border:1px solid #c4b5fd;border-radius:8px;padding:10px 8px;text-align:center;font-size:12px}
 .coslaw-cell .want{color:#b91c1c;font-weight:700;font-size:11px;margin-bottom:4px}
 </style>
+<script src="narr-lib.js"></script>
 </head>
 <body>
 
@@ -201,7 +202,7 @@ body{font-family:'BIZ UDPGothic',sans-serif;background:#f5f3ff;color:#1e1b4b;min
       <div class="prob-label">問題</div>
       <div id="ex1-q"></div>
     </div>
-    <div class="fig-wrap"><canvas id="cv-ex1" width="220" height="160"></canvas></div>
+    <div id="ex1n"></div><canvas id="cv-ex1" width="1" height="1" style="display:none"></canvas>
     <button class="ans-btn" onclick="toggleAns('ex1-ans')">解答を見る</button>
     <div class="ans-body" id="ex1-ans">
       <div class="step-box" id="ex1-s1"></div>
@@ -216,7 +217,7 @@ body{font-family:'BIZ UDPGothic',sans-serif;background:#f5f3ff;color:#1e1b4b;min
       <div class="prob-label">問題</div>
       <div id="ex2-q"></div>
     </div>
-    <div class="fig-wrap"><canvas id="cv-ex2" width="220" height="160"></canvas></div>
+    <div id="ex2n"></div><canvas id="cv-ex2" width="1" height="1" style="display:none"></canvas>
     <button class="ans-btn" onclick="toggleAns('ex2-ans')">解答を見る</button>
     <div class="ans-body" id="ex2-ans">
       <div class="step-box" id="ex2-s1"></div>
@@ -723,5 +724,57 @@ window.addEventListener('load', () => {
 });
 </script>
 <script src="https://realizefield.github.io/gamba-kounin-seito/gamba-ai.js" defer></script>
+<script>
+/* ===== 例題：音声解説＋ポップ（VOICEVOX:四国めたん） ===== */
+(function(){
+const Fr=(n,d)=>`<span class="frac"><span class="num">${n}</span><span class="den">${d}</span></span>`;
+/* 2辺とその間の角の三角形：P=角の頂点, PQ=底辺, PR=もう1辺。o={ang,s1,s2,N:{P,Q,R},L:{s1,s2,op},hl:['s1','s2','op','ang']} */
+function g2(o){
+  const d=Math.PI/180,a=o.ang*d,P={x:0,y:0},Q={x:o.s1,y:0},R={x:o.s2*Math.cos(a),y:-o.s2*Math.sin(a)};
+  const xs=[P.x,Q.x,R.x],ys=[P.y,Q.y,R.y],minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=0;
+  const W=380,H=250,s=Math.min((W-120)/(maxx-minx),(H-90)/(maxy-miny)),ox=(W-(maxx-minx)*s)/2-minx*s,oy=H-48;
+  const p=v=>({x:v.x*s+ox,y:v.y*s+oy}),pP=p(P),pQ=p(Q),pR=p(R),f=v=>v.toFixed(1);
+  const on=k=>!o.hl||o.hl.includes(k), op=k=>on(k)?1:.15;
+  const G={x:(pP.x+pQ.x+pR.x)/3,y:(pP.y+pQ.y+pR.y)/3};
+  const out=(u,v,dd)=>{const m={x:(u.x+v.x)/2,y:(u.y+v.y)/2},vx=m.x-G.x,vy=m.y-G.y,L=Math.hypot(vx,vy);return {x:m.x+vx/L*dd,y:m.y+vy/L*dd};};
+  const ln=(u,v,c,k)=>`<line x1="${f(u.x)}" y1="${f(u.y)}" x2="${f(v.x)}" y2="${f(v.y)}" stroke="${c}" stroke-width="6" stroke-linecap="round" opacity="${op(k)}"/>`;
+  const tx=(q,t,c,k,sz)=>`<text x="${f(q.x)}" y="${f(q.y+7)}" text-anchor="middle" font-size="${sz||19}" font-weight="700" fill="${c}" opacity="${op(k)}">${t}</text>`;
+  let g=`<polygon points="${f(pP.x)},${f(pP.y)} ${f(pQ.x)},${f(pQ.y)} ${f(pR.x)},${f(pR.y)}" fill="#faf7ff"/>`;
+  g+=ln(pP,pQ,'#2563eb','s1')+ln(pP,pR,'#2563eb','s2')+ln(pQ,pR,'#dc2626','op');
+  const r=34,e={x:pP.x+r*Math.cos(-a),y:pP.y+r*Math.sin(-a)};
+  g+=`<path d="M${f(pP.x)},${f(pP.y)} L${f(pP.x+r)},${f(pP.y)} A${r} ${r} 0 0 0 ${f(e.x)},${f(e.y)}Z" fill="#fde68a" stroke="#d97706" stroke-width="2" opacity="${op('ang')}"/>`;
+  const m=-a/2; g+=tx({x:pP.x+(r+22)*Math.cos(m),y:pP.y+(r+22)*Math.sin(m)},o.ang+'°','#b45309','ang',16);
+  g+=tx(out(pP,pQ,22),o.L.s1,'#2563eb','s1')+tx(out(pP,pR,26),o.L.s2,'#2563eb','s2')+tx(out(pQ,pR,40),o.L.op,'#dc2626','op');
+  const vl=(v,t)=>{const vx=v.x-G.x,vy=v.y-G.y,L=Math.hypot(vx,vy);return `<text x="${f(v.x+vx/L*20)}" y="${f(v.y+vy/L*20+7)}" text-anchor="middle" font-size="19" font-weight="700" fill="#1f2937">${t}</text>`;};
+  g+=vl(pP,o.N.P)+vl(pQ,o.N.Q)+vl(pR,o.N.R);
+  return `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
+}
+const P={x:24,y:12}, TH={theme:'#7c3aed'};
+const e1=o=>g2(Object.assign({ang:60,s1:4,s2:6,N:{P:'B',Q:'C',R:'A'},L:{s1:'4 cm',s2:'6 cm',op:'AC=?'}},o));
+NARR.mount('ex1n',Object.assign({audio:'audio/tr09_ex1_',fig:el=>el.innerHTML=e1({}),
+  steps:[
+   {label:'STEP1 確認',html:'はさむ2辺 <b style="color:#2563eb">AB＝6，BC＝4</b>，間の角 <b style="color:#b45309">B＝60°</b>，求める辺 <b style="color:#dc2626">AC</b><br>→ 余弦定理 b² ＝ a² ＋ c² − 2ac cos B',show:el=>el.innerHTML=e1({})},
+   {label:'STEP2 代入',html:'AC² ＝ 4² ＋ 6² − 2×4×6×cos60°<br>＝ 16 ＋ 36 − 48×'+Fr('1','2')+' ＝ 28',show:el=>el.innerHTML=e1({})},
+   {label:'STEP3 計算',html:'AC ＝ √28 ＝ √(4×7) ＝ <b style="color:#dc2626">2√7 cm</b>',show:el=>el.innerHTML=e1({hl:['op'],L:{s1:'4 cm',s2:'6 cm',op:'2√7 cm'}})}],
+  segs:[
+   {k:0,t:'わかっているのは 2辺 AB＝6，BC＝4 と，その間の角 B＝60°。求めたいのは向かいの辺 AC です。',s:'わかっているのは、2つの辺、エービーが6、ビーシーが4と、そのあいだの、かくビーが60度。求めたいのは、向かいの辺、エーシーです。',show:el=>el.innerHTML=e1({}),pop:{...P,c:'#374151',h:'2辺と間の角 → 余弦定理'}},
+   {k:0,t:'余弦定理：AC² ＝ AB² ＋ BC² − 2×AB×BC×cos B を使います。',s:'余弦定理、エーシーの2乗 イコール エービーの2乗 たす ビーシーの2乗 ひく 2かけるエービーかけるビーシーかけるコサインビー を使います。',show:el=>el.innerHTML=e1({}),pop:{...P,c:'#7c3aed',h:'b² ＝ a² ＋ c² − 2ac cos B'}},
+   {k:1,t:'代入すると AC² ＝ 4² ＋ 6² − 2×4×6×cos60°。',s:'代入すると、エーシーの2乗は、4の2乗 たす 6の2乗 ひく 2かける4かける6かける コサイン60度です。',show:el=>el.innerHTML=e1({}),pop:{...P,c:'#7c3aed',h:'AC² ＝ 4² ＋ 6² − 2·4·6·cos60°'}},
+   {k:1,t:'cos60°＝1/2 なので，16 ＋ 36 − 24 ＝ 28。',s:'コサイン60度は2分の1なので、16 たす 36 ひく 24 で、28です。',show:el=>el.innerHTML=e1({}),pop:{...P,c:'#7c3aed',h:'AC² ＝ 28'}},
+   {k:2,t:'AC ＝ √28 ＝ 2√7 cm です。',s:'エーシーは、ルート28 で、2ルート7センチメートルです。',show:el=>el.innerHTML=e1({hl:['op'],L:{s1:'4 cm',s2:'6 cm',op:'2√7 cm'}}),pop:{...P,c:'#dc2626',h:'AC ＝ 2√7 cm'}}
+  ]},TH));
+const e2=o=>g2(Object.assign({ang:120,s1:1,s2:1,N:{P:'A',Q:'B',R:'C'},L:{s1:'c=1',s2:'b=1',op:'a=?'}},o));
+NARR.mount('ex2n',Object.assign({audio:'audio/tr09_ex2_',fig:el=>el.innerHTML=e2({}),
+  steps:[
+   {label:'STEP1 公式',html:'角A＝120° をはさむ <b style="color:#2563eb">b＝1，c＝1</b> → a² ＝ b² ＋ c² − 2bc cos A',show:el=>el.innerHTML=e2({})},
+   {label:'STEP2 計算',html:'a² ＝ 1 ＋ 1 − 2×1×1×(−'+Fr('1','2')+') ＝ 3<br><b style="color:#dc2626">a ＝ √3</b>',show:el=>el.innerHTML=e2({hl:['op'],L:{s1:'c=1',s2:'b=1',op:'a=√3'}})}],
+  segs:[
+   {k:0,t:'角A＝120° をはさむ2辺が b＝1，c＝1。向かいの辺 a を求めます。',s:'かくエー、120度をはさむ2つの辺が、ビーが1、シーが1。向かいの辺、エーを求めます。',show:el=>el.innerHTML=e2({}),pop:{...P,c:'#374151',h:'b＝1，c＝1，A＝120°'}},
+   {k:0,t:'余弦定理 a² ＝ b² ＋ c² − 2bc cos A を使います。',s:'余弦定理、エーの2乗 イコール ビーの2乗 たす シーの2乗 ひく 2ビーシー コサインエー を使います。',show:el=>el.innerHTML=e2({}),pop:{...P,c:'#7c3aed',h:'a² ＝ b² ＋ c² − 2bc cos A'}},
+   {k:1,t:'cos120°＝−1/2 なので，a² ＝ 1 ＋ 1 − 2×1×1×(−1/2) ＝ 3。',s:'コサイン120度は、マイナス2分の1なので、エーの2乗は、1 たす 1 ひく 2かける1かける1かける、マイナス2分の1 で、3です。',show:el=>el.innerHTML=e2({}),pop:{...P,c:'#7c3aed',h:'a² ＝ 2 ＋ 1 ＝ 3'}},
+   {k:1,t:'マイナス×マイナスでプラスになるのに注意。a ＝ √3 です。',s:'マイナスかけるマイナスで、プラスになるのに注意しましょう。エーは、ルート3です。',show:el=>el.innerHTML=e2({hl:['op'],L:{s1:'c=1',s2:'b=1',op:'a=√3'}}),pop:{...P,c:'#dc2626',h:'a ＝ √3'}}
+  ]},TH));
+})();
+</script>
 </body>
 </html>
