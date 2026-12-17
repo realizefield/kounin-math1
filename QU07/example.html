@@ -39,6 +39,7 @@ canvas{display:block;margin:8px auto;}
 .badge{display:inline-block;background:#d97706;color:white;border-radius:6px;padding:2px 8px;font-size:0.78rem;font-weight:700;margin-right:6px;}
 .badge.green{background:#059669;}
 </style>
+<script src="../narr-lib.js"></script>
 </head>
 <body>
 <div class="header">
@@ -57,7 +58,7 @@ canvas{display:block;margin:8px auto;}
   <div class="card">
     <h2>【例題1】因数分解（整数解）</h2>
     <div class="problem-box"><p id="p1"></p></div>
-    <canvas id="cv1" width="320" height="150"></canvas>
+    <div id="exq1" style="margin:10px 0"></div><canvas id="cv1" width="1" height="1" style="display:none"></canvas>
     <button class="toggle-btn" onclick="tog('s1',this)">解答・解説を見る</button>
     <div id="s1" class="hidden">
       <div class="sol-step"><div class="sol-num">1</div>
@@ -74,7 +75,7 @@ canvas{display:block;margin:8px auto;}
   <div class="card">
     <h2>【例題2】たすき掛け（係数あり）</h2>
     <div class="problem-box"><p id="p2"></p></div>
-    <canvas id="cv2" width="320" height="150"></canvas>
+    <div id="exq2" style="margin:10px 0"></div><canvas id="cv2" width="1" height="1" style="display:none"></canvas>
     <button class="toggle-btn" onclick="tog('s2',this)">解答・解説を見る</button>
     <div id="s2" class="hidden">
       <div class="sol-step"><div class="sol-num">1</div>
@@ -91,7 +92,7 @@ canvas{display:block;margin:8px auto;}
   <div class="card">
     <h2>【例題3】解の公式（分数・ルートが出る）</h2>
     <div class="problem-box"><p id="p3"></p></div>
-    <canvas id="cv3" width="320" height="150"></canvas>
+    <div id="exq3" style="margin:10px 0"></div><canvas id="cv3" width="1" height="1" style="display:none"></canvas>
     <button class="toggle-btn" onclick="tog('s3',this)">解答・解説を見る</button>
     <div id="s3" class="hidden">
       <div class="sol-step"><div class="sol-num">1</div>
@@ -108,7 +109,7 @@ canvas{display:block;margin:8px auto;}
   <div class="card">
     <h2>【例題4】過去問類似（R4-1 形式）</h2>
     <div class="problem-box"><p id="p4"></p></div>
-    <canvas id="cv4" width="320" height="150"></canvas>
+    <div id="exq4" style="margin:10px 0"></div><canvas id="cv4" width="1" height="1" style="display:none"></canvas>
     <button class="toggle-btn" onclick="tog('s4',this)">解答・解説を見る</button>
     <div id="s4" class="hidden">
       <div class="sol-step"><div class="sol-num">1</div>
@@ -196,6 +197,53 @@ drawGraph('cv1', x=>x*x+x-6, [-3,2]);
 drawGraph('cv2', x=>6*x*x+7*x-3, [-1.5,1/3]);
 drawGraph('cv3', x=>x*x-5*x+2, [(5-Math.sqrt(17))/2,(5+Math.sqrt(17))/2]);
 drawGraph('cv4', x=>2*x*x-x-6, [-1.5,2]);
+</script>
+<script>
+/* ===== 例題：音声解説＋ポップ（VOICEVOX:四国めたん） ===== */
+(function(){
+const G=NARR.para, P={x:28,y:12}, TH={theme:'#d97706',theme2:'#fde68a',theme3:'#fffbeb'};
+const B='#2563eb', R='#dc2626', O='#d97706';
+const Q=(a,b,c)=>({a,p:-b/(2*a),q:c-b*b/(4*a)});
+function mk(id,n,base,steps,segs){
+  NARR.mount(id,Object.assign({audio:'../audio/qu07_ex'+n+'_',fig:el=>el.innerHTML=G(base(0)),
+    steps:steps.map((st,i)=>({label:st[0],html:st[1],show:el=>el.innerHTML=G(base(i))})),
+    segs:segs.map(sg=>({k:sg[0],t:sg[1],s:sg[2],show:el=>el.innerHTML=G(base(sg[0])),pop:{...P,c:sg[4]||O,h:sg[3]}}))},TH));
+}
+/* 例題1 y=x²+x−6 */
+mk('exq1',1,i=>Object.assign(Q(1,1,-6),{win:{x0:-5,x1:4,y0:-7,y1:7},eq:'y＝x²＋x−6'},i>=2?{roots:[-3,2]}:{}),
+ [['STEP1','y ＝ 0 を代入 → x² ＋ x − 6 ＝ 0'],
+  ['STEP2','(x ＋ 3)(x − 2) ＝ 0 → x ＝ −3，2'],
+  ['STEP3','共有点 <b style="color:#dc2626">(−3, 0)</b> と <b style="color:#dc2626">(2, 0)</b>']],
+ [[0,'x軸との共有点は y ＝ 0 のところ。x² ＋ x − 6 ＝ 0 を解きます。','エックス軸との共有点は、ワイ イコール 0 のところ。エックスの2乗 たす エックス ひく 6 イコール 0 を、解きます。','y ＝ 0 を代入',B],
+  [1,'かけて −6，たして 1 の2つの数は 3 と −2。(x ＋ 3)(x − 2) ＝ 0 です。','かけて マイナス6、たして 1 の、2つの数は、3と マイナス2。カッコ エックス たす 3、カッコ エックス ひく 2、イコール 0 です。','(x ＋ 3)(x − 2) ＝ 0'],
+  [2,'x ＝ −3，2。共有点は (−3, 0) と (2, 0) です。','エックスは、マイナス3と 2。共有点は、マイナス3、0 と、2、0 です。','(−3, 0)，(2, 0)',R]]);
+/* 例題2 y=6x²+7x−3 */
+mk('exq2',2,i=>Object.assign(Q(6,7,-3),{win:{x0:-3,x1:2,y0:-6,y1:8},eq:'y＝6x²＋7x−3'},i>=2?{roots:[-1.5,1/3],rootLab:{'-1.5':'−3/2',[1/3]:'1/3'}}:{}),
+ [['STEP1','y ＝ 0 を代入 → 6x² ＋ 7x − 3 ＝ 0'],
+  ['STEP2','たすき掛け (3x − 1)(2x ＋ 3) ＝ 0 → x ＝ 1/3，−3/2'],
+  ['STEP3','共有点 <b style="color:#dc2626">(1/3, 0)</b> と <b style="color:#dc2626">(−3/2, 0)</b>']],
+ [[0,'y ＝ 0 として，6x² ＋ 7x − 3 ＝ 0 を解きます。','ワイ イコール 0 として、6エックスの2乗 たす 7エックス ひく 3 イコール 0 を、解きます。','6x² ＋ 7x − 3 ＝ 0'],
+  [1,'6 を 3×2，−3 を −1×3 に分けて，たすき掛け。3×3 ＋ 2×(−1) ＝ 7 で合います。','6を、3かける2、マイナス3を、マイナス1かける3に分けて、たすき掛け。3かける3 たす 2かける マイナス1 で 7。合います。','3×3 ＋ 2×(−1) ＝ 7 ✓'],
+  [1,'(3x − 1)(2x ＋ 3) ＝ 0 なので，x ＝ 1/3 と x ＝ −3/2 です。','カッコ 3エックス ひく 1、カッコ 2エックス たす 3、イコール 0 なので、エックスは、さんぶんのいち と、マイナス にぶんのさん です。','x ＝ 1/3，−3/2'],
+  [2,'共有点は (1/3, 0) と (−3/2, 0) です。','共有点は、さんぶんのいち、0 と、マイナス にぶんのさん、0 です。','(1/3, 0)，(−3/2, 0)',R]]);
+/* 例題3 y=x²−5x+2（解の公式） */
+const r1=(5-Math.sqrt(17))/2, r2=(5+Math.sqrt(17))/2;
+mk('exq3',3,i=>Object.assign(Q(1,-5,2),{win:{x0:-1,x1:6,y0:-5,y1:6},eq:'y＝x²−5x＋2'},i>=2?{roots:[r1,r2],rootLab:{[r1]:'(5−√17)/2',[r2]:'(5＋√17)/2'}}:{}),
+ [['STEP1','x² − 5x ＋ 2 ＝ 0　a ＝ 1，b ＝ −5，c ＝ 2'],
+  ['STEP2','x ＝ { 5 ± √(25 − 8) } ÷ 2'],
+  ['STEP3','x ＝ (5 ± √17)/2 → 共有点 <b style="color:#dc2626">((5 ± √17)/2, 0)</b>']],
+ [[0,'x² − 5x ＋ 2 ＝ 0 は，うまく因数分解できません。解の公式を使います。','エックスの2乗 ひく 5エックス たす 2 イコール 0 は、うまく因数分解できません。解の公式を、使います。','因数分解できない → 解の公式',R],
+  [0,'a ＝ 1，b ＝ −5，c ＝ 2 です。b はマイナスごと使います。','エーは 1、ビーは マイナス5、シーは 2 です。ビーは、マイナスごと 使います。','a＝1，b＝−5，c＝2',B],
+  [1,'ルートの中は (−5)² − 4×1×2 ＝ 25 − 8 ＝ 17 です。','ルートの中は、マイナス5の2乗 ひく 4かける1かける2 で、25 ひく 8、17 です。','b² − 4ac ＝ 25 − 8 ＝ 17'],
+  [2,'x ＝ (5 ± √17)/2。この2つが x軸との共有点です。','エックス イコール、にぶんの、5 プラスマイナス ルート17。この2つが、エックス軸との共有点です。','x ＝ (5 ± √17)/2',R]]);
+/* 例題4 y=2x²−x−6 */
+mk('exq4',4,i=>Object.assign(Q(2,-1,-6),{win:{x0:-3,x1:3,y0:-8,y1:6},eq:'y＝2x²−x−6'},i>=1?{roots:[-1.5,2],rootLab:{'-1.5':'−3/2'}}:{}),
+ [['STEP1','2x² − x − 6 ＝ 0 → (2x ＋ 3)(x − 2) ＝ 0 → x ＝ −3/2，2'],
+  ['STEP2','共有点 <b style="color:#dc2626">(−3/2, 0)</b> と <b style="color:#dc2626">(2, 0)</b>']],
+ [[0,'y ＝ 0 として 2x² − x − 6 ＝ 0。たすき掛けで (2x ＋ 3)(x − 2) ＝ 0 です。','ワイ イコール 0 として、2エックスの2乗 ひく エックス ひく 6 イコール 0。たすき掛けで、カッコ 2エックス たす 3、カッコ エックス ひく 2、イコール 0 です。','(2x ＋ 3)(x − 2) ＝ 0'],
+  [0,'たしかめ。2×(−2) ＋ 1×3 ＝ −1 で，x の係数と合います。','たしかめ。2かける マイナス2 たす 1かける3 で、マイナス1。エックスの係数と、合います。','2×(−2) ＋ 1×3 ＝ −1 ✓',B],
+  [1,'x ＝ −3/2，2。共有点は (−3/2, 0) と (2, 0) です。','エックスは、マイナス にぶんのさん と 2。共有点は、マイナス にぶんのさん、0 と、2、0 です。','(−3/2, 0)，(2, 0)',R]]);
+})();
 </script>
 </body>
 </html>
