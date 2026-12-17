@@ -34,6 +34,7 @@ canvas{display:block;margin:8px auto;}
 .back-link{display:block;text-align:center;color:#a8a29e;font-size:0.85rem;margin-top:14px;text-decoration:none;}
 .back-link:hover{color:#d97706;}
 </style>
+<script src="../narr-lib.js"></script>
 </head>
 <body>
 <div class="header">
@@ -52,7 +53,7 @@ canvas{display:block;margin:8px auto;}
   <div class="card">
     <h2>【例題1】共有点の個数を求める（R7-1 類似）</h2>
     <div class="problem-box"><p id="p1"></p></div>
-    <canvas id="cv1" width="300" height="160"></canvas>
+    <div id="exq1" style="margin:10px 0"></div><canvas id="cv1" width="1" height="1" style="display:none"></canvas>
     <button class="toggle-btn" onclick="tog('s1',this)">解答・解説を見る</button>
     <div id="s1" class="hidden">
       <div class="sol-step"><div class="sol-num">1</div>
@@ -69,7 +70,7 @@ canvas{display:block;margin:8px auto;}
   <div class="card">
     <h2>【例題2】x軸に接するときの定数を求める（先生テキスト例題3）</h2>
     <div class="problem-box"><p id="p2"></p></div>
-    <canvas id="cv2" width="300" height="160"></canvas>
+    <div id="exq2" style="margin:10px 0"></div><canvas id="cv2" width="1" height="1" style="display:none"></canvas>
     <button class="toggle-btn" onclick="tog('s2',this)">解答・解説を見る</button>
     <div id="s2" class="hidden">
       <div class="sol-step"><div class="sol-num">1</div>
@@ -86,7 +87,7 @@ canvas{display:block;margin:8px auto;}
   <div class="card">
     <h2>【例題3】交点の個数を確認する（R6-2 類似）</h2>
     <div class="problem-box"><p id="p3"></p></div>
-    <canvas id="cv3" width="300" height="160"></canvas>
+    <div id="exq3" style="margin:10px 0"></div><canvas id="cv3" width="1" height="1" style="display:none"></canvas>
     <button class="toggle-btn" onclick="tog('s3',this)">解答・解説を見る</button>
     <div id="s3" class="hidden">
       <div class="sol-step"><div class="sol-num">1</div>
@@ -158,6 +159,42 @@ function drawD(id, f, D, color){
 drawD('cv1',x=>x*x-6*x+9,0,'#10b981');
 drawD('cv2',x=>2*x*x+12*x+18,0,'#10b981');
 drawD('cv3',x=>x*x-2*x+2,-4,'#ef4444');
+</script>
+<script>
+/* ===== 例題：音声解説＋ポップ（VOICEVOX:四国めたん） ===== */
+(function(){
+const G=NARR.para, P={x:28,y:12}, TH={theme:'#d97706',theme2:'#fde68a',theme3:'#fffbeb'};
+const B='#2563eb', R='#dc2626', O='#d97706', GR='#16a34a';
+function mk(id,n,base,steps,segs){
+  NARR.mount(id,Object.assign({audio:'../audio/qu08_ex'+n+'_',fig:el=>el.innerHTML=G(base(0)),
+    steps:steps.map((st,i)=>({label:st[0],html:st[1],show:el=>el.innerHTML=G(base(i))})),
+    segs:segs.map(sg=>({k:sg[0],t:sg[1],s:sg[2],show:el=>el.innerHTML=G(base(sg[0])),pop:{...P,c:sg[4]||O,h:sg[3]}}))},TH));
+}
+/* 例題1 y=x²−6x+9 → D=0 */
+mk('exq1',1,i=>Object.assign({a:1,p:3,q:0,win:{x0:-1,x1:7,y0:-2,y1:9}},i<2?{ghost:1,eq:'y＝x²−6x＋9'}:{eq:'y＝(x−3)²',roots:[3],rootLab:{3:'接点 x＝3'}}),
+ [['STEP1','a ＝ 1，b ＝ −6，c ＝ 9'],
+  ['STEP2','D ＝ (−6)² − 4×1×9 ＝ 36 − 36 ＝ <b>0</b>'],
+  ['STEP3','D ＝ 0 → x軸に<b>接する</b> → 共有点 <b style="color:#dc2626">1個</b>']],
+ [[0,'共有点の個数は，判別式 D の符号で決まります。a ＝ 1，b ＝ −6，c ＝ 9 です。','共有点の個数は、判別式 ディーの、符号で決まります。エーは 1、ビーは マイナス6、シーは 9 です。','a＝1，b＝−6，c＝9',B],
+  [1,'D ＝ b² − 4ac ＝ 36 − 36 ＝ 0 です。','ディー イコール、ビーの2乗 ひく 4エーシー。36 ひく 36 で、0 です。','D ＝ 36 − 36 ＝ 0'],
+  [2,'D ＝ 0 のとき，グラフは x軸にちょうど接します。共有点は 1個です。','ディーが 0 のとき、グラフは、エックス軸に、ちょうど接します。共有点は、1個です。','D＝0 → 接する → 1個',R]]);
+/* 例題2 y=2x²+12x+m が x軸に接する → m=18 */
+mk('exq2',2,i=>Object.assign({a:2,p:-3,q:0,win:{x0:-7,x1:1,y0:-3,y1:9}},i<2?{ghost:1,eq:'y＝2x²＋12x＋m'}:{eq:'y＝2x²＋12x＋18',roots:[-3],rootLab:{'-3':'接点 x＝−3'}}),
+ [['STEP1','「接する」⇔ <b>D ＝ 0</b>　a ＝ 2，b ＝ 12，c ＝ m'],
+  ['STEP2','D ＝ 12² − 4×2×m ＝ 144 − 8m ＝ 0'],
+  ['STEP3','8m ＝ 144 → <b style="color:#dc2626">m ＝ 18</b>']],
+ [[0,'x軸に接するということは，判別式 D ＝ 0 ということです。','エックス軸に接する、ということは、判別式 ディー イコール 0、ということです。','接する ⇔ D ＝ 0',R],
+  [0,'a ＝ 2，b ＝ 12，c は m のままです。','エーは 2、ビーは 12、シーは エムのままです。','a＝2，b＝12，c＝m',B],
+  [1,'D ＝ 12² − 4×2×m ＝ 144 − 8m。これが 0 になります。','ディー イコール、12の2乗 ひく 4かける2かけるエム。144 ひく 8エム。これが 0 に、なります。','144 − 8m ＝ 0'],
+  [2,'8m ＝ 144 なので m ＝ 18。グラフは x ＝ −3 で x軸に接します。','8エム イコール 144 なので、エムは 18。グラフは、エックス イコール マイナス3 で、エックス軸に接します。','m ＝ 18',R]]);
+/* 例題3 y=x²−2x+2 → D<0 */
+mk('exq3',3,i=>Object.assign({a:1,p:1,q:1,win:{x0:-2,x1:4,y0:-2,y1:7}},i<1?{ghost:1,eq:'y＝x²−2x＋2'}:{eq:'y＝x²−2x＋2'},i>=1?{vtx:'(1, 1)'}:{}),
+ [['STEP1','a ＝ 1，b ＝ −2，c ＝ 2 → D ＝ 4 − 8 ＝ <b>−4</b>'],
+  ['STEP2','D ＜ 0 → x軸と交わらない → 共有点 <b style="color:#dc2626">0個</b>']],
+ [[0,'a ＝ 1，b ＝ −2，c ＝ 2。D ＝ (−2)² − 4×1×2 ＝ 4 − 8 ＝ −4 です。','エーは 1、ビーは マイナス2、シーは 2。ディー イコール、マイナス2の2乗 ひく 4かける1かける2。4 ひく 8 で、マイナス4 です。','D ＝ 4 − 8 ＝ −4'],
+  [1,'D がマイナスのとき，グラフは x軸と交わりません。共有点は 0個です。','ディーが マイナスのとき、グラフは、エックス軸と、交わりません。共有点は、0個です。','D＜0 → 0個',R],
+  [1,'じっさい頂点は (1, 1) で，x軸より上にういています。','じっさい、頂点は 1、1 で、エックス軸より上に、ういています。','頂点(1, 1) は x軸より上',B]]);
+})();
 </script>
 </body>
 </html>
