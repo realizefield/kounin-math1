@@ -137,13 +137,48 @@
       play(P.i>=0&&P.i<o.segs.length-1?P.i+1:0);};
     box.querySelectorAll('.nx-step').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;stop(false);hidePop();setStep(k);if(o.steps[k].show)o.steps[k].show(fig);});
     if(o.fig)o.fig(fig);
-    players[id]={show,stop,play,fig};
+    players[id]={show,stop,play,fig,segs:o.segs,audio:o.audio};
     return players[id];
   }
   /* canvas の図を SVG の図に置きかえる（canvas は隠して残す） */
   function replaceCanvas(id,svg,maxw){const cv=document.getElementById(id);if(!cv)return;cv.style.display='none';
     let d=cv.nextElementSibling;if(!d||!d.classList.contains('nx-rep')){d=document.createElement('div');d.className='nx-fig nx-rep';cv.parentNode.insertBefore(d,cv.nextSibling);}
     d.style.maxWidth=(maxw||340)+'px';d.style.width='100%';d.innerHTML=svg;}
-  window.NARR={tri,mount,sharpenCanvas,replaceCanvas,players,C};
+
+  /* 直角三角形で「どの三角比を使うか→式→計算」の例題を自動で作る
+     cfg={deg:50, V:{th:'B',rt:'C',top:'A'}, known:{side:'hyp',name:'AB',val:'5 m',say:'5メートル'},
+          ask:{side:'opp',name:'AC'}, result:{val:'4 m',t:'…',s:'…'}(任意), audio:'audio/..', theme:'#16a34a', intro:'…'} */
+  const SN={hyp:'斜辺',opp:'対辺',adj:'隣辺'}, SR={hyp:'斜辺',opp:'たいへん',adj:'りんぺん'};
+  const FN={sin:'サイン',cos:'コサイン',tan:'タンジェント'};
+  const rd=t=>String(t).replace(/[A-D]/g,c=>({A:'エー',B:'ビー',C:'シー',D:'ディー'}[c]));
+  function sideEx(id,c){
+    const V=c.V||{th:'B',rt:'C',top:'A'}, k=c.known, a=c.ask, pair=[k.side,a.side].sort().join();
+    const fn={'hyp,opp':'sin','adj,hyp':'cos','adj,opp':'tan'}[pair];
+    const den={sin:'hyp',cos:'hyp',tan:'adj'}[fn], num={sin:'opp',cos:'adj',tan:'opp'}[fn];
+    const mul=k.side===den, th=c.deg+'°', thS=c.deg+'度';
+    const col={sin:'#dc2626',cos:'#2563eb',tan:'#059669'}[fn];
+    const lab0={}; lab0[k.side]=k.val; lab0[a.side]=a.name+'=?';
+    const lab1=Object.assign({},lab0); if(c.result)lab1[a.side]=c.result.val;
+    const fig=o=>tri(Object.assign({deg:c.deg,lab:lab0,theta:th,vtx:V},o));
+    const Fr=(n,d)=>`<span class="frac"><span class="num">${n}</span><span class="den">${d}</span></span>`;
+    const form=mul?`${a.name} ＝ ${k.num||k.val.replace(/\s*m$/,'')} × ${fn} ${th}`:`${a.name} ＝ ${k.num||k.val.replace(/\s*m$/,'')} ÷ ${fn} ${th}`;
+    const formS=mul?`${rd(a.name)}は、${k.numSay||k.say} かける ${FN[fn]}${thS}です。`:`${rd(a.name)}は、${k.numSay||k.say} わる ${FN[fn]}${thS}です。`;
+    const rule=mul?`${SN[den]} × ${fn} θ ＝ ${SN[num]}`:`${SN[num]} ÷ ${fn} θ ＝ ${SN[den]}`;
+    const ruleS=mul?`${SR[den]} かける ${FN[fn]} が ${SR[num]} なので、`:`${SR[num]} わる ${FN[fn]} が ${SR[den]} なので、`;
+    const P={x:24,y:14}, hl2=[k.side,a.side];
+    const steps=[
+      {label:'① 使う三角比',html:`角${V.th}から見て，<b style="color:${C[k.side]}">${SN[k.side]}</b>${k.name}がわかり，<b style="color:${C[a.side]}">${SN[a.side]}</b>${a.name}を求めたい → <b style="color:${col}">${fn}</b>`,show:el=>el.innerHTML=fig({hl:hl2})},
+      {label:'② 式を立てる',html:`${rule} より<br><b style="color:${col};font-size:17px">${form}</b>`,show:el=>el.innerHTML=fig({hl:hl2})}];
+    if(c.result)steps.push({label:'③ 計算する',html:c.result.html||`<b>${a.name} ＝ ${c.result.val}</b>`,show:el=>el.innerHTML=fig({hl:[a.side],lab:lab1})});
+    const segs=[
+      {k:0,t:`わかっているのは ${k.name}（${SN[k.side]}）＝${k.val} と 角${V.th}＝${th}。求めたいのは ${a.name} です。`,
+           s:`わかっているのは、${rd(k.name)}が${k.say}と、かく${rd(V.th)}が${thS}。求めたいのは、${rd(a.name)}です。`,show:el=>el.innerHTML=fig({}),pop:{...P,c:'#374151',h:`${k.name} ＝ ${k.val}・${th}`}},
+      {k:0,t:`角${V.th}から見ると，${k.name}は${SN[k.side]}，${a.name}は${SN[a.side]}。${SN[num]}と${SN[den]}を使うのは ${fn} です。`,
+           s:`かく${rd(V.th)}から見ると、${rd(k.name)}は${SR[k.side]}、${rd(a.name)}は${SR[a.side]}です。${SR[num]}と${SR[den]}を使うのは、${FN[fn]}です。`,show:el=>el.innerHTML=fig({hl:hl2}),pop:{...P,c:col,h:`${fn} ＝ ${Fr(SN[num],SN[den])}`}},
+      {k:1,t:`${rule} なので，${form}。`,s:ruleS+formS,show:el=>el.innerHTML=fig({hl:hl2}),pop:{...P,c:col,h:form}}];
+    if(c.result)segs.push({k:2,t:c.result.t,s:c.result.s,show:el=>el.innerHTML=fig({hl:[a.side],lab:lab1}),pop:{...P,c:C[a.side],h:`${a.name} ＝ ${c.result.val}`}});
+    return mount(id,{audio:c.audio,theme:c.theme,theme2:c.theme2,theme3:c.theme3,intro:c.intro,fig:el=>el.innerHTML=fig({}),steps,segs});
+  }
+  window.NARR={tri,mount,sideEx,sharpenCanvas,replaceCanvas,players,C};
   sharpenCanvas();
 })();

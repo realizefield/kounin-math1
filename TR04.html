@@ -86,6 +86,7 @@ body{font-family:'BIZ UDPGothic',sans-serif;background:#f0fdf4;color:#14532d;min
 .flow-num{background:#16a34a;color:#fff;border-radius:50%;width:22px;height:22px;min-width:22px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;margin-top:1px;}
 .flow-arrow{color:#16a34a;font-size:18px;text-align:center;margin-left:6px;}
 </style>
+<script src="narr-lib.js"></script>
 </head>
 <body>
 
@@ -199,7 +200,7 @@ body{font-family:'BIZ UDPGothic',sans-serif;background:#f0fdf4;color:#14532d;min
     下の図のように，クライミングのロープの長さ AB が 5 m，地面との角度 ∠ABC＝50° である。<br>
     このとき，<b>高さ AC を求める式</b>はどれか。
   </div>
-  <div class="fig-wrap"><canvas id="c-ex1" width="220" height="190"></canvas></div>
+  <div id="ex1"></div><canvas id="c-ex1" width="1" height="1" style="display:none"></canvas>
   <div class="point-box">
     <div class="label">【考え方】</div>
     <p class="explain" style="font-size:13px;line-height:2.2;">
@@ -217,13 +218,13 @@ body{font-family:'BIZ UDPGothic',sans-serif;background:#f0fdf4;color:#14532d;min
   <div class="card-title">💡 例題2：建物の高さを求める式</div>
   <div class="q-scene">
     下の図のように，建物の真下から 30 m 離れた地点から建物の頂上を見上げた。<br>
-    仰角 ∠ACB＝40° のとき，<b>建物の高さ AC を求める式</b>はどれか。
+    仰角 ∠ABC＝40° のとき，<b>建物の高さ AC を求める式</b>はどれか。
   </div>
-  <div class="fig-wrap"><canvas id="c-ex2" width="220" height="190"></canvas></div>
+  <div id="ex2"></div><canvas id="c-ex2" width="1" height="1" style="display:none"></canvas>
   <div class="point-box">
     <div class="label">【考え方】</div>
     <p class="explain" style="font-size:13px;line-height:2.2;">
-      ❶ 直角三角形を確認：∠ABC＝90°（建物は地面に垂直）<br>
+      ❶ 直角三角形を確認：∠ACB＝90°（建物は地面に垂直）<br>
       ❷ わかっている辺：<b>BC（底辺・隣辺）＝30 m</b><br>
       ❸ 求めたい辺：<b>AC（高さ・対辺）</b><br>
       ❹ 隣辺×tanθ＝対辺　だから<br>
@@ -237,9 +238,9 @@ body{font-family:'BIZ UDPGothic',sans-serif;background:#f0fdf4;color:#14532d;min
   <div class="card-title">💡 例題3：水平距離を求める式</div>
   <div class="q-scene">
     下の図のように，斜面を登っている。斜面の長さ AB が 20 m，<br>
-    斜面の角度 ∠BAC＝25° のとき，<b>水平距離 BC を求める式</b>はどれか。
+    斜面の角度 ∠ABC＝25° のとき，<b>水平距離 BC を求める式</b>はどれか。
   </div>
-  <div class="fig-wrap"><canvas id="c-ex3" width="220" height="190"></canvas></div>
+  <div id="ex3"></div><canvas id="c-ex3" width="1" height="1" style="display:none"></canvas>
   <div class="point-box">
     <div class="label">【考え方】</div>
     <p class="explain" style="font-size:13px;line-height:2.2;">
@@ -741,6 +742,15 @@ function fireConfetti(){
 window.addEventListener('load',()=>{
   drawJudge();
 });
+</script>
+<script>
+/* ===== 例題：音声解説＋ポップ（VOICEVOX:四国めたん） ===== */
+(function(){
+const G={theme:'#16a34a',theme2:'#dcfce7',theme3:'#f0fdf4'};
+NARR.sideEx('ex1',Object.assign({deg:50,audio:'audio/tr04_ex1_',known:{side:'hyp',name:'AB',val:'5 m',say:'5メートル',num:'5',numSay:'5'},ask:{side:'opp',name:'AC'}},G));
+NARR.sideEx('ex2',Object.assign({deg:40,audio:'audio/tr04_ex2_',known:{side:'adj',name:'BC',val:'30 m',say:'30メートル',num:'30',numSay:'30'},ask:{side:'opp',name:'AC'}},G));
+NARR.sideEx('ex3',Object.assign({deg:25,audio:'audio/tr04_ex3_',known:{side:'hyp',name:'AB',val:'20 m',say:'20メートル',num:'20',numSay:'20'},ask:{side:'adj',name:'BC'}},G));
+})();
 </script>
 </body>
 </html>
