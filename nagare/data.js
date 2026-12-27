@@ -65,13 +65,13 @@ function SAY(x){
   const strip=s=>s.replace(/\{([^:{}]+):[^{}]+\}/g,"$1").replace(/\*\*/g,"");
   let s=x.replace(/ ?\$([^$|]+)(?:\|([^$]*))?\$ ?/g,(m,t,y)=>y||YOMI(t))
    .replace(/\{\{(.+?)\}\}/g,"$1")
-   .replace(/\[\[(.+?)\]\]/g,(m,a)=>{const [t,k]=a.split("=");const key=k||strip(t);return TERMS[key]&&!k?TERMS[key].r:t})
+   .replace(/\[\[(.+?)\]\]/g,(m,a)=>{const [t,k]=a.split("=");return strip(t)})
    .replace(/\(\((.+?)\)\)/g,(m,a)=>a.split("=")[0]).replace(/\{([^:{}]+):([^{}]+)\}/g,"$2").replace(/\*\*/g,"")
    .replace(/「〜/g,"「なになに").replace(/[●○]/g,"").replace(/→/g,"、").replace(/[＝=]/g,"は、").replace(/[「」『』（）()]/g," ").replace(/〜/g,"から")
    .replace(/×/g,"かける").replace(/÷/g,"わる").replace(/−/g,"マイナス").replace(/°/g,"度").replace(/＋/g,"プラス")
    .replace(/＜/g,"小なり").replace(/＞/g,"大なり").replace(/≦/g,"小なりイコール").replace(/≧/g,"大なりイコール");
   SAYFIX.concat([["小なり","しょうなり"],["大なり","だいなり"],["x軸","エックスじく"],["y軸","ワイじく"],["2乗","にじょう"],["または"," または "],["①","1、"],["②","2、"],["③","3、"],["④","4、"]]).forEach(([a,b])=>{s=s.split(a).join(b)});
-  s=s.replace(/角(?=シータ|エー|ビー|シー|[A-C])/g,"かく").replace(/(\d) ?m(?![a-zA-Z])/g,"$1メートル").replace(/第1四分位数/g,"だいいちしぶんいすう").replace(/第3四分位数/g,"だいさんしぶんいすう").replace(/四分位/g,"しぶんい").replace(/空集合/g,"くうしゅうごう").replace(/正の/g,"せいの").replace(/負の/g,"ふの").replace(/散布図/g,"さんぷず").replace(/偽/g,"ぎ").replace(/真(?!ん)/g,"しん");
+  s=s.replace(/角(?=シータ|エー|ビー|シー|[A-C])/g,"かく").replace(/(\d) ?m(?![a-zA-Z])/g,"$1メートル").replace(/第1四分位数/g,"だいいちしぶんいすう").replace(/第3四分位数/g,"だいさんしぶんいすう").replace(/四分位/g,"しぶんい").replace(/空集合/g,"くうしゅうごう").replace(/(?<![底対斜両\d])辺(?!形)/g,"へん").replace(/(?<![均央頻大小れ])値/g,"あたい").replace(/高さ/g,"たかさ").replace(/右はし/g,"右の端").replace(/その行/g,"そのぎょう").replace(/いちばん上/g,"いちばんうえ").replace(/必要十分条件/g,"ひつようじゅうぶん条件").replace(/一般形/g,"いっぱんけい").replace(/標準形/g,"ひょうじゅんけい").replace(/たすき掛け/g,"たすきがけ").replace(/正の/g,"せいの").replace(/負の/g,"ふの").replace(/散布図/g,"さんぷず").replace(/は偽/g,"は、ぎ").replace(/偽/g,"ぎ").replace(/数直線/g,"すう直線").replace(/よこ/g,"横").replace(/真(?!ん)/g,"しん");
   return s.replace(/ +/g," ").replace(/ ?、[、 ]*/g,"、").trim().replace(/、([。！？])/g,"$1");
 }
 /* カード→読み上げる文のリスト（ex は黒板つき） */
