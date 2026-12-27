@@ -220,7 +220,7 @@ const YA={
     return {q:`$${q}$`,a:`$${ans}$`,ya,steps:STEPS(st)}}
 };
 /* 矢印の図：on＝いま見せる矢印（こく・動く）、old＝すでに見せた矢印（うすく） */
-FIG.ya=(y,o)=>{if(y.tk)return FIG.tk(y,o);o=o||{};const on=o.on||y.ar.map((_,i)=>i),old=o.old||[],fs=o.fs||34,G=9,cw=c=>/[（）()]/.test(c)?.42:/[²]/.test(c)?.36:/[＋−]/.test(c)?.8:.58,wd=t=>[...t].reduce((s,c)=>s+cw(c),0)*fs,ws=y.t.map(wd),gp=y.t.map((t,i)=>i&&!/^[()]/.test(t)?G:i&&/^\)/.test(t)?2:0),tw=ws.reduce((a,b)=>a+b,0)+gp.reduce((a,b)=>a+b,0),W=o.w||Math.max(230,tw+44),k=Math.min(1,(W-16)/tw);
+FIG.ya=(y,o)=>{if(y.sv)return y.sv(o||{});if(y.tk)return FIG.tk(y,o);o=o||{};const on=o.on||y.ar.map((_,i)=>i),old=o.old||[],fs=o.fs||34,G=9,cw=c=>/[（）()]/.test(c)?.42:/[²]/.test(c)?.36:/[＋−]/.test(c)?.8:.58,wd=t=>[...t].reduce((s,c)=>s+cw(c),0)*fs,ws=y.t.map(wd),gp=y.t.map((t,i)=>i&&!/^[()]/.test(t)?G:i&&/^\)/.test(t)?2:0),tw=ws.reduce((a,b)=>a+b,0)+gp.reduce((a,b)=>a+b,0),W=o.w||Math.max(230,tw+44),k=Math.min(1,(W-16)/tw);
   const dn=y.ar.some(a=>!a.up),nu=y.ar.filter(a=>a.up).length,H=dn?232:58+nu*42,by=dn?128:H-14;let x=(W-tw*k)/2;const X=[];y.t.forEach((t,i)=>{x+=gp[i]*k;X.push([x,ws[i]*k]);x+=ws[i]*k});
   const ce=i=>{const t=y.t[i],s=/^[＋−]/.test(t)&&t.length>1?.8*fs*k*.55:0;return X[i][0]+s+(X[i][1]-s)/2};let s="";
   y.ar.forEach((a,i)=>{const act=on.includes(i);if(!act&&!old.includes(i))return;const same=y.ar.filter(b=>b.f===a.f&&b.up===a.up).length>1,far=a.n,x1=ce(a.f)+(same?5-far*9:0),x2=ce(a.to),h=a.up?(dn?(i===0?44:92):40+far*42):(i===2?40:88),y0=a.up?by-fs*k*.86:by+fs*k*.3,g=a.up?-1:1,ye=y0+g*4,top=y0+g*h*.75;
@@ -268,3 +268,62 @@ function mkYa(o){return {title:o.title||"どれとどれをかける？ 矢印�
     const stop=()=>{clearInterval(tm);tm=null;el.querySelector("[data-yb=play]").textContent="▶ 自動で見る"};
     el.addEventListener("click",e=>{const b=e.target.closest("[data-yb]");if(!b)return;const k=b.dataset.yb;if(k==="play"){if(tm)return stop();n=n>=P.steps.length?1:n+1;d(1);b.textContent="⏸ とめる";tm=setInterval(()=>{if(!el.isConnected||n>=P.steps.length)return stop();n++;d(1)},2600);return}
       stop();if(k==="new"){P=o.gen();n=0}else n=n<P.steps.length?n+1:0;d(1)});d(0)}}}
+
+/* ---------- 二次関数のグラフ（1手ずつ見せる図と、問題） ----------
+   GT.fig({x,y,L})：L＝層。手の番号 ar で、どの層まで見せるかを決める */
+const GT={
+  cf:a=>({1:"","-1":"-",.5:"\\dfrac{1}{2}","-0.5":"-\\dfrac{1}{2}",.25:"\\dfrac{1}{4}","-0.25":"-\\dfrac{1}{4}"})[a]??String(a),
+  n1:a=>Math.abs(a)===1?String(a):GT.cf(a),
+  ax2:a=>`y=${GT.cf(a)}x^2`,
+  eq:(a,p,q)=>`y=${GT.cf(a)}${p?`(x${p>0?"-":"+"}${Math.abs(p)})^2`:"x^2"}${q?(q>0?"+":"")+q:""}`,
+  pt:(x,y)=>`(${x},\\;${y})`,
+  fig(o){return {late:o.late,ar:o.L.map((_,i)=>i),sv(v){const on=v.on||o.L.map((_,i)=>i),old=v.old||[],w=o.w||300,h=o.h||200,g=GR.make({x:o.x,y:o.y,w,h});
+    const st=n=>n>12?5:n>7?2:1,sx=st(o.x[1]-o.x[0]-3),sy=st(o.y[1]-o.y[0]-1);let t="";
+    if(!o.plain){for(let i=Math.ceil(o.x[0]+.4);i<o.x[1]-.4;i++)if(i&&i%sx===0)t+=`<text x="${g.X(i)}" y="${g.Y(0)+14}" font-size="11" fill="#777" text-anchor="middle">${mns(i)}</text>`;
+      for(let j=Math.ceil(o.y[0]+.3);j<o.y[1]-.3;j++)if(j&&j%sy===0)t+=`<text x="${g.X(0)-5}" y="${g.Y(j)+4}" font-size="11" fill="#777" text-anchor="end">${mns(j)}</text>`}
+    const body=(o.plain?"":g.axes(o.y[1]-o.y[0]<14)+t)+o.L.map((d,i)=>on.includes(i)||old.includes(i)?`<g class="${v.anim&&on.includes(i)?"yan":""}">${d(g)}</g>`:"").join("");
+    return `<svg class="yasvg" viewBox="0 0 ${w} ${h}" width="${w}" role="img" aria-label="グラフの図">${body.replace(/var\(--ink\)/g,"#222").replace(/var\(--line\)/g,"#e4e4e4").replace(/var\(--paper\)/g,"#fff")}</svg>`}}},
+  /* 層の部品：曲線・矢印・点・まとめ */
+  cv:(f,c,w,dash)=>g=>`<path ${dash?"":'pathLength="1"'} d="${g.path(f)}" fill="none" stroke="${c||"#2f6fd6"}" stroke-width="${w||3}" ${dash?'style="stroke-dasharray:5 4;animation:none"':""}/>`,
+  ar:(x1,y1,x2,y2,c)=>g=>{const a=g.X(x1),b=g.Y(y1),d=g.X(x2),e=g.Y(y2),l=Math.hypot(d-a,e-b);if(l<1)return "";const u=(d-a)/l,v=(e-b)/l,q=Math.min(10,l*.6);
+    return `<path pathLength="1" d="M${a} ${b}L${d-u*q*.8} ${e-v*q*.8}" fill="none" stroke="${c}" stroke-width="3"/><path class="yah" d="M${d} ${e}L${d-u*q-v*q*.55} ${e-v*q+u*q*.55}L${d-u*q+v*q*.55} ${e-v*q-u*q*.55}Z" fill="${c}"/>`},
+  dt:(x,y,c,t,dx,dy)=>g=>`<circle cx="${g.X(x)}" cy="${g.Y(y)}" r="5" fill="${c||"#d6273a"}"/>`+(t?`<text x="${g.X(x)+(dx||0)}" y="${g.Y(y)+(dy==null?-9:dy)}" font-size="14" font-weight="900" fill="${c||"#d6273a"}" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4">${t}</text>`:""),
+  ax:(p,h)=>g=>`<line x1="${g.X(p)}" x2="${g.X(p)}" y1="0" y2="${h||200}" stroke="#b07a12" stroke-width="2" stroke-dasharray="6 4"/>`,
+  tx:(x,y,t,c,z)=>g=>`<text x="${g.X(x)}" y="${g.Y(y)}" font-size="${z||15}" font-weight="900" fill="${c||"#222"}" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4">${t}</text>`,
+  all:(...L)=>g=>L.map(d=>d(g)).join(""),
+  q:(q,a,ya,st)=>({q,a,ya,full:1,steps:STEPS(st)}),
+  /* 式から点を1つ求める */
+  val(a,x){const y=a*x*x,X=x<0?`(${x})`:x,m=Math.max(4,Math.abs(y))*1.25;
+    const st=[[`$y=${a===1?"":a===-1?"-":GT.cf(a)+"\\times "}${X}^2$`,`$x$ のところに $${x}$ を入れます。${x<0?"マイナスの数は、カッコをつけます。":""}`],[`$${X}^2=${x*x}$`,"先に2乗を計算します。"+(x<0?"マイナスかけるマイナスは、プラスです。":"")]];
+    if(a!==1)st.push([a===-1?`$y=-${x*x}$`:`$y=${GT.cf(a)}\\times ${x*x}=${y}$`,a===-1?"さいごにマイナスをつけます。":`さいごに $${GT.cf(a)}$ をかけます。`]);
+    st.push([`点 $${GT.pt(x,y)}$`,`横が $${x}$、たてが $${y}$ の点です。グラフは、この点を通ります。`,[0,1]]);
+    return GT.q(`$${GT.ax2(a)}$ で、$x=${x}$ のときの $y$ の値と、グラフが通る点を答えなさい。`,`$y=${y}$、点 $${GT.pt(x,y)}$`,
+      GT.fig({late:1,x:[-5,5],y:y<0?[-m,m*.2]:[-m*.2,m],L:[GT.all(GT.ar(0,0,x,0,"#2f6fd6"),GT.ar(x,0,x,y,"#d6273a")),GT.all(GT.cv(t=>a*t*t,"#8fb4ea",2.5),...[-3,-2,-1,0,1,2,3].filter(t=>t!==x&&Math.abs(a*t*t)<m).map(t=>GT.dt(t,a*t*t,"#8fb4ea")),GT.dt(x,y,"#d6273a",`(${mns(x)}, ${mns(y)})`,x>0?34:-34,y<0?-8:16))]}),st)},
+  /* いくつかの放物線をならべた図。c＝[[a,色]…] */
+  many:(c,late)=>GT.fig({late,x:[-4,4],y:[c.some(t=>t[0]<0)?-5:-1.2,c.some(t=>t[0]>0)?5:1.2],L:c.map(([a,k])=>GT.cv(t=>a*t*t,k,3.2))}),
+  sign(a){const u=a>0,w=u?"プラス":"マイナス",r=u?"下に凸（谷の形）":"上に凸（山の形）";
+    return GT.q(`$${GT.ax2(a)}$ のグラフは、上に凸ですか、下に凸ですか。`,r,GT.many([[a,u?"#2f6fd6":"#d6273a"]],1),[[`$a=${GT.n1(a)}$`,"$x^2$ の前の数を見ます。"],[`$a${u?">":"<"}0$`,`$a$ は${w}です。だから、$y$ は0か${w}になります。`],[r,u?"点が上の方に集まるので、谷の形です。":"点が下の方に集まるので、山の形です。",[0]]])},
+  /* 開き方くらべ */
+  wide(a,b,open){const A=Math.abs(a),B=Math.abs(b),w=open?(A<B?a:b):(A>B?a:b),n=v=>GT.n1(Math.abs(v));
+    return GT.q(`$${GT.ax2(a)}$ と $${GT.ax2(b)}$ では、どちらのグラフが${open?"大きく開いて":"細く閉じて"}いますか。`,`$${GT.ax2(w)}$`,GT.many([[a,"#d6273a"],[b,"#2f6fd6"]],1),
+      [[`$${n(a)}$ と $${n(b)}$`,`$x^2$ の前の数${a<0||b<0?"から符号をとって、":"を"}くらべます。`],[`$${n(Math.max(A,B))}>${n(Math.min(A,B))}$`,"数が大きいほど閉じます。0に近いほど開きます。"],[`$${GT.ax2(w)}$`,`図の赤が $${GT.ax2(a)}$、青が $${GT.ax2(b)}$ です。`,[0,1]]])},
+  /* 平行移動の図。層：0＝もとのグラフ 1＝動いたグラフ 2＝矢印 3＝頂点と軸 */
+  shift(a,p,q,late){const f=t=>a*t*t,F=t=>a*(t-p)*(t-p)+q,u=a>0,x=[Math.min(-3,p-3)-.5,Math.max(3,p+3)+.5],y=u?[Math.min(-1.2,q-1.6),Math.max(5,q+4)]:[Math.min(-5,q-4),Math.max(1.2,q+1.6)],P=[-1,0,1].filter(t=>Math.abs(f(t))<=3);
+    const mv=p&&q?GT.all(GT.ar(0,0,p,0,"#2f6fd6"),GT.ar(p,0,p,q,"#d6273a")):GT.all(...P.map(t=>GT.ar(t,f(t),t+p,f(t)+q,p?"#2f6fd6":"#d6273a")));
+    return GT.fig({late,x,y,L:[GT.cv(f,"#999",2.4,1),GT.cv(F,"#1f8f5f",3.4),mv,GT.all(GT.ax(p),GT.dt(p,q,"#d6273a",`(${mns(p)}, ${mns(q)})`,p<0?-32:p?32:46,p?(u?17:-9):(u?14:-4)))]})},
+  axis:p=>p?`直線 $x=${p}$`:"y軸",
+  way:(p,q)=>[p?`${p>0?"右":"左"}に${Math.abs(p)}`:"",q?`${q>0?"上":"下"}に${Math.abs(q)}`:""].filter(Boolean).join("、"),
+  /* 式 → 動き・頂点・軸 */
+  read(a,p,q){const st=[];
+    if(p)st.push([`$x${p>0?"-":"+"}${Math.abs(p)}=0$ → $x=${p}$`,`カッコの中が0になる $x$ を考えます。${p>0?"右":"左"}に${Math.abs(p)}動きます。`,q?undefined:[0,1,2]]);
+    if(q)st.push([`$${q>0?"+":""}${q}$ → ${q>0?"上":"下"}に${Math.abs(q)}`,"うしろの数は、符号のとおりに動きます。",[0,1,2]]);
+    st.push([`頂点 $${GT.pt(p,q)}$、軸 ${GT.axis(p)}`,`原点にあった頂点が、${GT.way(p,q)}動きました。軸は、頂点を通るたての直線です。`,[3]]);
+    return GT.q(`$${GT.eq(a,p,q)}$ のグラフは、$${GT.ax2(a)}$ のグラフをどう動かしたものですか。頂点と軸も答えなさい。`,`${GT.way(p,q)}。頂点 $${GT.pt(p,q)}$、軸 ${GT.axis(p)}`,GT.shift(a,p,q,1),st)},
+  /* 動き → 式 */
+  make(a,p,q){const n=v=>`${v<0?"−":""}${Math.abs(v)}`,w=[p?`x軸方向に ${n(p)}`:"",q?`y軸方向に ${n(q)}`:""].filter(Boolean).join("、"),sq=q?`$${q>0?"+":""}${q}$`:"";
+    return GT.q(`$${GT.ax2(a)}$ のグラフを、${w} だけ平行移動した式を求めなさい。`,`$${GT.eq(a,p,q)}$`,GT.shift(a,p,q,1),[[`頂点 $(0,\\;0)$ → $${GT.pt(p,q)}$`,`頂点がどこへ動くかを考えます。${GT.way(p,q)}動きます。`,[0,2,3]],
+      p?[`カッコの中は $x${p>0?"-":"+"}${Math.abs(p)}$${q?`、うしろは ${sq}`:""}`,`カッコの中は、符号を逆にします。${q?"うしろの数は、そのままです。":""}`]:[`うしろに ${sq}`,"上下に動いた分を、そのままうしろにつけます。"],
+      [`$${GT.eq(a,p,q)}$`,"$x^2$ の前の数は変わりません。これが答えです。",[1]]])},
+  /* 小さな表（さわれる図の説明用） */
+  tb:(...R)=>`<table style="margin:4px auto;width:auto;font-size:14px"><tbody>${R.map((r,i)=>`<tr>${r.map((c,j)=>{const v=typeof c==="number"?mns(c):c,k=i&&j?"td":"th";return `<${k} style="padding:3px 8px;text-align:center">${v}</${k}>`}).join("")}</tr>`).join("")}</tbody></table>`
+};

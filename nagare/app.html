@@ -293,19 +293,19 @@ function renderTabs(){
     `<div class="erarow">${UNITS.map((u,i)=>gs[sel][1](u)?btn(u,i):"").join("")}</div>`;
   $("#modes").innerHTML=MODES.map(([k,n])=>`<button role="tab" aria-selected="${k==st.m}" data-m="${k}">${n}</button>`).join("");
 }
-function printLinks(u){const L=[["PDFS","print","テキスト＋確認問題"],["RENS","renshu","練習問題＋解説・解答"],["KOUS","koushiki",(u.kou?"パターン":"公式")+"べつの練習 7問ずつ＋まとめ"]].filter(([v,k])=>({print:PDFS,renshu:RENS,koushiki:KOUS})[k].includes(k==="koushiki"&&u.kou||u.id));
+function printLinks(u){const L=[["PDFS","print","テキスト＋確認問題"],["RENS","renshu","練習問題＋解説・解答"],["KOUS","koushiki",(u.kouL||(u.kou?"パターン":"公式"))+"べつの練習 7問ずつ＋まとめ"]].filter(([v,k])=>({print:PDFS,renshu:RENS,koushiki:KOUS})[k].includes(k==="koushiki"&&u.kou||u.id));
   return L.length?`<div class="prints"><b>🖨 閲覧・印刷</b>${L.map(([v,k,n])=>`<a href="../pdf/${(k==="koushiki"&&u.kou||u.id).toLowerCase()}-${k}.pdf" target="_blank" rel="noopener">${n}</a>`).join("")}<small>A4表裏</small></div>`:""}
 function head(u){return `<h2><small style="font-size:.6em;color:var(--green)">単元${u.no}</small>　${esc(u.title)}</h2><p class="meta">${esc(u.field)}　${"★".repeat(u.lv||1)}${"☆".repeat(3-(u.lv||1))}</p>${printLinks(u)}`}
 
 /* ----- 流れで覚える ----- */
 function band(u){return u.flowSteps&&u.flowSteps.length?`<section class="illus"><div class="steps">${u.flowSteps.map(x=>`<div><span>${esc(x)}</span></div>`).join("")}</div></section>`:""}
 function simBox(s){return [].concat(s.sim||[]).map(k=>{const S=typeof SIMS!=="undefined"&&SIMS[k];return S?`<div class="sim" data-sim="${esc(k)}"><h5>${esc(S.title)}</h5>${S.html}</div>`:""}).join("")}
-const fxBox=s=>s.f?`<span class="fx"><i>【重要】</i>${[s.f,s.f2].filter(Boolean).map(f=>`<span>${f.split(/(?==)/).map(x=>`<span style="display:inline-block;white-space:nowrap">${kx(x.replace("=","{}="))}</span>`).join(" ")}</span>`).join("")}</span>`:"";
+const fxBox=s=>s.f?`<span class="fx"><i>【重要】</i>${[s.f,s.f2].filter(Boolean).map(f=>f.includes("$")?`<span>${fmt(f)}</span>`:`<span>${f.split(/(?==)/).map(x=>`<span style="display:inline-block;white-space:nowrap">${kx(x.replace("=","{}="))}</span>`).join(" ")}</span>`).join("")}</span>`:"";
 /* 公式が何種類もある単元：形から公式をえらぶ一覧（カードへとぶ）と、公式のまとめ */
 const patList=u=>u.pats?u.pats():u.flow.filter(s=>s.f); /* pats：ほかの単元のカードもまとめる単元 */
 const patOf=s=>UNITS.find(v=>v.flow.includes(s));
-function pickBox(u){const L=u.nopick?[]:patList(u);return L.length>1?`<section class="card"><h3>${u.pats?"どの方法を使う？":"どの公式を使う？"}</h3><p>${u.pats?"式":"カッコ"}の形を見て、あてはまるものをタップしよう。${u.pats?"上から順に見ていきます。":""}</p><div class="pick">${L.map(s=>{const v=patOf(s),t=`<span>${fmt(s.look)}</span><b>${fmt(s.pt||s.h)}${v===u?"":`（単元${v.no}）`}</b>`;return v===u?`<button data-jump="${u.flow.indexOf(s)}">${t}</button>`:`<a href="#${v.id.toLowerCase()}-flow">${t}</a>`}).join("")}</div></section>`:""}
-const sumBox=(u,s)=>s.sum?`<div class="fsum">${patList(u).map(x=>`<div><h4>${fmt(x.pt||x.h)}</h4><p>${fmt(x.look)}</p>${fxBox(x)}${x.ren?`<p>例：${fmt(x.ren[0].q)} ${kx("=")} ${fmt(x.ren[0].a)}</p>`:""}</div>`).join("")}</div>`:"";
+function pickBox(u){const L=u.nopick?[]:patList(u);return L.length>1?`<section class="card"><h3>${u.pickT||(u.pats?"どの方法を使う？":"どの公式を使う？")}</h3><p>${u.pats||u.pickT?"式":"カッコ"}の形を見て、あてはまるものをタップしよう。${u.pats?"上から順に見ていきます。":""}</p><div class="pick">${L.map(s=>{const v=patOf(s),t=`<span>${fmt(s.look)}</span><b>${fmt(s.pt||s.h)}${v===u?"":`（単元${v.no}）`}</b>`;return v===u?`<button data-jump="${u.flow.indexOf(s)}">${t}</button>`:`<a href="#${v.id.toLowerCase()}-flow">${t}</a>`}).join("")}</div></section>`:""}
+const sumBox=(u,s)=>s.sum?`<div class="fsum">${patList(u).map(x=>`<div><h4>${fmt(x.pt||x.h)}</h4><p>${fmt(x.look)}</p>${fxBox(x)}${x.eg?`<p>例：${fmt(x.eg)}</p>`:x.ren?`<p>例：${fmt(x.ren[0].q)} ${kx("=")} ${fmt(x.ren[0].a)}</p>`:""}</div>`).join("")}</div>`:"";
 document.addEventListener("click",e=>{const b=e.target.closest("[data-jump]");if(b)document.getElementById("sec"+b.dataset.jump).scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})});
 function flow(u){
   const rd=store.get("read:"+u.id,[]);
