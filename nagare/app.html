@@ -220,6 +220,14 @@ th{background:var(--redbg);color:var(--red);font-weight:700}
 .exs .m{font-size:19px;font-weight:700;overflow-x:auto;overflow-y:hidden;padding:2px 0}.exs small{display:block;color:var(--sub);font-size:14.5px;line-height:1.65}
 .exs>div.last{background:var(--greenbg)}
 .ex .row{margin-top:10px}
+/* 公式バッジ・どれを使う？・練習7問・矢印の図 */
+.fx{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:6px 0 0;padding:6px 10px;background:light-dark(#fff1f1,#3a2224);border:2px solid var(--red);border-radius:10px;font-size:18px;color:var(--ink)}.fx i{font-style:normal;color:var(--red);font-size:15px;white-space:nowrap}
+.pick{display:grid;gap:8px}.pick button{display:grid;gap:2px;text-align:left;width:100%;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;cursor:pointer;min-height:44px}.pick button b{color:var(--red)}.pick button>span::after{content:" →"}
+.fsum{display:grid;gap:12px;margin:12px 0}.fsum>div{border:2px solid var(--line);border-radius:14px;padding:10px 14px}.fsum h4{margin:0 0 2px;font-size:18px}.fsum p{margin:4px 0}.fsum .fx{margin:4px 0}
+.ren{border:2px solid var(--green);border-radius:14px;padding:10px 14px;margin:12px 0}.ren>summary{font-weight:900;cursor:pointer;color:var(--green);min-height:32px}.ren .ex{border-color:var(--line);margin:10px 0}.ren .ex .exq::before{content:attr(data-no);background:var(--green)}
+.yab,.exya:not(:empty){background:#fff;border-radius:12px;padding:6px;margin:8px 0}.yab{margin:0}.yasvg{display:block;width:100%;max-width:400px;height:auto;margin:0 auto}.yasvg text{font-family:inherit}
+.yan path:first-child{stroke-dasharray:1;animation:yad .7s ease-out}.yan .yah,.yan text{animation:yaf .3s .55s ease-out backwards}@keyframes yad{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes yaf{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.yan path:first-child,.yan .yah,.yan text{animation:none}}
 .board{background:light-dark(#24483b,#1b3229);color:#fff;border-radius:16px;padding:14px 16px;margin:10px 0;display:grid;gap:8px;border:4px solid light-dark(#a87a45,#6b4e2d)}
 .board .bq{font-weight:900;border-bottom:1px dashed rgba(255,255,255,.4);padding-bottom:6px}
 .board .bl{font-size:20px;overflow-x:auto;overflow-y:hidden;padding:2px 0}.board .bl.now{color:#ffe58a;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
@@ -285,29 +293,39 @@ function renderTabs(){
     `<div class="erarow">${UNITS.map((u,i)=>gs[sel][1](u)?btn(u,i):"").join("")}</div>`;
   $("#modes").innerHTML=MODES.map(([k,n])=>`<button role="tab" aria-selected="${k==st.m}" data-m="${k}">${n}</button>`).join("");
 }
-function printLinks(u){const L=[["PDFS","print","テキスト＋確認問題"],["RENS","renshu","練習問題＋解説・解答"]].filter(([v,k])=>(k==="print"?PDFS:RENS).includes(u.id));
+function printLinks(u){const L=[["PDFS","print","テキスト＋確認問題"],["RENS","renshu","練習問題＋解説・解答"],["KOUS","koushiki","公式べつの練習 7問ずつ＋まとめ"]].filter(([v,k])=>({print:PDFS,renshu:RENS,koushiki:KOUS})[k].includes(u.id));
   return L.length?`<div class="prints"><b>🖨 閲覧・印刷</b>${L.map(([v,k,n])=>`<a href="../pdf/${u.id.toLowerCase()}-${k}.pdf" target="_blank" rel="noopener">${n}</a>`).join("")}<small>A4表裏</small></div>`:""}
 function head(u){return `<h2><small style="font-size:.6em;color:var(--green)">単元${u.no}</small>　${esc(u.title)}</h2><p class="meta">${esc(u.field)}　${"★".repeat(u.lv||1)}${"☆".repeat(3-(u.lv||1))}</p>${printLinks(u)}`}
 
 /* ----- 流れで覚える ----- */
 function band(u){return u.flowSteps&&u.flowSteps.length?`<section class="illus"><div class="steps">${u.flowSteps.map(x=>`<div><span>${esc(x)}</span></div>`).join("")}</div></section>`:""}
-function simBox(s,u,si){const S=s.sim&&typeof SIMS!=="undefined"&&SIMS[s.sim];return S?`<div class="sim" data-sim="${esc(s.sim)}"><h5>${esc(S.title)}</h5>${S.html}</div>`:""}
+function simBox(s){return [].concat(s.sim||[]).map(k=>{const S=typeof SIMS!=="undefined"&&SIMS[k];return S?`<div class="sim" data-sim="${esc(k)}"><h5>${esc(S.title)}</h5>${S.html}</div>`:""}).join("")}
+const fxBox=s=>s.f?`<span class="fx"><i>【重要】</i>${[s.f,s.f2].filter(Boolean).map(f=>`<span>${f.split(/(?==)/).map(x=>`<span style="display:inline-block;white-space:nowrap">${kx(x.replace("=","{}="))}</span>`).join(" ")}</span>`).join("")}</span>`:"";
+/* 公式が何種類もある単元：形から公式をえらぶ一覧（カードへとぶ）と、公式のまとめ */
+function pickBox(u){const L=u.flow.map((s,i)=>[s,i]).filter(([s])=>s.look);return L.length?`<section class="card"><h3>どの公式を使う？</h3><p>カッコの形を見て、あてはまるものをタップしよう。</p><div class="pick">${L.map(([s,i])=>`<button data-jump="${i}"><span>${fmt(s.look)}</span><b>${fmt(s.h)}</b></button>`).join("")}</div></section>`:""}
+const sumBox=(u,s)=>s.sum?`<div class="fsum">${u.flow.filter(x=>x.f).map(x=>`<div><h4>${fmt(x.h)}</h4><p>${fmt(x.look)}</p>${fxBox(x)}${x.ren?`<p>例：${fmt(x.ren[0].q)} ${kx("=")} ${fmt(x.ren[0].a)}</p>`:""}</div>`).join("")}</div>`:"";
+document.addEventListener("click",e=>{const b=e.target.closest("[data-jump]");if(b)document.getElementById("sec"+b.dataset.jump).scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})});
 function flow(u){
   const rd=store.get("read:"+u.id,[]);
-  return head(u)+`<div class="catch">${fmt(u.catch)}</div>`+band(u)+
+  return head(u)+`<div class="catch">${fmt(u.catch)}</div>`+band(u)+pickBox(u)+
   `<p class="howto">🔊を押すと、めたんが読み上げます。赤い字が重要語句。右下の「赤シート」で隠し、タップで1つずつめくれます。読み終えたら「✓ 読んだ」を押そう（進捗に記録されます）。</p>`+
-  u.flow.map((s,si)=>`<section class="card"><h3>${fmt(s.h)}</h3>${s.img?`<img class="sumimg" data-act="zoom" src="${esc(s.img)}" alt="${esc(s.imgAlt||s.h)}" loading="lazy">`:""}${s.p.map(p=>`<p>${fmt(p)}</p>`).join("")}${simBox(s,u,si)}${exBox(s,si)}${s.fig?`<figure class="fig2"><figcaption>${esc(s.fig.title)}</figcaption><div class="scroll">${s.fig.svg}</div>${s.fig.note?`<p class="howto">${esc(s.fig.note)}</p>`:""}</figure>`:""}${s.point?`<div class="point">${fmt(s.point)}</div>`:""}${s.exam?`<div class="exam">${fmt(s.exam)}</div>`:""}${kpTable(s)}<div class="secbtns"><button class="btn vobtn" data-act="voice" data-sec="${si}">🔊 音声解説</button>${secQs(u,s).length>=2?`<button class="btn secmini" data-act="mini" data-sec="${si}">ミニテスト</button>`:""}<button class="btn donebtn ${rd.includes(si)?"on":""}" data-act="done" data-sec="${si}">${rd.includes(si)?"✓ 読んだ":"□ 読んだ"}</button></div></section>`).join("")+
+  u.flow.map((s,si)=>`<section class="card" id="sec${si}" style="scroll-margin-top:70px"><h3>${fmt(s.h)}${fxBox(s)}</h3>${s.img?`<img class="sumimg" data-act="zoom" src="${esc(s.img)}" alt="${esc(s.imgAlt||s.h)}" loading="lazy">`:""}${s.p.map(p=>`<p>${fmt(p)}</p>`).join("")}${sumBox(u,s)}${simBox(s)}${exBox(s,si)}${renBox(s,si)}${s.fig?`<figure class="fig2"><figcaption>${esc(s.fig.title)}</figcaption><div class="scroll">${s.fig.svg}</div>${s.fig.note?`<p class="howto">${esc(s.fig.note)}</p>`:""}</figure>`:""}${s.point?`<div class="point">${fmt(s.point)}</div>`:""}${s.exam?`<div class="exam">${fmt(s.exam)}</div>`:""}${kpTable(s)}<div class="secbtns"><button class="btn vobtn" data-act="voice" data-sec="${si}">🔊 音声解説</button>${secQs(u,s).length>=2?`<button class="btn secmini" data-act="mini" data-sec="${si}">ミニテスト</button>`:""}<button class="btn donebtn ${rd.includes(si)?"on":""}" data-act="done" data-sec="${si}">${rd.includes(si)?"✓ 読んだ":"□ 読んだ"}</button></div></section>`).join("")+
   (u.tables||[]).map(t=>`<section class="card"><h3>${esc(t.title)}</h3><div class="scroll"><table><thead><tr>${t.head.map(x=>`<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map(c=>`<td>${fmt(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></section>`).join("")+
   `<div class="row" style="justify-content:center;margin:20px 0 0"><button class="btn" style="border-color:var(--gold);color:var(--gold)" data-act="mini">単元のミニテスト（5問）</button></div>`+nextBtn("quiz","4択テストで仕上げる")+uStatLine(u);
 }
 /* 例題：「次の一手」で1行ずつ出す */
 const exSteps=(x,n)=>x.steps.slice(0,n).map((p,k)=>`<div class="${k===x.steps.length-1?"last":""}"><div class="m">${fmt(p.m)}</div><small>${fmt(p.t)}</small></div>`).join("");
 const exBtns=(x,n)=>n<x.steps.length?`<button class="btn fill" data-exn="1">${n?"次の一手":"考え方を1手ずつ見る"}</button><button class="btn ghost" data-exn="all">ぜんぶ見る</button>`:`<button class="btn ghost" data-exn="0">かくして、もう一度</button>`;
-function exBox(s,si){return [].concat(s.ex||[]).map((x,k)=>`<div class="ex" data-ex="${si}:${k}" data-n="0"><p class="exq">${fmt(x.q)}</p><div class="exs"></div><div class="row">${exBtns(x,0)}</div></div>`).join("")}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-exn]");if(!b)return;const bx=b.closest("[data-ex]"),[si,k]=bx.dataset.ex.split(":").map(Number),x=[].concat((bx.dataset.ex[0]==="K"?MUST(UNITS[st.u]):UNITS[st.u].flow[si]).ex)[k];
+/* 矢印つきの例題：n手目までの矢印（いまの手はこく、前の手はうすく） */
+const exYa=(x,n)=>x.ya&&n?FIG.ya(x.ya,{on:x.steps[n-1].ar||[],old:x.steps.slice(0,n-1).flatMap(p=>p.ar||[]),anim:1}):"";
+const exItem=(x,key,no)=>`<div class="ex" data-ex="${key}" data-n="0"><p class="exq" ${no?`data-no="${no}"`:""}>${fmt(x.q)}</p><div class="exya"></div><div class="exs"></div><div class="row">${exBtns(x,0)}</div></div>`;
+function exBox(s,si){return [].concat(s.ex||[]).map((x,k)=>exItem(x,si+":"+k)).join("")}
+function renBox(s,si){return s.ren?`<details class="ren"><summary>✏️ 練習問題 ${s.ren.length}問（ていねいな解説つき）</summary><p>まず自分でといてから、解説を見よう。</p>${s.ren.map((x,k)=>exItem(x,"R"+si+":"+k,k+1)).join("")}</details>`:""}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-exn]");if(!b)return;const bx=b.closest("[data-ex]"),[key,k]=bx.dataset.ex.split(":"),F=UNITS[st.u].flow,x=key[0]==="R"?F[+key.slice(1)].ren[k]:[].concat((key==="K"?MUST(UNITS[st.u]):F[+key]).ex)[k];
   const v=b.dataset.exn,n=v==="1"?+bx.dataset.n+1:v==="all"?x.steps.length:0;bx.dataset.n=n;
   if(v==="1"&&n>1)bx.querySelector(".exs").insertAdjacentHTML("beforeend",(()=>{const d=document.createElement("div");d.innerHTML=exSteps(x,n);return d.lastElementChild.outerHTML})());
   else bx.querySelector(".exs").innerHTML=exSteps(x,n);
+  bx.querySelector(".exya").innerHTML=exYa(x,n);
   bx.querySelector(".row").innerHTML=exBtns(x,n);if(n===x.steps.length&&v==="1")burst(e.clientX,e.clientY)});
 /* ----- ミニテスト（単元の問題から5問をいっぺんに） ----- */
 let mt=null;
@@ -377,8 +395,9 @@ function voRender(){
    ${end?voSummary():`<div class="vopops" id="vopops">${vo.shown.slice(-4).map(k=>popCard(k,false)).join("")}</div>
    ${rows.length?`<h5 style="margin:6px 0">【表】重要語句</h5><div class="scroll"><table class="votbl"><thead><tr><th>重要語句</th><th>ポイント</th></tr></thead><tbody id="votb">${rows.map(([k,t])=>`<tr style="animation:none"><td>${esc(k)}</td><td>${mt2(short(t.d))}</td></tr>`).join("")}</tbody></table></div>`:`<div class="scroll"><table class="votbl hide"><tbody id="votb"></tbody></table></div>`}`}`;
 }
-function voBoard(){const cur=vo.list[vo.i];if(!cur||cur.ex==null)return "";
-  const x=[].concat(vo.s.ex)[cur.ex];return `<div class="board"><div class="bq">${fmt(x.q)}</div>${x.steps.slice(0,cur.st+1).map((p,k)=>`<div class="bl ${k===cur.st?"now":""}">${fmt(p.m)}</div>`).join("")}</div>`}
+function voBoard(){const cur=vo.list[vo.i],yp=vo.s.yp;if(!cur)return "";
+  if(cur.ex==null)return yp&&yp.at[vo.i]?`<div class="yab" style="margin:10px 0">${FIG.ya(yp.ya,{on:yp.at[vo.i],anim:1})}</div>`:"";
+  const x=[].concat(vo.s.ex)[cur.ex];return `<div class="board"><div class="bq">${fmt(x.q)}</div>${x.ya?`<div class="yab">${exYa(x,cur.st+1)}</div>`:""}${x.steps.slice(0,cur.st+1).map((p,k)=>`<div class="bl ${k===cur.st?"now":""}">${fmt(p.m)}</div>`).join("")}</div>`}
 function popCard(k,anim){const t=TERMS[k];return `<div class="vopop" ${anim?"":'style="animation:none"'}><b>${esc(k)}</b><small>${esc(t.r)}${t.y?"　"+esc(t.y):""}</small><p>${mt2(short(t.d))}</p></div>`}
 function voSummary(){const rows=kpRows(vo.s);
   return `<div class="vosum card"><h3>📋 重要ポイントの整理</h3>${rows.length?`<div class="scroll"><table class="votbl"><thead><tr><th>重要語句</th><th>ポイント</th></tr></thead><tbody>${rows.map(([k,t],n)=>`<tr style="animation-delay:${n*.12}s"><td>${esc(k)}<br><small>${esc(t.r)}</small></td><td>${mt2(short(t.d))}</td></tr>`).join("")}</tbody></table></div>`:""}
