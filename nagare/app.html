@@ -222,7 +222,7 @@ th{background:var(--redbg);color:var(--red);font-weight:700}
 .ex .row{margin-top:10px}
 /* 公式バッジ・どれを使う？・練習7問・矢印の図 */
 .fx{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:6px 0 0;padding:6px 10px;background:light-dark(#fff1f1,#3a2224);border:2px solid var(--red);border-radius:10px;font-size:18px;color:var(--ink)}.fx i{font-style:normal;color:var(--red);font-size:15px;white-space:nowrap}
-.pick{display:grid;gap:8px}.pick button{display:grid;gap:2px;text-align:left;width:100%;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;cursor:pointer;min-height:44px}.pick button b{color:var(--red)}.pick button>span::after{content:" →"}
+.pick{display:grid;gap:8px}.pick button,.pick a{text-decoration:none;display:grid;gap:2px;text-align:left;width:100%;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;cursor:pointer;min-height:44px}.pick b{color:var(--red)}.pick button>span::after,.pick a>span::after{content:" →"}
 .fsum{display:grid;gap:12px;margin:12px 0}.fsum>div{border:2px solid var(--line);border-radius:14px;padding:10px 14px}.fsum h4{margin:0 0 2px;font-size:18px}.fsum p{margin:4px 0}.fsum .fx{margin:4px 0}
 .ren{border:2px solid var(--green);border-radius:14px;padding:10px 14px;margin:12px 0}.ren>summary{font-weight:900;cursor:pointer;color:var(--green);min-height:32px}.ren .ex{border-color:var(--line);margin:10px 0}.ren .ex .exq::before{content:attr(data-no);background:var(--green)}
 .yab,.exya:not(:empty){background:#fff;border-radius:12px;padding:6px;margin:8px 0}.yab{margin:0}.yasvg{display:block;width:100%;max-width:400px;height:auto;margin:0 auto}.yasvg text{font-family:inherit}
@@ -293,8 +293,8 @@ function renderTabs(){
     `<div class="erarow">${UNITS.map((u,i)=>gs[sel][1](u)?btn(u,i):"").join("")}</div>`;
   $("#modes").innerHTML=MODES.map(([k,n])=>`<button role="tab" aria-selected="${k==st.m}" data-m="${k}">${n}</button>`).join("");
 }
-function printLinks(u){const L=[["PDFS","print","テキスト＋確認問題"],["RENS","renshu","練習問題＋解説・解答"],["KOUS","koushiki","公式べつの練習 7問ずつ＋まとめ"]].filter(([v,k])=>({print:PDFS,renshu:RENS,koushiki:KOUS})[k].includes(u.id));
-  return L.length?`<div class="prints"><b>🖨 閲覧・印刷</b>${L.map(([v,k,n])=>`<a href="../pdf/${u.id.toLowerCase()}-${k}.pdf" target="_blank" rel="noopener">${n}</a>`).join("")}<small>A4表裏</small></div>`:""}
+function printLinks(u){const L=[["PDFS","print","テキスト＋確認問題"],["RENS","renshu","練習問題＋解説・解答"],["KOUS","koushiki",(u.kou?"パターン":"公式")+"べつの練習 7問ずつ＋まとめ"]].filter(([v,k])=>({print:PDFS,renshu:RENS,koushiki:KOUS})[k].includes(k==="koushiki"&&u.kou||u.id));
+  return L.length?`<div class="prints"><b>🖨 閲覧・印刷</b>${L.map(([v,k,n])=>`<a href="../pdf/${(k==="koushiki"&&u.kou||u.id).toLowerCase()}-${k}.pdf" target="_blank" rel="noopener">${n}</a>`).join("")}<small>A4表裏</small></div>`:""}
 function head(u){return `<h2><small style="font-size:.6em;color:var(--green)">単元${u.no}</small>　${esc(u.title)}</h2><p class="meta">${esc(u.field)}　${"★".repeat(u.lv||1)}${"☆".repeat(3-(u.lv||1))}</p>${printLinks(u)}`}
 
 /* ----- 流れで覚える ----- */
@@ -302,8 +302,10 @@ function band(u){return u.flowSteps&&u.flowSteps.length?`<section class="illus">
 function simBox(s){return [].concat(s.sim||[]).map(k=>{const S=typeof SIMS!=="undefined"&&SIMS[k];return S?`<div class="sim" data-sim="${esc(k)}"><h5>${esc(S.title)}</h5>${S.html}</div>`:""}).join("")}
 const fxBox=s=>s.f?`<span class="fx"><i>【重要】</i>${[s.f,s.f2].filter(Boolean).map(f=>`<span>${f.split(/(?==)/).map(x=>`<span style="display:inline-block;white-space:nowrap">${kx(x.replace("=","{}="))}</span>`).join(" ")}</span>`).join("")}</span>`:"";
 /* 公式が何種類もある単元：形から公式をえらぶ一覧（カードへとぶ）と、公式のまとめ */
-function pickBox(u){const L=u.flow.map((s,i)=>[s,i]).filter(([s])=>s.look);return L.length?`<section class="card"><h3>どの公式を使う？</h3><p>カッコの形を見て、あてはまるものをタップしよう。</p><div class="pick">${L.map(([s,i])=>`<button data-jump="${i}"><span>${fmt(s.look)}</span><b>${fmt(s.h)}</b></button>`).join("")}</div></section>`:""}
-const sumBox=(u,s)=>s.sum?`<div class="fsum">${u.flow.filter(x=>x.f).map(x=>`<div><h4>${fmt(x.h)}</h4><p>${fmt(x.look)}</p>${fxBox(x)}${x.ren?`<p>例：${fmt(x.ren[0].q)} ${kx("=")} ${fmt(x.ren[0].a)}</p>`:""}</div>`).join("")}</div>`:"";
+const patList=u=>u.pats?u.pats():u.flow.filter(s=>s.f); /* pats：ほかの単元のカードもまとめる単元 */
+const patOf=s=>UNITS.find(v=>v.flow.includes(s));
+function pickBox(u){const L=u.nopick?[]:patList(u);return L.length>1?`<section class="card"><h3>${u.pats?"どの方法を使う？":"どの公式を使う？"}</h3><p>${u.pats?"式":"カッコ"}の形を見て、あてはまるものをタップしよう。${u.pats?"上から順に見ていきます。":""}</p><div class="pick">${L.map(s=>{const v=patOf(s),t=`<span>${fmt(s.look)}</span><b>${fmt(s.pt||s.h)}${v===u?"":`（単元${v.no}）`}</b>`;return v===u?`<button data-jump="${u.flow.indexOf(s)}">${t}</button>`:`<a href="#${v.id.toLowerCase()}-flow">${t}</a>`}).join("")}</div></section>`:""}
+const sumBox=(u,s)=>s.sum?`<div class="fsum">${patList(u).map(x=>`<div><h4>${fmt(x.pt||x.h)}</h4><p>${fmt(x.look)}</p>${fxBox(x)}${x.ren?`<p>例：${fmt(x.ren[0].q)} ${kx("=")} ${fmt(x.ren[0].a)}</p>`:""}</div>`).join("")}</div>`:"";
 document.addEventListener("click",e=>{const b=e.target.closest("[data-jump]");if(b)document.getElementById("sec"+b.dataset.jump).scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})});
 function flow(u){
   const rd=store.get("read:"+u.id,[]);
@@ -314,10 +316,10 @@ function flow(u){
   `<div class="row" style="justify-content:center;margin:20px 0 0"><button class="btn" style="border-color:var(--gold);color:var(--gold)" data-act="mini">単元のミニテスト（5問）</button></div>`+nextBtn("quiz","4択テストで仕上げる")+uStatLine(u);
 }
 /* 例題：「次の一手」で1行ずつ出す */
-const exSteps=(x,n)=>x.steps.slice(0,n).map((p,k)=>`<div class="${k===x.steps.length-1?"last":""}"><div class="m">${fmt(p.m)}</div><small>${fmt(p.t)}</small></div>`).join("");
+const exSteps=(x,n)=>x.steps.slice(0,n).map((p,k)=>`<div class="${(x.full?p.an:k===x.steps.length-1)?"last":""}"><div class="m">${fmt(p.m)}</div><small>${fmt(p.t)}</small></div>`).join("");
 const exBtns=(x,n)=>n<x.steps.length?`<button class="btn fill" data-exn="1">${n?"次の一手":"考え方を1手ずつ見る"}</button><button class="btn ghost" data-exn="all">ぜんぶ見る</button>`:`<button class="btn ghost" data-exn="0">かくして、もう一度</button>`;
 /* 矢印つきの例題：n手目までの矢印（いまの手はこく、前の手はうすく） */
-const exYa=(x,n)=>x.ya&&n?FIG.ya(x.ya,{on:x.steps[n-1].ar||[],old:x.steps.slice(0,n-1).flatMap(p=>p.ar||[]),anim:1}):"";
+const exYa=(x,n)=>YA.fig(x,n,1);
 const exItem=(x,key,no)=>`<div class="ex" data-ex="${key}" data-n="0"><p class="exq" ${no?`data-no="${no}"`:""}>${fmt(x.q)}</p><div class="exya"></div><div class="exs"></div><div class="row">${exBtns(x,0)}</div></div>`;
 function exBox(s,si){return [].concat(s.ex||[]).map((x,k)=>exItem(x,si+":"+k)).join("")}
 function renBox(s,si){return s.ren?`<details class="ren"><summary>✏️ 練習問題 ${s.ren.length}問（ていねいな解説つき）</summary><p>まず自分でといてから、解説を見よう。</p>${s.ren.map((x,k)=>exItem(x,"R"+si+":"+k,k+1)).join("")}</details>`:""}
@@ -397,7 +399,7 @@ function voRender(){
 }
 function voBoard(){const cur=vo.list[vo.i],yp=vo.s.yp;if(!cur)return "";
   if(cur.ex==null)return yp&&yp.at[vo.i]?`<div class="yab" style="margin:10px 0">${FIG.ya(yp.ya,{on:yp.at[vo.i],anim:1})}</div>`:"";
-  const x=[].concat(vo.s.ex)[cur.ex];return `<div class="board"><div class="bq">${fmt(x.q)}</div>${x.ya?`<div class="yab">${exYa(x,cur.st+1)}</div>`:""}${x.steps.slice(0,cur.st+1).map((p,k)=>`<div class="bl ${k===cur.st?"now":""}">${fmt(p.m)}</div>`).join("")}</div>`}
+  const x=[].concat(vo.s.ex)[cur.ex];return `<div class="board"><div class="bq">${fmt(x.q)}</div>${exYa(x,cur.st+1)?`<div class="yab">${exYa(x,cur.st+1)}</div>`:""}${x.steps.slice(0,cur.st+1).map((p,k)=>`<div class="bl ${k===cur.st?"now":""}">${fmt(p.m)}</div>`).join("")}</div>`}
 function popCard(k,anim){const t=TERMS[k];return `<div class="vopop" ${anim?"":'style="animation:none"'}><b>${esc(k)}</b><small>${esc(t.r)}${t.y?"　"+esc(t.y):""}</small><p>${mt2(short(t.d))}</p></div>`}
 function voSummary(){const rows=kpRows(vo.s);
   return `<div class="vosum card"><h3>📋 重要ポイントの整理</h3>${rows.length?`<div class="scroll"><table class="votbl"><thead><tr><th>重要語句</th><th>ポイント</th></tr></thead><tbody>${rows.map(([k,t],n)=>`<tr style="animation-delay:${n*.12}s"><td>${esc(k)}<br><small>${esc(t.r)}</small></td><td>${mt2(short(t.d))}</td></tr>`).join("")}</tbody></table></div>`:""}

@@ -71,7 +71,7 @@ function SAY(x){
    .replace(/×/g,"かける").replace(/÷/g,"わる").replace(/−/g,"マイナス").replace(/°/g,"度").replace(/＋/g,"プラス")
    .replace(/＜/g,"小なり").replace(/＞/g,"大なり").replace(/≦/g,"小なりイコール").replace(/≧/g,"大なりイコール");
   SAYFIX.concat([["小なり","しょうなり"],["大なり","だいなり"],["x軸","エックスじく"],["y軸","ワイじく"],["2乗","にじょう"],["または"," または "],["①","1、"],["②","2、"],["③","3、"],["④","4、"]]).forEach(([a,b])=>{s=s.split(a).join(b)});
-  s=s.replace(/前どうし(?=[、・])/g,"まえ同士").replace(/前どうし/g,"まえどうし").replace(/内どうし/g,"ウチどうし").replace(/なって消え/g,"なって、消え");
+  s=s.replace(/前とうしろ/g,"まえと、うしろ").replace(/前どうし(?=[、・])/g,"まえ同士").replace(/前どうし/g,"まえどうし").replace(/内どうし/g,"ウチどうし").replace(/なって消え/g,"なって、消え");
   s=s.replace(/角(?=シータ|エー|ビー|シー|[A-C])/g,"かく").replace(/(\d) ?m(?![a-zA-Z])/g,"$1メートル").replace(/第1四分位数/g,"だいいちしぶんいすう").replace(/第3四分位数/g,"だいさんしぶんいすう").replace(/四分位/g,"しぶんい").replace(/空集合/g,"くうしゅうごう").replace(/(?<![底対斜両\d])辺(?!形)/g,"へん").replace(/(?<![均央頻大小れ])値/g,"あたい").replace(/高さ/g,"たかさ").replace(/右はし/g,"右の端").replace(/その行/g,"そのぎょう").replace(/いちばん上/g,"いちばんうえ").replace(/必要十分条件/g,"ひつようじゅうぶん条件").replace(/一般形/g,"いっぱんけい").replace(/標準形/g,"ひょうじゅんけい").replace(/たすき掛け/g,"たすきがけ").replace(/正の/g,"せいの").replace(/負の/g,"ふの").replace(/散布図/g,"さんぷず").replace(/は偽/g,"は、ぎ").replace(/偽/g,"ぎ").replace(/数直線/g,"すう直線").replace(/よこ/g,"横").replace(/真(?!ん)/g,"しん");
   return s.replace(/ +/g," ").replace(/ ?、[、 ]*/g,"、").trim().replace(/、([。！？])/g,"$1");
 }
@@ -220,7 +220,7 @@ const YA={
     return {q:`$${q}$`,a:`$${ans}$`,ya,steps:STEPS(st)}}
 };
 /* 矢印の図：on＝いま見せる矢印（こく・動く）、old＝すでに見せた矢印（うすく） */
-FIG.ya=(y,o)=>{o=o||{};const on=o.on||y.ar.map((_,i)=>i),old=o.old||[],fs=o.fs||34,G=9,cw=c=>/[（）()]/.test(c)?.42:/[²]/.test(c)?.36:/[＋−]/.test(c)?.8:.58,wd=t=>[...t].reduce((s,c)=>s+cw(c),0)*fs,ws=y.t.map(wd),gp=y.t.map((t,i)=>i&&!/^[()]/.test(t)?G:i&&/^\)/.test(t)?2:0),tw=ws.reduce((a,b)=>a+b,0)+gp.reduce((a,b)=>a+b,0),W=o.w||Math.max(230,tw+44),k=Math.min(1,(W-16)/tw);
+FIG.ya=(y,o)=>{if(y.tk)return FIG.tk(y,o);o=o||{};const on=o.on||y.ar.map((_,i)=>i),old=o.old||[],fs=o.fs||34,G=9,cw=c=>/[（）()]/.test(c)?.42:/[²]/.test(c)?.36:/[＋−]/.test(c)?.8:.58,wd=t=>[...t].reduce((s,c)=>s+cw(c),0)*fs,ws=y.t.map(wd),gp=y.t.map((t,i)=>i&&!/^[()]/.test(t)?G:i&&/^\)/.test(t)?2:0),tw=ws.reduce((a,b)=>a+b,0)+gp.reduce((a,b)=>a+b,0),W=o.w||Math.max(230,tw+44),k=Math.min(1,(W-16)/tw);
   const dn=y.ar.some(a=>!a.up),nu=y.ar.filter(a=>a.up).length,H=dn?232:58+nu*42,by=dn?128:H-14;let x=(W-tw*k)/2;const X=[];y.t.forEach((t,i)=>{x+=gp[i]*k;X.push([x,ws[i]*k]);x+=ws[i]*k});
   const ce=i=>{const t=y.t[i],s=/^[＋−]/.test(t)&&t.length>1?.8*fs*k*.55:0;return X[i][0]+s+(X[i][1]-s)/2};let s="";
   y.ar.forEach((a,i)=>{const act=on.includes(i);if(!act&&!old.includes(i))return;const same=y.ar.filter(b=>b.f===a.f&&b.up===a.up).length>1,far=a.n,x1=ce(a.f)+(same?5-far*9:0),x2=ce(a.to),h=a.up?(dn?(i===0?44:92):40+far*42):(i===2?40:88),y0=a.up?by-fs*k*.86:by+fs*k*.3,g=a.up?-1:1,ye=y0+g*4,top=y0+g*h*.75;
@@ -228,8 +228,43 @@ FIG.ya=(y,o)=>{o=o||{};const on=o.on||y.ar.map((_,i)=>i),old=o.old||[],fs=o.fs||
   y.t.forEach((t,i)=>{const hit=y.ar.filter((a,j)=>on.includes(j)&&(a.f===i||a.to===i)),c=hit.length===1?hit[0].c:"#222";s+=`<text x="${X[i][0].toFixed(1)}" y="${by}" textLength="${X[i][1].toFixed(1)}" lengthAdjust="spacingAndGlyphs" font-size="${(fs*k).toFixed(1)}" font-weight="900" fill="${c}">${t}</text>`});
   return o.raw?s:`<svg class="yasvg" viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="どれとどれをかけるかの矢印">${s}</svg>`};
 /* さわれる矢印：gen()→YA.prob。手順ボタンで1手ずつ、▶で自動、別の式で新しい式 */
-function mkYa(o){return {title:o.title||"どれとどれをかける？ 矢印で見よう",html:`<div class="yab"></div><p class="simmsg"></p><div class="simctl"><button data-yb="play">▶ 自動で見る</button><button data-yb="next">次の矢印</button><button data-yb="new">別の式</button></div>`,
-  init(el){let P=o.first(),n=0,tm=null;const d=a=>{const st=P.steps.slice(0,n),c=st[n-1],old=st.flatMap(s=>s.ar||[]);el.querySelector(".yab").innerHTML=FIG.ya(P.ya,{on:c?c.ar||[]:[],old,anim:a});SV.msg(el,c?`<span style="font-size:19px">${c.m.replace(/\$([^$]+)\$/g,(m,t)=>SV.kx(t))}</span><br>${c.t.replace(/\$([^$]+)\$/g,(m,t)=>SV.kx(t))}`:"「次の矢印」をおしてみよう");el.querySelector("[data-yb=next]").textContent=n<P.steps.length?"次の矢印":"はじめから"};
+/* たすき掛けの図：l＝左の2数、r＝右の2数。矢印の番号 0＝左上×右下、1＝左下×右上、2＝たす、3＝横に読む、4＝右の数を見せる */
+YA.tk=(a,b,c,d)=>({tk:1,late:1,l:[a,c],r:[b,d],rd:[[a,b],[c,d]].map(([p,q])=>"("+YA.tx([p,1,0],1)+YA.tx([q,0,0])+")"),ar:[0,1,2,3,4]});
+FIG.tk=(y,o)=>{o=o||{};const on=o.on||y.ar,old=o.old||[],seen=k=>on.includes(k)||old.includes(k),op=k=>on.includes(k)?1:.32,[a,c]=y.l,[b,d]=y.r,T=(x,yy,t,f,z)=>`<text x="${x}" y="${yy}" font-size="${z||30}" font-weight="900" text-anchor="middle" fill="${f||"#222"}">${typeof t==="number"?mns(t):t}</text>`,
+  G=(k,b)=>seen(k)?`<g class="${o.anim&&on.includes(k)?"yan":""}" opacity="${op(k)}">${b}</g>`:"",hd=(x,yy,f,up)=>`<path class="yah" d="M${x} ${yy}l${up?"-13 1l7 10z":"-13 -1l7 -10z"}" fill="${f}"/>`;
+  return `<svg class="yasvg" viewBox="0 0 300 188" width="300" role="img" aria-label="たすき掛けの図">`+G(3,`<path pathLength="1" d="M34 20H176a10 10 0 0 1 10 10V56a10 10 0 0 1 -10 10H34a10 10 0 0 1 -10 -10V30a10 10 0 0 1 10 -10Z M34 92H176a10 10 0 0 1 10 10V128a10 10 0 0 1 -10 10H34a10 10 0 0 1 -10 -10V102a10 10 0 0 1 10 -10Z" fill="#e6f4ec" stroke="#2f8f5b" stroke-width="2.5"/>`)
+  +G(0,`<path pathLength="1" d="M66 52L132 98" fill="none" stroke="#d6273a" stroke-width="3.4"/>${hd(140,104,"#d6273a")}${T(244,125,(d<0?`${a}×(${mns(d)})`:`${a}×${d}`)+"="+mns(a*d),"#d6273a",19)}`)+G(1,`<path pathLength="1" d="M66 106L132 60" fill="none" stroke="#2f6fd6" stroke-width="3.4"/>${hd(140,54,"#2f6fd6",1)}${T(244,53,(b<0?`${c}×(${mns(b)})`:`${c}×${b}`)+"="+mns(c*b),"#2f6fd6",19)}`)
+  +T(48,54,a)+T(48,126,c)+T(158,54,seen(4)?b:"？")+T(158,126,seen(4)?d:"？")+G(2,T(246,90,`たして ${mns(a*d+c*b)}`,"#222",18))+G(3,`${`<text x="12" y="172" font-size="17" font-weight="900" fill="#2f8f5b">横に読む → ${y.rd.join("")}</text>`}`)+`</svg>`};
+/* n手目までの矢印の図。late＝答えが出る手まで図を見せない */
+YA.fig=(x,n,anim)=>{const st=x.steps.slice(0,n);if(!x.ya||!n||(x.ya.late&&!st.some(p=>p.ar)))return "";return FIG.ya(x.ya,{on:st[n-1].ar||[],old:st.slice(0,-1).flatMap(p=>p.ar||[]),anim})};
+/* 因数分解のパターン別の問題。どれも {q,a,ya,steps}。さいごに矢印でたしかめる */
+const FT={
+  P:L=>`(${YA.poly(L)})`,pairs(n){const o=[];n=Math.abs(n);for(let i=1;i*i<=n;i++)if(n%i===0)o.push([i,n/i]);return o},w:p=>p.map(v=>`$${v}$`).join("と"),
+  mk:(q,a,ya,st)=>({q:`$${q}$`,a:`$${a}$`,ya:Object.assign(ya,{late:1}),steps:STEPS(st).map(s=>s.m===`$${a}$`?{...s,an:1}:s),full:1}),
+  ex:p=>({...p,q:p.q+" を因数分解しなさい。"}),
+  mid(A,B){const o=YA.mul(A[0],B[1]),i=YA.mul(A[1],B[0]),m=YA.sum([o,i]);return [YA.kx(o,1)+YA.kx(i),m.length?YA.kx(m[0],1):"0"]},
+  common(m,B){const pr=B.map(b=>YA.mul(m,b)),n=pr.map(t=>Math.abs(t[0])).filter(v=>v>1),v=YA.mono(m),a=YA.kx(m,1)+FT.P(B),st=[],k=Math.abs(m[0]);
+    if(k>1)st.push([`数：${pr.map(t=>Math.abs(t[0])).join("と")} → ${k}`,`${pr.map(t=>Math.abs(t[0])).join("と")}は、${pr.length>2?"全部":"どちらも"}${k}でわれます。`]);
+    if(v)st.push([`文字：${pr.map(t=>`$${YA.mono(t)}$`).join(" と ")} → $${v}$`,`文字は $${v}$ が共通です。`]);
+    st.push([`$${a}$`,`$${YA.kx(m,1)}$ を外に出します。カッコの中は、もとの項を $${YA.kx(m,1)}$ でわった残りです。`],[pr.map((t,i)=>`$${YA.kx(m,1)}\\times ${YA.br(B[i])}=${YA.kx(t,1)}$`).join("　"),"たしかめです。矢印のとおりにかけると、もとの式にもどります。",pr.map((_,i)=>i)]);
+    return FT.mk(YA.poly(pr),a,YA.of([m],B),st)},
+  pair(a,b){const N=a*b,S=a+b,A=[[1,1,0],[a,0,0]],B=[[1,1,0],[b,0,0]],[m,r]=FT.mid(A,B),ans=FT.P(A)+FT.P(B);
+    return FT.mk(YA.poly([[1,2,0],[S,1,0],[N,0,0]]),ans,YA.of(A,B),[[`かけて $${N}$ → ${FT.pairs(N).map(p=>p.join("と")).join("、")}`,`かけて${Math.abs(N)}になる組を書き出します。`],
+      [`たして $${S}$ → $${a}$ と $${b}$`,(N>0?`うしろがプラスで、真ん中が${S>0?"プラス":"マイナス"}なので、2つとも${S>0?"プラス":"マイナス"}です。`:"うしろがマイナスなので、2つの数は符号がちがいます。")+`たして $${S}$ になるのは、$${a}$ と $${b}$ です。`],
+      [`$${ans}$`,"カッコに入れて、答えです。"],[`$${m}=${r}$`,"たしかめです。外どうしと内どうしをたすと、真ん中と合います。",[1,2]]])},
+  sq(p,q,y){const A=[[p,1,0],[q,0,y?1:0]],s=[Math.abs(q),0,y?1:0],pr=[YA.mul(A[0],A[0]),YA.mul([2*p,1,0],A[1]),YA.mul(A[1],A[1])],f=YA.kx(A[0],1),g=YA.kx(s,1),ans=FT.P(A)+"^2",[m,r]=FT.mid(A,A),w=t=>/^.$/.test(t)?t+"^2":`(${t})^2`;
+    return FT.mk(YA.poly(pr),ans,YA.of(A,A),[[(p===1?`前は $x^2$`:`$${YA.kx(pr[0],1)}=${w(f)}$`)+`、うしろは $${YA.kx(pr[2],1)}=${/^\d+$/.test(g)?g+"^2":w(g)}$`,`前は $${f}$ の2乗、うしろは $${g}$ の2乗です。`],[`$2\\times ${f}\\times ${g}=${YA.kx([2*p*Math.abs(q),1,y?1:0],1)}$`,"2つをかけて、2倍します。真ん中と同じなので、2乗の形です。"],
+      [`$${ans}$`,`真ん中が${q>0?"プラス":"マイナス"}なので、カッコの中も${q>0?"プラス":"マイナス"}です。`],[`$${m}=${r}$`,"たしかめです。外どうしと内どうしは同じ数。2つ分で、真ん中と合います。",[1,2]]])},
+  diff(p,q,y){const A=[[p,1,0],[q,0,y?1:0]],B=[A[0],[-q,0,y?1:0]],f=YA.kx(A[0],1),g=YA.kx(A[1],1),ans=FT.P(A)+FT.P(B),[m,r]=FT.mid(A,B),sq=t=>/^(\d+|[xy])$/.test(t)?t+"^2":`(${t})^2`,a2=YA.kx([p*p,2,0],1),b2=YA.kx([q*q,0,y?2:0],1);
+    return FT.mk(a2+"-"+b2,ans,YA.of(A,B),[[a2===sq(f)?`前は $${f}^2$`:`$${a2}=${sq(f)}$`,`前は $${f}$ の2乗です。`],[b2===sq(g)?`うしろは $${g}^2$`:`$${b2}=${sq(g)}$`,`うしろは $${g}$ の2乗です。`],[`$${ans}$`,"符号だけがちがう、2つのカッコにします。"],[`$${m}=${r}$`,"たしかめです。外どうしと内どうしをたすと0。真ん中が消えて、もとの式にもどります。",[1,2]]])},
+  tasu(a,b,c,d){const N=b*d,S=a*d+c*b,ans=FT.P([[a,1,0],[b,0,0]])+FT.P([[c,1,0],[d,0,0]]),z=v=>v<0?`(${v})`:v;
+    return FT.mk(YA.poly([[a*c,2,0],[S,1,0],[N,0,0]]),ans,YA.tk(a,b,c,d),[[`左：$${a}$ と $${c}$`,`かけて${a*c}になる組を、左にたてに書きます。${a>1?"まず、近い組からためします。":""}`,[]],
+      [`右：$${b}$ と $${d}$`,`かけて $${N}$ になる組を、右にたてに書きます。`+(N<0?"うしろがマイナスなので、1つだけマイナスです。":S<0?"うしろがプラスで、真ん中がマイナスなので、両方マイナスです。":""),[4]],
+      [`$${a}\\times ${z(d)}+${c}\\times ${z(b)}=${S}$`,"ななめにかけて、たします。真ん中と合いました。合わないときは、右の上と下を入れかえるか、別の組にします。",[0,1,2,4]],[`$${ans}$`,"横に読んで、答えです。",[3,4]]])}
+};
+/* 図のない手では、式を大きく見せる */
+function mkYa(o){return {title:o.title||"どれとどれをかける？ 矢印で見よう",html:`<div class="yab"></div><p class="simmsg"></p><div class="simctl"><button data-yb="play">▶ 自動で見る</button><button data-yb="next">次の一手</button><button data-yb="new">別の式</button></div>`,
+  init(el){let P=o.first(),n=0,tm=null;const d=a=>{const st=P.steps.slice(0,n),c=st[n-1],old=st.flatMap(s=>s.ar||[]);el.querySelector(".yab").innerHTML=P.ya.late&&!st.some(s=>s.ar)?`<p style="text-align:center;font-size:24px;margin:18px 0;color:#222">${SV.kx(P.q.replace(/\$/g,""))}</p>`:FIG.ya(P.ya,{on:c?c.ar||[]:[],old,anim:a});SV.msg(el,c?`<span style="font-size:19px">${c.m.replace(/\$([^$]+)\$/g,(m,t)=>SV.kx(t))}</span><br>${c.t.replace(/\$([^$]+)\$/g,(m,t)=>SV.kx(t))}`:"「次の一手」をおしてみよう");el.querySelector("[data-yb=next]").textContent=n<P.steps.length?"次の一手":"はじめから"};
     const stop=()=>{clearInterval(tm);tm=null;el.querySelector("[data-yb=play]").textContent="▶ 自動で見る"};
     el.addEventListener("click",e=>{const b=e.target.closest("[data-yb]");if(!b)return;const k=b.dataset.yb;if(k==="play"){if(tm)return stop();n=n>=P.steps.length?1:n+1;d(1);b.textContent="⏸ とめる";tm=setInterval(()=>{if(!el.isConnected||n>=P.steps.length)return stop();n++;d(1)},2600);return}
       stop();if(k==="new"){P=o.gen();n=0}else n=n<P.steps.length?n+1:0;d(1)});d(0)}}}
