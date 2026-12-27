@@ -111,6 +111,8 @@ th{background:var(--redbg);color:var(--red);font-weight:700}
 .fb{margin:14px 0;padding:12px 14px;border-radius:12px;font-size:16px}
 .fb.ok{background:var(--greenbg)}.fb.ng{background:var(--redbg)}
 .score{font-size:clamp(44px,10vw,64px);font-weight:900;color:var(--red);line-height:1.1}
+.ulist{display:grid}.ulist>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.ulist>div:last-child{border-bottom:0}.uname{display:flex;align-items:baseline;gap:8px;border:0;background:none;color:var(--ink);font:inherit;font-weight:900;text-align:left;padding:0;min-height:44px;align-items:center;cursor:pointer}.uname span{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}.uname small{color:var(--green);white-space:nowrap}.uname em{font-style:normal;font-size:13px;color:var(--sub)}.uprint{display:flex;gap:8px}.uprint a{display:grid;place-content:center;text-align:center;flex:1;min-width:112px;min-height:44px;padding:4px 10px;border:2px solid var(--red);border-radius:12px;color:var(--red);background:var(--paper);text-decoration:none;font-size:12.5px;line-height:1.35}.uprint a b{font-size:15px}.uprint a+a{border-color:var(--green);color:var(--green)}
+@media(max-width:600px){.ulist>div{grid-template-columns:1fr}}
 .prints{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:0 0 14px;font-size:14px}.prints a{border:2px solid var(--red);color:var(--red);background:var(--paper);border-radius:999px;padding:3px 14px;font-weight:900;text-decoration:none;min-height:40px;display:inline-flex;align-items:center}.prints small{color:var(--sub)}
 /* 高認これだけは */
 .mpt{margin:0;padding:0;list-style:none;counter-reset:p;display:grid;gap:8px}.mpt li{counter-increment:p;background:var(--redbg);border-radius:12px;padding:10px 14px 10px 48px;position:relative;line-height:1.75}.mpt li::before{content:counter(p);position:absolute;left:12px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;font-weight:900;font-size:14px;display:grid;place-items:center;line-height:1}
@@ -281,30 +283,30 @@ function fmt(s){return withMath(s,s=>{
 const store={get(k,d){try{const v=localStorage.getItem("suugaku:"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("suugaku:"+k,JSON.stringify(v));return true}catch(e){return false}}};
 function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),1600)}
 
-const MODES=[["flow","解説"],["quiz","4択テスト"],["must","高認これだけは"],["prog","進捗"]];
+const MODES=[["list","単元一覧・プリント"],["flow","解説"],["quiz","4択テスト"],["must","高認これだけは"],["prog","進捗"]];
 let st={u:0,m:"flow",sheet:false,era:null};
-const h=(location.hash||"").slice(1).match(/^[mM](\d+)(?:-(\w+))?$|^(prog)$/);
-if(h){if(h[3])st.m="prog";else{const i=UNITS.findIndex(u=>u.no==h[1]);if(i>=0)st.u=i;if(h[2]&&MODES.some(m=>m[0]==h[2]))st.m=h[2]}}
+const h=(location.hash||"").slice(1).match(/^[mM](\d+)(?:-(\w+))?$|^(prog|list)$/),ALL=m=>m==="prog"||m==="list";
+if(h){if(h[3])st.m=h[3];else{const i=UNITS.findIndex(u=>u.no==h[1]);if(i>=0)st.u=i;if(h[2]&&MODES.some(m=>m[0]==h[2]))st.m=h[2]}}
 
 function renderTabs(){
-  const btn=(u,i)=>{const p=uProg(u);return `<button role="tab" aria-selected="${i==st.u&&st.m!=="prog"}" data-u="${i}" title="${u.no}. ${esc(u.title)}"><b>${u.no}</b>${esc(u.short||u.title)}${p.pct>=100?"<em>✓</em>":p.pct>0?`<em>${p.pct}%</em>`:""}</button>`};
+  const btn=(u,i)=>{const p=uProg(u);return `<button role="tab" aria-selected="${i==st.u&&!ALL(st.m)}" data-u="${i}" title="${u.no}. ${esc(u.title)}"><b>${u.no}</b>${esc(u.short||u.title)}${p.pct>=100?"<em>✓</em>":p.pct>0?`<em>${p.pct}%</em>`:""}</button>`};
   const gs=GROUPS.filter(([n,f])=>UNITS.some(f)), cur=gs.findIndex(([n,f])=>f(UNITS[st.u])), sel=st.era!=null&&st.era<gs.length?st.era:cur;
   $("#units").innerHTML=`<div class="eratabs" role="tablist" aria-label="分野">${gs.map(([n],k)=>`<button role="tab" data-era="${k}" aria-selected="${k===sel}">${n}${k===cur&&k!==sel?"<i>●</i>":""}</button>`).join("")}</div>`+
     `<div class="erarow">${UNITS.map((u,i)=>gs[sel][1](u)?btn(u,i):"").join("")}</div>`;
   $("#modes").innerHTML=MODES.map(([k,n])=>`<button role="tab" aria-selected="${k==st.m}" data-m="${k}">${n}</button>`).join("");
 }
-function printLinks(u){const L=[["PDFS","print","テキスト＋確認問題"],["RENS","renshu","練習問題＋解説・解答"],["KOUS","koushiki",(u.kouL||(u.kou?"パターン":"公式"))+"べつの練習 7問ずつ＋まとめ"]].filter(([v,k])=>({print:PDFS,renshu:RENS,koushiki:KOUS})[k].includes(k==="koushiki"&&u.kou||u.id));
-  return L.length?`<div class="prints"><b>🖨 閲覧・印刷</b>${L.map(([v,k,n])=>`<a href="../pdf/${(k==="koushiki"&&u.kou||u.id).toLowerCase()}-${k}.pdf" target="_blank" rel="noopener">${n}</a>`).join("")}<small>A4表裏</small></div>`:""}
+function printLinks(u){const L=[["TEXTS","text","テキスト"],["TESTS","test","確認テスト"],["RENS","renshu","練習問題＋解説・解答"],["KOUS","koushiki",(u.kouL||(u.kou?"パターン":"公式"))+"べつの練習 7問ずつ＋まとめ"]].filter(([v,k])=>({text:TEXTS,test:TESTS,renshu:RENS,koushiki:KOUS})[k].includes(k==="koushiki"&&u.kou||u.id));
+  return L.length?`<div class="prints"><b>🖨 閲覧・印刷</b>${L.map(([v,k,n])=>`<a href="../pdf/${(k==="koushiki"&&u.kou||u.id).toLowerCase()}-${k}.pdf" target="_blank" rel="noopener">${n}</a>`).join("")}<small>A4</small></div>`:""}
 function head(u){return `<h2><small style="font-size:.6em;color:var(--green)">単元${u.no}</small>　${esc(u.title)}</h2><p class="meta">${esc(u.field)}　${"★".repeat(u.lv||1)}${"☆".repeat(3-(u.lv||1))}</p>${printLinks(u)}`}
 
 /* ----- 流れで覚える ----- */
 function band(u){return u.flowSteps&&u.flowSteps.length?`<section class="illus"><div class="steps">${u.flowSteps.map(x=>`<div><span>${esc(x)}</span></div>`).join("")}</div></section>`:""}
 function simBox(s){return [].concat(s.sim||[]).map(k=>{const S=typeof SIMS!=="undefined"&&SIMS[k];return S?`<div class="sim" data-sim="${esc(k)}"><h5>${esc(S.title)}</h5>${S.html}</div>`:""}).join("")}
-const fxBox=s=>s.f?`<span class="fx"><i>【重要】</i>${[s.f,s.f2].filter(Boolean).map(f=>f.includes("$")?`<span>${fmt(f)}</span>`:`<span>${f.split(/(?==)/).map(x=>`<span style="display:inline-block;white-space:nowrap">${kx(x.replace("=","{}="))}</span>`).join(" ")}</span>`).join("")}</span>`:"";
+const fxBox=s=>s.f?`<span class="fx"><i>【重要】</i>${[s.f,s.f2].filter(Boolean).map(f=>/\$|[ぁ-ん]/.test(f)?`<span>${fmt(f)}</span>`:`<span>${f.split(/(?==)/).map(x=>`<span style="display:inline-block;white-space:nowrap">${kx(x.replace("=","{}="))}</span>`).join(" ")}</span>`).join("")}</span>`:"";
 /* 公式が何種類もある単元：形から公式をえらぶ一覧（カードへとぶ）と、公式のまとめ */
 const patList=u=>u.pats?u.pats():u.flow.filter(s=>s.f); /* pats：ほかの単元のカードもまとめる単元 */
 const patOf=s=>UNITS.find(v=>v.flow.includes(s));
-function pickBox(u){const L=u.nopick?[]:patList(u);return L.length>1?`<section class="card"><h3>${u.pickT||(u.pats?"どの方法を使う？":"どの公式を使う？")}</h3><p>${u.pats||u.pickT?"式":"カッコ"}の形を見て、あてはまるものをタップしよう。${u.pats?"上から順に見ていきます。":""}</p><div class="pick">${L.map(s=>{const v=patOf(s),t=`<span>${fmt(s.look)}</span><b>${fmt(s.pt||s.h)}${v===u?"":`（単元${v.no}）`}</b>`;return v===u?`<button data-jump="${u.flow.indexOf(s)}">${t}</button>`:`<a href="#${v.id.toLowerCase()}-flow">${t}</a>`}).join("")}</div></section>`:""}
+function pickBox(u){const L=u.nopick?[]:patList(u);return L.length>1?`<section class="card"><h3>${u.pickT||(u.pats?"どの方法を使う？":"どの公式を使う？")}</h3><p>${u.pickW||(u.pats||u.pickT?"式の形":"カッコの形")}を見て、あてはまるものをタップしよう。${u.pats?"上から順に見ていきます。":""}</p><div class="pick">${L.map(s=>{const v=patOf(s),t=`<span>${fmt(s.look)}</span><b>${fmt(s.pt||s.h)}${v===u?"":`（単元${v.no}）`}</b>`;return v===u?`<button data-jump="${u.flow.indexOf(s)}">${t}</button>`:`<a href="#${v.id.toLowerCase()}-flow">${t}</a>`}).join("")}</div></section>`:""}
 const sumBox=(u,s)=>s.sum?`<div class="fsum">${patList(u).map(x=>`<div><h4>${fmt(x.pt||x.h)}</h4><p>${fmt(x.look)}</p>${fxBox(x)}${x.eg?`<p>例：${fmt(x.eg)}</p>`:x.ren?`<p>例：${fmt(x.ren[0].q)} ${kx("=")} ${fmt(x.ren[0].a)}</p>`:""}</div>`).join("")}</div>`:"";
 document.addEventListener("click",e=>{const b=e.target.closest("[data-jump]");if(b)document.getElementById("sec"+b.dataset.jump).scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})});
 function flow(u){
@@ -420,7 +422,7 @@ function voSpeak(){
   keys.forEach((k,n)=>vo.timers.push(setTimeout(()=>voShowTerm(k),400+n*Math.min(1400,dur/(keys.length+1)))));
   const next=()=>{if(!vo||!vo.playing)return;vo.timers.push(setTimeout(()=>{if(!vo||!vo.playing)return;vo.i++;voSpeak()},350))};
   const af=`${vo.u.id}_${vo.si}_${vo.i}.mp3`;
-  if(typeof AUDIO!=="undefined"&&AUDIO.includes(af)){const au=new Audio("audio/"+af);au.playbackRate=vo.rate;au.onended=next;au.onerror=()=>vo.timers.push(setTimeout(next,dur));vo.au=au;au.play().catch(()=>vo.timers.push(setTimeout(next,dur)));return}
+  if(typeof AUDIO!=="undefined"&&AUDIO.includes(af)){const au=new Audio("audio/"+af);au.playbackRate=vo.rate;au.onended=next;au.onerror=()=>vo&&vo.timers.push(setTimeout(next,dur));vo.au=au;au.play().catch(()=>vo&&vo.timers.push(setTimeout(next,dur)));return}
   if(SYN){const ut=new SpeechSynthesisUtterance(txt);ut.lang="ja-JP";ut.rate=vo.rate;const v=SYN.getVoices().find(v=>/^ja/i.test(v.lang));if(v)ut.voice=v;
     ut.onend=next;ut.onerror=e=>{if(e.error!=="interrupted"&&e.error!=="canceled")next()};vo.ut=ut;SYN.speak(ut)}
   else vo.timers.push(setTimeout(next,dur));
@@ -525,17 +527,21 @@ function prog(){
     return `<tr><td><button class="ubtn" data-u="${i}">${u.no}. ${esc(u.title)}</button></td><td>${p.r}/${p.nf}</td><td>${p.mini!=null?p.mini+"%":"—"}</td><td>${p.best!=null?p.best+"%":"—"}</td><td style="white-space:nowrap"><span class="pbar"><i style="width:${p.pct}%"></i></span>${p.pct}%</td><td><span class="abc">${["a","b","c"].map(g=>`<button class="${g} ${p.abc===g?"on":""}" data-abc="${u.id}:${g}" aria-label="${g.toUpperCase()}">${g.toUpperCase()}</button>`).join("")}</span></td></tr>`}).join("")}</tbody></table></div></section>`}).join("")+
   `<p class="howto">A＝OK　B＝要復習　C＝何度も。</p>`;
 }
-const VIEWS={flow,quiz,must,prog};
+/* 単元一覧：各単元から、テキストと確認テストをすぐ開ける */
+function list(){const last=store.get("last",null),lu=last&&UNITS[last.u],b=(v,k,n,u)=>v.includes(u.id)?`<a href="../pdf/${u.id.toLowerCase()}-${k}.pdf" target="_blank" rel="noopener"><b>${n}</b>閲覧・印刷</a>`:"";
+  return `<h2>単元一覧</h2><p class="howto">単元名をタップすると、解説がひらきます。「テキスト」と「確認テスト」は、A4でそのまま印刷できます。</p>${lu&&uProg(lu).pct>0?`<p><button class="btn fill" data-u="${last.u}">つづきから：単元${lu.no} ${esc(lu.title)}</button></p>`:""}`+
+  GROUPS.filter(([n,f])=>UNITS.some(f)).map(([n,f])=>`<section class="card"><h3>${n}</h3><div class="ulist">${UNITS.map((u,i)=>{if(!f(u))return "";const p=uProg(u).pct;return `<div><button class="uname" data-u="${i}"><small>単元${u.no}</small><span>${esc(u.title)}</span>${p?`<em>${p>=100?"✓":p+"%"}</em>`:""}</button><div class="uprint">${b(TEXTS,"text","テキスト",u)}${b(TESTS,"test","確認テスト",u)}</div></div>`}).join("")}</div></section>`).join("")}
+const VIEWS={list,flow,quiz,must,prog};
 function render(scroll){
   const u=UNITS[st.u];if(!VIEWS[st.m])st.m="flow";
   renderTabs();
   $("#main").innerHTML=VIEWS[st.m](u);
   document.querySelectorAll("[data-sim]").forEach(el=>{try{SIMS[el.dataset.sim].init(el)}catch(e){console.error(e)}});
-  const sheetOK=st.m==="flow"||st.m==="must";$("#fab .mini").classList.toggle("hide",st.m==="must");
+  const sheetOK=st.m==="flow"||st.m==="must";$("#fab .mini").classList.toggle("hide",st.m==="must"||st.m==="list");$("#units").classList.toggle("hide",st.m==="list");
   $("#sheetBtn").classList.toggle("hide",!sheetOK);if(!sheetOK)$("#openAll").classList.add("hide");else $("#openAll").classList.toggle("hide",!st.sheet);
   document.body.classList.toggle("sheet",st.sheet&&sheetOK);
-  const hs=st.m==="prog"?"prog":u.id.toLowerCase()+"-"+st.m; if(location.hash.slice(1)!==hs)history.replaceState(null,"","#"+hs);
-  store.set("last",{u:st.u,m:st.m});
+  const hs=ALL(st.m)?st.m:u.id.toLowerCase()+"-"+st.m; if(location.hash.slice(1)!==hs)history.replaceState(null,"","#"+hs);
+  if(!ALL(st.m))store.set("last",{u:st.u,m:st.m});
   if(scroll)window.scrollTo({top:0});
   const sel=document.querySelector(".units [aria-selected=true]");if(sel)sel.scrollIntoView({block:"nearest",inline:"nearest"});
 }
@@ -560,7 +566,7 @@ document.addEventListener("click",e=>{
   if(!el)return;
   const d=el.dataset, u=UNITS[st.u];
   if(d.era!=null){st.era=+d.era;render();return}
-  if(d.u!=null){st.u=+d.u;st.era=null;if(st.m==="prog")st.m="flow";render(true);return}
+  if(d.u!=null){st.u=+d.u;st.era=null;if(ALL(st.m))st.m="flow";render(true);return}
   if(d.m){e.preventDefault();st.m=d.m;render(true);return}
   if(d.abc){const [id,g]=d.abc.split(":");setABC(id,g);render();return}
   if(d.qm){startQuiz(u,null,d.qm);render();return}
@@ -594,8 +600,8 @@ document.addEventListener("change",e=>{
     const url=c.toDataURL("image/jpeg",.82); if(!store.set("img:"+u.id,url))toast("保存できませんでした（容量オーバー）");render()};im.src=fr.result};
   fr.readAsDataURL(e.target.files[0]);
 });
-window.addEventListener("hashchange",()=>{if(location.hash==="#prog"){if(st.m!=="prog"){st.m="prog";render(true)}return}const m=location.hash.slice(1).match(/^[mM](\d+)(?:-(\w+))?$/);if(!m)return;const i=UNITS.findIndex(u=>u.no==m[1]);if(i>=0&&(i!==st.u||(m[2]&&m[2]!==st.m))){st.u=i;st.era=null;if(m[2])st.m=m[2];render(true)}});
-if(!h){const l=store.get("last",null);if(l&&UNITS[l.u]){st.u=l.u;st.m=MODES.some(x=>x[0]===l.m)?l.m:"flow"}}
+window.addEventListener("hashchange",()=>{const a=location.hash.slice(1);if(ALL(a)){if(st.m!==a){st.m=a;render(true)}return}const m=location.hash.slice(1).match(/^[mM](\d+)(?:-(\w+))?$/);if(!m)return;const i=UNITS.findIndex(u=>u.no==m[1]);if(i>=0&&(i!==st.u||(m[2]&&m[2]!==st.m))){st.u=i;st.era=null;if(m[2])st.m=m[2];render(true)}});
+if(!h){const l=store.get("last",null);if(l&&UNITS[l.u])st.u=l.u;st.m="list"}
 render();
 }
 </script>

@@ -3,7 +3,7 @@ const fs=require('fs');
 const ud=fs.readdirSync(__dirname+"/units").filter(f=>f.endsWith(".js")).sort().map(f=>fs.readFileSync(__dirname+"/units/"+f,"utf8")).join("\n");
 const d=fs.readFileSync(__dirname+"/data.js","utf8")+"\n"+ud+"\nUNITS.sort((a,b)=>a.no-b.no);\n",a=fs.readFileSync(__dirname+"/app.html","utf8");
 const au=fs.existsSync(__dirname+"/audio/manifest.json")?"const AUDIO="+JSON.stringify(Object.keys(JSON.parse(fs.readFileSync(__dirname+"/audio/manifest.json","utf8"))))+";\n":"";
-const pd=__dirname+"/../pdf",ls=k=>JSON.stringify(fs.existsSync(pd)?fs.readdirSync(pd).filter(f=>f.endsWith("-"+k+".pdf")).map(f=>f.slice(0,3).toUpperCase()):[]),pf="const PDFS="+ls("print")+",RENS="+ls("renshu")+",KOUS="+ls("koushiki")+";\n";
+const pd=__dirname+"/../pdf",ls=k=>JSON.stringify(fs.existsSync(pd)?fs.readdirSync(pd).filter(f=>f.endsWith("-"+k+".pdf")).map(f=>f.slice(0,3).toUpperCase()):[]),pf="const TEXTS="+ls("text")+",TESTS="+ls("test")+",RENS="+ls("renshu")+",KOUS="+ls("koushiki")+";\n";
 fs.writeFileSync(__dirname+"/index.html",a.replace('/*__DATA__*/',()=>au+pf+d));
 /* チェック：説明のない語句、選択肢の重複 */
 eval(d.replace(/^const /gm,'var ')+';global.T=TERMS;global.U=UNITS;global.SM=SIMS');

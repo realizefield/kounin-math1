@@ -327,3 +327,108 @@ const GT={
   /* 小さな表（さわれる図の説明用） */
   tb:(...R)=>`<table style="margin:4px auto;width:auto;font-size:14px"><tbody>${R.map((r,i)=>`<tr>${r.map((c,j)=>{const v=typeof c==="number"?mns(c):c,k=i&&j?"td":"th";return `<${k} style="padding:3px 8px;text-align:center">${v}</${k}>`}).join("")}</tr>`).join("")}</tbody></table>`
 };
+
+/* ---------- 二次関数の続き（平方完成・式を決める・最大最小・x軸との共有点・2次不等式）の図と問題 ---------- */
+Object.assign(GT,{
+  S:n=>n?(n>0?"+":"")+n:"",
+  z:n=>n<0?`(${n})`:`${n}`,
+  /* 分数（約分して書く）。f は図の中の文字用 */
+  gcd:(a,b)=>b?GT.gcd(b,a%b):Math.abs(a),
+  fr(n,d){const g=GT.gcd(n,d)||1;n/=g;d/=g;if(d<0){n=-n;d=-d}return d===1?String(n):`${n<0?"-":""}\\dfrac{${Math.abs(n)}}{${d}}`},
+  frt(n,d){const g=GT.gcd(n,d)||1;n/=g;d/=g;return d===1?mns(n):`${mns(n)}/${d}`},
+  /* 箱と矢印の図。b＝[[数, 下の名前, 色]…]、ar＝矢印の上の文字（なければ箱だけ）。層は箱の番号 */
+  bx(b,ar){return {late:1,ar:b.map((_,i)=>i),sv(v){const on=v.on||b.map((_,i)=>i),old=v.old||[],n=b.length,w=ar?76:92,gp=ar?(312-w*n)/(n-1):(312-w*n)/(n-1),C=["#2f6fd6","#d6273a","#1f8f5f"];
+    return `<svg class="yasvg" viewBox="0 0 320 104" width="320" role="img" aria-label="計算の順番の図">`+b.map(([t,nm],i)=>{if(!on.includes(i)&&!old.includes(i))return "";const x=4+i*(w+gp),c=C[i%3],a=ar&&i?`<path pathLength="1" d="M${x-gp+3} 40H${x-10}" fill="none" stroke="${c}" stroke-width="3.4"/><path class="yah" d="M${x-2} 40l-11 -7v14z" fill="${c}"/><text x="${x-gp/2}" y="26" font-size="13" font-weight="900" text-anchor="middle" fill="${c}">${ar[i-1]}</text>`:"";
+      return `<g class="${v.anim&&on.includes(i)?"yan":""}">${a}<rect x="${x}" y="14" width="${w}" height="52" rx="10" fill="#fff" stroke="${c}" stroke-width="2.6"/><text x="${x+w/2}" y="49" font-size="${String(t).length>4?19:25}" font-weight="900" text-anchor="middle" fill="${c}">${typeof t==="number"?mns(t):t}</text><text x="${x+w/2}" y="88" font-size="14" font-weight="700" text-anchor="middle" fill="#222">${nm}</text></g>`}).join("")+`</svg>`}}},
+  /* 正方形で見る平方完成。層：0＝x² 1＝左右に分けた長方形 2＝すみの正方形 */
+  tile(h){const X=80,k=15*h,R=(x,y,w,t,f,s,d)=>`<rect x="${x}" y="${y}" width="${w}" height="${t}" fill="${f}" stroke="#333" stroke-width="1.6" ${d?'stroke-dasharray="5 4"':""}/><text x="${x+w/2}" y="${y+t/2+6}" font-size="17" font-weight="700" text-anchor="middle" fill="#222">${s}</text>`,
+    L=[R(86,8,X,X,"#f7c9a4","x²")+`<text x="72" y="${54}" font-size="16" text-anchor="middle">x</text>`,R(86+X,8,k,X,"#bcd3f7",h+"x")+R(86,8+X,X,k,"#bcd3f7",h+"x")+`<text x="72" y="${14+X+k/2}" font-size="16" text-anchor="middle">${h}</text>`,R(86+X,8+X,k,k,"#fde9ea",h*h,1)];
+    return {ar:[0,1,2],sv(v){const on=v.on||[0,1,2],old=v.old||[];return `<svg class="yasvg" viewBox="0 0 300 ${20+X+k}" width="300" role="img" aria-label="正方形の図">${L.map((s,i)=>on.includes(i)||old.includes(i)?`<g class="${v.anim&&on.includes(i)?"yan":""}">${s}</g>`:"").join("")}</svg>`}}},
+  sqr:p=>p?`(x${GT.S(-p)})^2`:"x^2",
+  hf:(b)=>GT.bx([[b,"xの前の数"],[b/2,"カッコの中"],[b*b/4,"ひく数"]],["半分","2乗"]),
+  /* 半分の2乗 */
+  half(b){const h=b/2,A=GT.sqr(-h);
+    return GT.q(`$${POLY([1,b,0])}$ を、「カッコの2乗、ひく、数」の形にしなさい。`,`$${A}-${h*h}$`,GT.hf(b),[[`$${b}$ の半分 → $${h}$`,"$x$ の前の数を、半分にします。",[0,1]],[`$${h<0?`(${h})`:h}^2=${h*h}$`,"半分にした数を、2乗します。",[2]],[`$${A}-${h*h}$`,`カッコの中は $x${GT.S(h)}$。余分に出る $${h*h}$ を、ひいておきます。`]])},
+  /* 平方完成 → 頂点 */
+  cs(a,p,q){const b=-2*a*p,c=a*p*p+q,P=p*p,E=GT.eq(a,p,q),A=GT.cf(a),st=[];
+    if(a===1){st.push([`$${b}$ の半分 → $${-p}$`,"$x$ の前の数を、半分にします。",[0,1]],[`$y=${GT.sqr(p)}-${P}${GT.S(c)}$`,`カッコの2乗をつくり、$${-p}$ の2乗の $${P}$ をひきます。${c?`うしろの $${GT.S(c)}$ は、そのまま残します。`:""}`,[2]]);
+      if(c)st.push([`$${E}$`,`$-${P}${GT.S(c)}=${q}$ です。`])}
+    else{const n=a===-1?"マイナス":`$${a}$ `;st.push([`$y=${A}(${POLY([1,-2*p,0])})${GT.S(c)}$`,`$x^2$ と $x$ のところを、${n}でくくります。${a<0?"カッコの中は、符号が変わります。":""}${c?"うしろの数は、外に置いたままです。":""}`,[0]],
+      [`$y=${A}\\{${GT.sqr(p)}-${P}\\}${GT.S(c)}$`,`カッコの中で、$${-2*p}$ の半分の $${-p}$ をつかいます。2乗の $${P}$ をひきます。`,[1,2]],
+      [`$y=${A}${GT.sqr(p)}${GT.S(-a*P)}${GT.S(c)}$`,`ひいた $${P}$ にも、前の $${a}$ をかけて、外に出します。$${a}\\times(-${P})=${-a*P}$ です。`]);
+      if(c)st.push([`$${E}$`,q?`$${-a*P}${GT.S(c)}=${q}$ です。`:`$${-a*P}${GT.S(c)}=0$ なので、うしろの数は消えます。`])}
+    st.push([`頂点 $${GT.pt(p,q)}$`,`カッコの中は、符号を逆にします。${q?"うしろの数は、そのままです。":"うしろの数がないので、$y$ は0です。"}`]);
+    return GT.q(`$y=${POLY([a,b,c])}$ を平方完成して、頂点を答えなさい。`,`$${E}$、頂点 $${GT.pt(p,q)}$`,GT.hf(-2*p),st)},
+  /* グラフの範囲を、入れたい点から決める */
+  rg0(X,Y,m){m=m||.22;const x0=Math.min(0,...X),x1=Math.max(0,...X),y0=Math.min(0,...Y),y1=Math.max(0,...Y),h=(y1-y0||2)*m;return {x:[x0-1.7,x1+1.7],y:[y0-h,y1+h]}},
+  lb:(x,y)=>`(${mns(x)}, ${mns(y)})`,
+  /* 通る点の図。層：0＝点までの矢印 1＝点 2＝グラフ（頂点つき） */
+  via(f,x,y,v){const R=GT.rg0([x,v[0]],[y,v[1]]),L=x>v[0]?1:-1;return GT.fig({late:1,...R,L:[GT.all(GT.ar(0,0,x,0,"#2f6fd6"),GT.ar(x,0,x,y,"#d6273a")),GT.dt(x,y,"#d6273a",GT.lb(x,y),L*34,y>=v[1]?14:-4),GT.all(GT.cv(f,"#1f8f5f",3.2),GT.dt(x,y,"#d6273a",GT.lb(x,y),L*34,y>=v[1]?14:-4))]})},
+  putx:(x,y)=>`$x$ に $${x}$、$y$ に $${y}$ を入れます。${x<0?"マイナスの数は、カッコをつけます。":""}`,
+  /* 通る点から、うしろの数 k */
+  kk(a,b,x,y){const X=GT.z(x),q=a*x*x,r=b*x,T=q+r,k=y-T,A=a===1?"":a===-1?"-":a+"\\times ",f=t=>a*t*t+b*t+k,p=-b/(2*a);
+    const bt=b?`${b>0?"+":"-"}${Math.abs(b)===1?"":Math.abs(b)+"\\times "}${X}`:"",st=[[`$${y}=${A}${X}^2${bt}+k$`,GT.putx(x,y),[0,1]]];
+    if(b)st.push([`$${y}=${q}${GT.S(r)}+k$`,`1つずつ計算します。${a===1?"":"2乗を先に計算します。"}`]);
+    st.push([`$${y}=${T}+k$`,b?`$${q}${GT.S(r)}=${T}$ です。`:"2乗を計算します。"],[`$k=${k}$`,`$${T}$ を左へうつして、$${y}${GT.S(-T)}=${k}$ です。`,[2]]);
+    return GT.q(`$y=${POLY([a,b,0])}+k$ のグラフが点 $${GT.pt(x,y)}$ を通るとき、$k$ の値を求めなさい。`,`$k=${k}$`,GT.via(f,x,y,[p,f(p)]),st)},
+  /* 頂点の形で、通る点から a。form＝1 なら「頂点と通る点から式を決める」 */
+  fa(a,p,q,x,form){const D=x-p,d=D*D,y=a*d+q,V=p?`(${x}${GT.S(-p)})^2`:`${GT.z(x)}^2`,G=`y=a${GT.sqr(p)}${GT.S(q)}`,da=d===1?"a":d+"a",st=[];
+    if(form)st.push([`$${G}$`,`頂点 $${GT.pt(p,q)}$ を入れます。${p?"カッコの中は、符号が逆です。":"$x$ が0なので、カッコはいりません。"}`]);
+    st.push([`$${y}=a${p?"":"\\times "}${V}${GT.S(q)}$`,GT.putx(x,y).replace("マイナスの数は、カッコをつけます。",p?"":"マイナスの数は、カッコをつけます。"),[0,1]],[`$${y}=${da}${GT.S(q)}$`,p?`カッコの中は $${D}$。2乗して $${d}$ です。`:`2乗して $${d}$ です。`]);
+    if(q)st.push([`$${da}=${y-q}$`,`$${GT.S(q)}$ を左へうつして、$${y}${GT.S(-q)}=${y-q}$ です。`]);
+    if(d!==1)st.push([`$a=${GT.cf(a)===""?1:GT.cf(a)==="-"?-1:GT.cf(a)}$`,`両方を $${d}$ でわります。`,form?undefined:[2]]);
+    else if(!form)st[st.length-1][2]=[2];
+    if(form)st.push([`$${GT.eq(a,p,q)}$`,"$a$ を、はじめの式にもどします。これが答えです。",[2]]);
+    return GT.q(form?`頂点が $${GT.pt(p,q)}$ で、点 $${GT.pt(x,y)}$ を通る放物線の式を求めなさい。`:`$${G}$ のグラフが点 $${GT.pt(x,y)}$ を通るとき、$a$ の値を求めなさい。`,form?`$${GT.eq(a,p,q)}$`:`$a=${GT.n1(a)}$`,GT.via(t=>a*(t-p)*(t-p)+q,x,y,[p,q]),st)},
+  /* 範囲がないときの最大・最小 */
+  ext(a,p,q){const u=a>0,w=u?"最小値":"最大値",n=u?"最大値":"最小値",Y=u?[Math.min(0,q)-1.6,Math.max(2,q+5)]:[Math.min(-2,q-5),Math.max(0,q)+1.8];
+    return GT.q(`$${GT.eq(a,p,q)}$ の最大値・最小値を答えなさい。`,`$x=${p}$ のとき${w} $${q}$。${n}はない。`,GT.fig({late:1,x:[Math.min(0,p-3)-.5,Math.max(0,p+3)+.5],y:Y,L:[GT.cv(t=>a*(t-p)*(t-p)+q,u?"#2f6fd6":"#d6273a",3.2),GT.dt(p,q,"#1f8f5f",u?"いちばん低い":"いちばん高い",0,u?20:-10)]}),
+      [[`$x^2$ の前は${u?"プラス → 谷の形":"マイナス → 山の形"}`,`${u?"谷":"山"}の形なので、頂点がいちばん${u?"低い":"高い"}所です。`,[0]],[`頂点 $${GT.pt(p,q)}$`,"頂点を読みとります。",[1]],[`$x=${p}$ のとき${w} $${q}$`,`答えは、頂点の $y$ です。${u?"上":"下"}へはどこまでものびるので、${n}はありません。`]])},
+  /* 範囲があるときの最大・最小。gen＝1 なら一般形から。層：0＝範囲とグラフ 1＝頂点 2＝左はし 3＝右はし 4＝答えの色 */
+  ran(a,p,q,l,r,gen){const f=t=>a*(t-p)*(t-p)+q,inn=l<=p&&p<=r,b=-2*a*p,c=a*p*p+q,P=[[l,f(l)],[r,f(r)]];if(inn)P.push([p,q]);const ys=P.map(t=>t[1]),M=Math.max(...ys),m=Math.min(...ys),at=v=>[...new Set(P.filter(t=>t[1]===v).map(t=>t[0]))].sort((s,t)=>s-t).join(",\\;"),
+      R=GT.rg0([l,r,p],[...ys,q],.24),E=gen?`y=${POLY([a,b,c])}`:GT.eq(a,p,q),D=`$${l}\\leqq x\\leqq ${r}$`,dn=(x,y)=>y===M?-9:20,
+      lab=(x,y,k,t)=>GT.dt(x,y,k,t||mns(y),0,dn(x,y)),st=[];
+    if(gen)st.push([`$${GT.eq(a,p,q)}$`,"先に平方完成をして、頂点が見える形にします。"]);
+    st.push([`頂点 $${GT.pt(p,q)}$ は範囲の${inn?"中":"外"}`,`頂点の $x$ は $${p}$。$${l}$ から $${r}$ の中に${inn?"入っています。":"入っていないので、頂点は使いません。"}`,[0,1]],
+      [`$x=${l}$ のとき $y=${f(l)}$`,"左はしの $x$ を、式に入れます。",[2]],[`$x=${r}$ のとき $y=${f(r)}$`,"右はしの $x$ を、式に入れます。",[3]],
+      [`最大値 $${M}$、最小値 $${m}$`,`$${[...new Set(inn?[f(l),q,f(r)]:[f(l),f(r)])].join("$、$")}$ をくらべます。いちばん大きいのが $${M}$、いちばん小さいのが $${m}$ です。`,[4]]);
+    return GT.q(`$${E}$（${D}）の最大値と最小値を求めなさい。`,`$x=${at(M)}$ のとき最大値 $${M}$、$x=${at(m)}$ のとき最小値 $${m}$`,GT.fig({late:1,...R,L:[g=>`<rect x="${g.X(l)}" width="${g.X(r)-g.X(l)}" y="0" height="200" fill="#2f6fd6" opacity=".12"/><path d="${g.path(f)}" fill="none" stroke="#bbb" stroke-width="2.4"/><path d="${g.path(f,l,r)}" fill="none" stroke="#d9730d" stroke-width="4"/>`,
+      GT.dt(p,q,inn?"#1f8f5f":"#999",inn?"頂点":"頂点（外）",0,(a>0)===inn?-11:21),GT.dt(l,f(l),"#555","左はし",f(l)===M||a<0?-28:-28,4),GT.dt(r,f(r),"#555","右はし",28,4),
+      GT.all(...P.filter(t=>t[1]===M).map(t=>GT.dt(t[0],t[1],"#d6273a","最大 "+mns(M),0,-12)),...P.filter(t=>t[1]===m).map(t=>GT.dt(t[0],t[1],"#2f6fd6","最小 "+mns(m),0,21)))]}),st)},
+  /* x軸と放物線の略図。r＝共有点（図の文字つき）[[位置 -1〜1, 文字]…]、up＝向き、n＝共有点の数 */
+  para(n,up,t){const s=up?1:-1,f=x=>s*(n===2?2.6*(x*x-1):n===1?2.2*x*x:1.9*x*x+1.3);
+    return GT.fig({late:1,plain:1,h:160,x:[-2.6,2.6],y:up?[-3.6,5]:[-5,3.6],L:[GT.all(g=>`<line x1="0" x2="300" y1="${g.Y(0)}" y2="${g.Y(0)}" stroke="#222" stroke-width="2"/><text x="288" y="${g.Y(0)-7}" font-size="14" fill="#222">x</text>`,GT.cv(f,"#2f6fd6",3.2)),
+      n===0?GT.tx(1.75,s*-1.6,"共有点なし","#d6273a",15):GT.all(...(n===2?[-1,1]:[0]).map((x,i)=>GT.dt(x,0,"#d6273a",t?t[i]:"",n===1?0:i?20:-20,n===1?(up?20:-10):(up?20:-8))))]})},
+  /* 因数分解の説明 */
+  fac(r1,r2){const F=v=>v?`(x${GT.S(-v)})`:"x";if(r1===r2)return F(r1)+"^2";if(!r2)return F(0)+F(r1);return F(r1)+F(r2)},
+  facw(r1,r2){const A=-r1,B=-r2;return !A||!B?"$x$ が共通なので、$x$ でくくります。":A+B===0?"2乗ひく2乗の形です。符号だけがちがう、2つのカッコになります。":r1===r2?`かけて $${A*B}$、たして $${A+B}$ になるのは、$${A}$ と $${B}$。同じ数なので、カッコの2乗です。`:`かけて $${A*B}$、たして $${A+B}$ になる2つの数は、$${A}$ と $${B}$ です。`},
+  /* x軸との共有点（因数分解） */
+  root(r1,r2){const E=POLY([1,-r1-r2,r1*r2]),one=r1===r2;
+    return GT.q(`$y=${E}$ のグラフとx軸の共有点の座標を求めなさい。`,one?`$${GT.pt(r1,0)}$`:`$${GT.pt(r1,0)}$ と $${GT.pt(r2,0)}$`,GT.para(one?1:2,1,one?[mns(r1)]:[mns(r1),mns(r2)]),
+      [[`$${E}=0$`,"x軸の上なので、$y$ を0とおきます。",[0]],[`$${GT.fac(r1,r2)}=0$`,GT.facw(r1,r2)],[one?`$x=${r1}$`:`$x=${r1},\\;${r2}$`,"カッコの中が0になる $x$ を考えます。",[1]],[one?`$${GT.pt(r1,0)}$`:`$${GT.pt(r1,0)}$ と $${GT.pt(r2,0)}$`,one?"共有点は1つだけ。x軸にちょうどふれています。":"座標で答えるので、$y$ は0です。"]])},
+  /* たすき掛け */
+  tas(a,b,c,d){const T=FT.tasu(a,b,c,d),R=[[-b,a],[-d,c]].sort((s,t)=>s[0]/s[1]-t[0]/t[1]).map(t=>GT.fr(...t)).join(",\\;"),E=T.q.replace(/\$/g,""),st=T.steps.map((s,i)=>({...s,m:i===3?s.m.replace(/\$$/,"=0$"):s.m,t:i===3?"横に読んで、カッコに入れます。":s.t}));
+    return {q:`$${E}=0$ を解きなさい。`,a:`$x=${R}$`,ya:T.ya,full:1,steps:[...st,{m:`$${POLY([a,b])}=0$、$${POLY([c,d])}=0$`,t:"カッコを、1つずつ0とおきます。"},{m:`$x=${R}$`,t:"数をうつして、前の数でわります。小さい順に書いて、答えです。"}]}},
+  /* 解の公式 */
+  kai(a,b,c){const D=b*b-4*a*c;let k=1,m=D;for(let i=2;i*i<=m;i++)while(m%(i*i)===0){m/=i*i;k*=i}const g=GT.gcd(GT.gcd(b,k),2*a),n=-b/g,K=k/g,d=2*a/g,rt=`${K===1?"":K}\\sqrt{${m}}`,ans=d===1?`${n}\\pm ${rt}`:`\\dfrac{${n}\\pm ${rt}}{${d}}`,st=[
+      [`$a=${a},\\;b=${b},\\;c=${c}$`,`まず、3つの数を書き出します。${b<0||c<0?"マイナスは、符号ごと書きます。":""}`],[`$-b=${-b}$`,`$b$ の符号を、逆にします。`,[0]],[`$b^2-4ac=${GT.z(b)}^2-4\\times ${a}\\times ${GT.z(c)}=${D}$`,`ルートの中を計算します。$${b*b}${GT.S(-4*a*c)}=${D}$ です。`,[1]],[`$2a=${2*a}$`,"分母は、$a$ の2倍です。",[2]],
+      [`$x=\\dfrac{${-b}\\pm\\sqrt{${D}}}{${2*a}}$`,"3つの数を、公式に入れます。"+(k===1?"これが答えです。":"")]];
+    if(k>1)st.push([`$x=${ans}$`,`ルート${D}は、${k}ルート${m}です。${g>1?`全部を${g}でわって、約分します。`:""}`]);
+    return GT.q(`$${POLY([a,b,c])}=0$ を解の公式で解きなさい。`,`$x=${ans}$`,GT.bx([[-b,"−b"],["√"+D,"ルートの中"],[2*a,"2a（分母）"]]),st)},
+  /* 判別式 */
+  dis(a,b,c){const D=b*b-4*a*c,n=D>0?2:D===0?1:0;
+    return GT.q(`$y=${POLY([a,b,c])}$ のグラフとx軸の共有点は何個ですか。`,`${n}個`,GT.para(n,a>0),[[`$D=${GT.z(b)}^2-4\\times ${GT.z(a)}\\times ${GT.z(c)}$`,"$D=b^2-4ac$ に数を入れます。"+(b<0||a<0||c<0?"マイナスの数は、カッコをつけます。":"")],[`$D=${b*b}${GT.S(-4*a*c)||"-0"}=${D}$`,a*c<0?"マイナスどうしをかけるので、たし算になります。":"先にかけ算をして、ひきます。"],[`$D${D>0?">":D<0?"<":"="}0$ → ${n}個`,D>0?"$D$ がプラスなので、2か所で交わります。":D<0?"$D$ がマイナスなので、x軸にとどきません。":"$D$ が0なので、1点でふれます。",[0,1]]])},
+  /* 接する */
+  tou(a,b){const k=b*b/(4*a),c=4*a;
+    return GT.q(`$y=${POLY([a,b,0])}+k$ のグラフがx軸に接するとき、$k$ の値を求めなさい。`,`$k=${k}$`,GT.para(1,a>0,["接する"]),[[`$D=${GT.z(b)}^2-4\\times ${GT.z(a)}\\times k$`,"判別式 $D=b^2-4ac$ をつくります。うしろの数の $c$ が、$k$ です。"],[`$${b*b}${c>0?"-":"+"}${Math.abs(c)}k=0$`,"接するので、$D=0$ とおきます。",[0,1]],[`$k=${k}$`,`$${c}k=${b*b}$ なので、$${c}$ でわって、$k$ は $${k}$ です。`]])},
+  /* 2次不等式。A, B＝解 [分子,分母]（A＜B）、op＝"<"か">"、eq＝イコールつき、o.neg＝x²の前がマイナス、o.fac＝はじめから因数分解の形 */
+  ineq(A,B,op,eq,o){o=o||{};const F=([n,d])=>n?`(${POLY([d,-n])})`:"x",fa=B[0]===0?F(B)+F(A):F(A)+F(B),fb=o.sw?F(B)+F(A):fa,N=[A[1]*B[1],-(A[1]*B[0]+B[1]*A[0]),A[0]*B[0]],T=k=>({"<":"<",">":">"})[k]+"",OP=k=>eq?(k==="<"?"\\leqq":"\\geqq"):k,rv=op==="<"?">":"<",q=o.neg?`${POLY(N.map(v=>-v))}${OP(rv)} 0`:`${o.fac?fb:POLY(N)}${OP(op)} 0`,inn=op==="<",a=GT.fr(...A),b=GT.fr(...B),s=OP(op),ans=inn?`$${a}${s==="<"?"<":"\\leqq "}x${s==="<"?"<":"\\leqq "}${b}$`:`$x${eq?"\\leqq ":"<"}${a}$ または $x${eq?"\\geqq ":">"}${b}$`,big=A[1]*B[1]>1,st=[];
+    if(o.neg)st.push([`$${POLY(N)}${OP(op)} 0$`,"両辺に $-1$ をかけます。符号が全部変わり、不等号の向きも逆になります。"]);
+    if(!o.fac)st.push([`$${fb}=0$`,`イコール0とおいて、因数分解します。${big?"たすき掛けです。":GT.facw(A[0],B[0])}`]);
+    if(big){const L=o.sw?[B,A]:[A,B];st.push([`$${L.map(t=>`${POLY([t[1],-t[0]])}=0`).join("$、$")}$`,"カッコを、1つずつイコール0とおきます。"])}
+    st.push([`$x=${a},\\;${b}$`,big?"数をうつして、前の数でわります。小さい順にならべます。":`${o.fac?"イコール0とおきます。":""}カッコの中が0になる $x$ です。${A[0]&&B[0]?"符号が逆になります。":""}`,[0]],
+      [`$${OP(op)} 0$ → ${inn?"内側":"外側"}`,`${inn?"小なり":"大なり"}${eq?"イコール":""}0なので、x軸より${inn?"下。2つの交点のあいだ":"上。交点の左と右"}です。${eq?"イコールがつくので、境目の数もふくみます。":""}`,[1]],[ans,inn?"小さい数を左、大きい数を右に書いて、答えです。":"2つに分けて、「または」でつなぎます。"]);
+    const k=[[-1,GT.frt(...A)],[1,GT.frt(...B)]],f=x=>2.6*(x*x-1),dot=(x,c)=>g=>`<circle cx="${g.X(x)}" cy="${g.Y(0)}" r="6" fill="${eq?c:"#fff"}" stroke="${c}" stroke-width="3"/>`,sg=(p,r,c)=>g=>`<path d="${g.path(f,p,r)}" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round"/><line x1="${g.X(p)}" x2="${g.X(r)}" y1="${g.Y(0)}" y2="${g.Y(0)}" stroke="${c}" stroke-width="6"/>`,c=inn?"#2f6fd6":"#d6273a";
+    return GT.q(`$${q}$ を解きなさい。`,ans,GT.fig({late:1,plain:1,h:160,x:[-2.6,2.6],y:[-3.6,5],L:[GT.all(g=>`<line x1="0" x2="300" y1="${g.Y(0)}" y2="${g.Y(0)}" stroke="#222" stroke-width="2"/><text x="288" y="${g.Y(0)-7}" font-size="14" fill="#222">x</text>`,GT.cv(f,"#999",2.6),...k.map(([x,t],i)=>GT.tx(x+(i?.38:-.38),-1.15,t,"#222",16)),dot(-1,"#555"),dot(1,"#555")),
+      GT.all(...(inn?[sg(-1,1,c)]:[sg(-2.6,-1,c),sg(1,2.6,c)]),dot(-1,c),dot(1,c),...(inn?[GT.tx(0,.7,"内側",c,17)]:[GT.tx(-2,.6,"外側",c,16),GT.tx(1.95,.6,"外側",c,16)]))]}),st)}
+});
