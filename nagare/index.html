@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数学</title>
+<meta name="claude:search" content="数学の学習ページ。四国めたんの音声解説と、さわって動かせるグラフや図で考え方をつかみ、例題を1手ずつめくって確認、4択のミニテストですぐに演習。単元ごとの進捗がわかる。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: やさしく励ますめたん（音声）＋素朴な質問をする生徒。短い文、ふりがな多め、ほめる。
+IDEA: 紙の参考書＋赤シート。朱色の文字を半透明の赤い下じきで隠す。数学なのでグラフや図はさわって動かせる。
+PICTURE: 単元ごとの「流れの帯」＋さわれる図解。
+COLOUR and TYPE: 白い紙、墨色の文字、数学のオレンジ(#b04a0c)がヘッダー、朱は赤シート語句、Zen Maru Gothic。
+LAYOUT: 単元タブ→学習モードタブ→本文1カラム。スマホ優先、赤シートボタンは右下に固定。
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#fffdf9,#17161a);--paper:light-dark(#ffffff,#211f25);--ink:light-dark(#24232b,#ecebef);--sub:light-dark(#6b6875,#a9a6b2);
+--line:light-dark(#ece6dd,#34313a);--red:light-dark(#d6273a,#ff6b7a);--redbg:light-dark(#fde9ea,#3a2026);--sheet:light-dark(#e2384a,#c42b3c);
+--green:light-dark(#2f7d5b,#6fd1a4);--greenbg:light-dark(#e6f4ec,#1d3329);--gold:light-dark(#b07a12,#e8b84c);--sea:light-dark(#dcecf7,#1d2a36);--land:light-dark(#f4ecd9,#3a3530);--hd:light-dark(#b04a0c,#5a2c10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.9 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:820px;margin:0 auto;padding:0 16px 120px}
+header{background:var(--hd);color:#fff;padding:18px 16px 0}
+header .in{max-width:820px;margin:0 auto}
+h1{font-size:clamp(24px,5vw,34px);line-height:1.15;margin:0 0 4px;font-weight:900}
+.lead{margin:0 0 14px;font-size:14px;opacity:.92}
+.units{display:grid;gap:6px;padding-bottom:12px}
+.erarow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.eratabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.units .eratabs button{flex:1 1 0;justify-content:center;max-width:140px;border:2px solid rgba(255,255,255,.6);background:transparent;color:#fff;border-radius:10px;padding:6px 8px;font-weight:900;font-size:15px;min-height:42px;position:relative}
+.units .eratabs button[aria-selected=true]{background:#fff;color:var(--hd);border-color:#fff}
+.eratabs i{font-style:normal;font-size:9px;position:absolute;top:2px;right:4px}
+.erarow>span{flex:none;font-weight:900;font-size:13px;background:rgba(255,255,255,.95);color:var(--red);border-radius:8px;padding:2px 8px;margin-right:2px}
+.units button{flex:none;border:0;border-radius:999px;padding:4px 12px 4px 4px;background:rgba(255,255,255,.18);color:#fff;font-weight:700;font-size:14px;line-height:1.3;min-height:40px;display:inline-flex;align-items:center;gap:6px}
+.units button b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.25);font-size:14px}
+.units button[aria-selected=true]{background:var(--bg);color:var(--hd)}.units button[aria-selected=true] b{background:var(--hd);color:#fff}
+.units button em{font-style:normal;font-size:11px;background:#fff;color:var(--hd);border-radius:999px;padding:0 6px;margin-left:2px}
+.units button[aria-selected=true] em{background:var(--greenbg)}
+.utitle{font-size:14px;margin:0 0 10px;opacity:.95}
+.modes{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6px;overflow-x:auto;padding:10px 0;border-bottom:1px solid var(--line)}
+.modes button{flex:none;border:2px solid var(--line);background:var(--paper);border-radius:999px;padding:6px 14px;font-weight:700;font-size:15px;min-height:44px}
+.modes button[aria-selected=true]{border-color:var(--red);background:var(--red);color:#fff}
+h2{font-size:clamp(22px,4.4vw,30px);line-height:1.25;margin:22px 0 4px}
+h3{font-size:19px;line-height:1.4;margin:0 0 8px;color:var(--red)}
+.meta{color:var(--sub);font-size:14px;margin:0 0 10px}
+.catch{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:10px 0 18px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:0 0 16px}
+.card p{margin:0 0 10px}
+.point{background:var(--greenbg);color:var(--ink);border-radius:12px;padding:10px 14px;font-size:15px;line-height:1.7;margin-top:6px}
+.point::before{content:"ここが大事！";display:block;font-weight:900;color:var(--green);font-size:13px}
+/* 赤シート語句 */
+.rs{color:var(--red);font-weight:700;border-radius:4px;padding:0 2px;cursor:pointer;transition:background .15s,color .15s;-webkit-tap-highlight-color:transparent}
+.gl{border-bottom:2px dotted var(--sub);cursor:pointer}
+body.sheet .rs:not(.open){color:transparent;background:var(--sheet);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+body.sheet .rs:not(.open) rt{color:transparent}
+body.sheet .rs.open{background:var(--redbg)}
+rt{font-size:10px;color:var(--sub);font-weight:500}
+/* イラスト */
+.illus{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--paper);margin:0 0 18px}
+.illus .img{aspect-ratio:16/9;background:linear-gradient(135deg,var(--redbg),var(--greenbg));display:grid;place-items:center;text-align:center;padding:16px;color:var(--sub);font-size:14px}
+.illus.tall .img{aspect-ratio:3/4;max-height:520px}
+.illus img{width:100%;height:100%;object-fit:contain;display:block}
+.steps{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px}
+.steps div{flex:none;scroll-snap-align:start;display:flex;align-items:center;font-size:14px;font-weight:700;line-height:1.35}
+.steps span{background:var(--redbg);color:var(--red);border-radius:10px;padding:6px 10px;max-width:11em}
+.steps div:not(:last-child)::after{content:"→";color:var(--sub);padding:0 6px}
+.illus details{border-top:1px solid var(--line);padding:8px 14px}
+.illus summary{cursor:pointer;font-weight:700;font-size:15px;min-height:36px;display:flex;align-items:center}
+pre{white-space:pre-wrap;font:14px/1.7 inherit;font-family:inherit;background:var(--bg);border-radius:10px;padding:12px;margin:8px 0;max-height:320px;overflow:auto}
+.btn{border:2px solid var(--red);background:var(--paper);color:var(--red);border-radius:12px;padding:8px 14px;font-weight:700;min-height:44px}
+.btn.fill{background:var(--red);color:#fff}
+.btn.ghost{border-color:var(--line);color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+/* 年表 */
+.tl{list-style:none;margin:0;padding:0;position:relative}
+.tl li{display:grid;grid-template-columns:6.4em minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.tl .y{font-weight:900;font-size:18px;color:var(--red);text-align:right;line-height:1.35;overflow-wrap:anywhere}
+.tl .who{display:inline-block;font-size:12px;background:var(--greenbg);color:var(--green);border-radius:6px;padding:0 6px;margin-right:6px;font-weight:700}
+/* 表 */
+table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.6}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--redbg);color:var(--red);font-weight:700}
+.scroll{overflow-x:auto}
+/* 地図 */
+.mapbox{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--sea)}
+.mapbox svg{display:block;width:100%;height:auto;touch-action:manipulation}
+.mapbox .land{fill:var(--land);stroke:light-dark(#b9a98a,#6b6150);stroke-width:.6;vector-effect:non-scaling-stroke}
+.mapbox .lake{fill:var(--sea);stroke:light-dark(#b9a98a,#6b6150);stroke-width:.6;vector-effect:non-scaling-stroke}
+.mapbox text{font-family:inherit;font-weight:700;paint-order:stroke;stroke:var(--land);stroke-width:4px;stroke-linejoin:round;cursor:pointer}
+.mapbox .area{fill:var(--green)}
+.mapbox .pt{fill:var(--red)}
+.mapbox .sea{fill:light-dark(#7a9bb5,#6d8aa3);stroke:var(--sea);font-weight:500}
+.maptabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+/* クイズ */
+.qhead{display:flex;justify-content:space-between;align-items:center;font-weight:700;color:var(--sub);font-size:14px}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:var(--red);transition:width .3s}
+.q{font-size:20px;font-weight:700;line-height:1.6;margin:0 0 14px}
+.choices{display:grid;gap:10px}
+.choices button{text-align:left;border:2px solid var(--line);background:var(--paper);border-radius:14px;padding:12px 14px;font-size:17px;font-weight:700;min-height:52px;display:flex;gap:10px;align-items:center}
+.choices button b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:14px;color:var(--sub)}
+.choices button.ok{border-color:var(--green);background:var(--greenbg)}
+.choices button.ng{border-color:var(--red);background:var(--redbg)}
+.fb{margin:14px 0;padding:12px 14px;border-radius:12px;font-size:16px}
+.fb.ok{background:var(--greenbg)}.fb.ng{background:var(--redbg)}
+.score{font-size:clamp(44px,10vw,64px);font-weight:900;color:var(--red);line-height:1.1}
+/* 用語 */
+.terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.terms button{border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:8px 10px;text-align:left;min-height:44px;font-weight:700;line-height:1.35}
+.terms button small{display:block;color:var(--sub);font-size:12px;font-weight:500}
+.chip{display:inline-block;font-size:12px;border-radius:999px;padding:1px 9px;font-weight:700;background:var(--greenbg);color:var(--green)}
+.chip.人物{background:light-dark(#e9efff,#1f2740);color:light-dark(#2d50b5,#8fa8ff)}
+.chip.出来事{background:var(--redbg);color:var(--red)}
+.chip.文化財{background:light-dark(#fbf1dc,#3a301c);color:var(--gold)}
+.chip.場所{background:light-dark(#e2f2f7,#18303a);color:light-dark(#1b7390,#7fd0ea)}
+/* ポップアップ */
+.pop{position:fixed;inset:0;z-index:20;display:none;background:rgba(20,10,15,.35);align-items:flex-end;justify-content:center}
+.pop.on{display:flex}
+.pop .sheetbox{background:var(--paper);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:18px 20px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.2);animation:up .2s ease-out}
+@media(min-width:700px){.pop{align-items:center}.pop .sheetbox{border-radius:20px}}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.pop .sheetbox{animation:none}.rs{transition:none}}
+.pop h4{font-size:26px;margin:4px 0 0;line-height:1.3}
+.pop .rd{color:var(--sub);font-size:14px;margin:0 0 8px}
+.pop p{margin:8px 0 14px}
+.pop .sheetbox{max-height:86vh;overflow-y:auto}
+.yy{display:inline-block;background:var(--bg);border-radius:6px;padding:0 6px;color:var(--ink)}
+.dl{margin:10px 0}.dl b{display:block;font-size:14px;color:var(--sub)}.dl ul{margin:4px 0 0;padding-left:1.2em;font-size:15.5px;line-height:1.7}.dl p{margin:4px 0;font-size:15.5px}
+.more{background:var(--greenbg);border-radius:12px;padding:8px 12px}
+.rels{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.relb{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font-weight:700;font-size:14px;min-height:38px}
+.exam{background:light-dark(#fbf1dc,#3a301c);border-radius:12px;padding:10px 14px;font-size:15px;line-height:1.7;margin-top:8px}
+.exam::before{content:"テストに出る！";display:block;font-weight:900;color:var(--gold);font-size:13px}
+.qtype{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:0 8px;background:light-dark(#fbf1dc,#3a301c);color:var(--gold);margin-bottom:6px}
+.q{white-space:pre-line}
+.qsticky{position:sticky;top:64px;z-index:4;background:var(--bg);padding:6px 0 1px}
+.fig2{margin:12px 0 4px;background:var(--bg);border-radius:12px;padding:10px}.fig2 figcaption{font-weight:900;font-size:15px}.kei{display:block;width:100%;min-width:520px;height:auto}.kei text{cursor:pointer}
+.sumimg{cursor:zoom-in;display:block;width:100%;height:auto;border-radius:12px;margin:4px 0 12px;border:1px solid var(--line)}
+/* 赤シートボタン */
+.fab{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:10;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.fab button{border:0;border-radius:999px;padding:12px 18px;font-weight:900;box-shadow:0 6px 20px rgba(0,0,0,.18);min-height:48px}
+.fab .main{background:var(--sheet);color:#fff;font-size:16px}
+.secmini{border-color:var(--gold);color:var(--gold);min-height:40px;padding:4px 14px;font-size:15px}
+.fab .mini{background:var(--gold);color:#fff;font-size:16px}
+.mtq{border-top:1px dashed var(--line);padding:12px 0 4px}.mtq .q{font-size:17px;margin:0 0 8px}.mtq .choices button{font-size:15.5px;min-height:46px;padding:8px 12px}
+.burst{position:fixed;z-index:40;pointer-events:none;font-size:22px;animation:burst .9s ease-out forwards}@keyframes burst{to{transform:translate(var(--dx),var(--dy)) rotate(200deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.burst{display:none}}
+.fab .sub{background:var(--paper);color:var(--ink);font-size:14px;border:1px solid var(--line)}
+.hide{display:none!important}
+/* さわれる図解 */
+.sim{margin:10px 0 12px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.sim h5{margin:0 0 6px;font-size:15px;color:var(--green)}.sim h5::before{content:"👆 さわってみよう　";font-size:12px}
+.sim svg{display:block;width:100%;height:auto;max-height:340px}
+.sim .simctl{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.sim .simctl button{border:2px solid var(--green);background:var(--paper);color:var(--green);border-radius:999px;padding:4px 14px;font-weight:700;font-size:15px;min-height:40px}
+.sim .simctl button.on{background:var(--green);color:#fff}
+.sim .simmsg{text-align:center;font-weight:700;font-size:15.5px;line-height:1.6;margin:6px 0 0;min-height:3.2em}
+.sim text{font-family:inherit;font-weight:700}
+.donebtn{border-color:var(--line);color:var(--sub);min-height:40px;padding:4px 14px;font-size:15px}
+.donebtn.on{border-color:var(--green);background:var(--greenbg);color:var(--green)}
+/* 進捗 */
+.prog td,.prog th{text-align:center;vertical-align:middle}.prog td:first-child,.prog th:first-child{text-align:left}
+.prog .ubtn{border:0;background:none;font-weight:700;text-align:left;padding:0;color:var(--ink);text-decoration:underline dotted;min-height:36px}
+.pbar{display:inline-block;width:64px;height:8px;background:var(--line);border-radius:9px;overflow:hidden;vertical-align:middle;margin-right:4px}.pbar i{display:block;height:100%;background:var(--green)}
+.abc{display:inline-flex;gap:3px}.abc button{border:2px solid var(--line);background:var(--paper);border-radius:8px;width:34px;height:34px;font-weight:900;font-size:14px;padding:0}
+.abc button.a.on{background:#2e7d32;border-color:#2e7d32;color:#fff}.abc button.b.on{background:#f9a825;border-color:#f9a825;color:#fff}.abc button.c.on{background:#e53935;border-color:#e53935;color:#fff}
+.ustat{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;font-size:14px;color:var(--sub);font-weight:700}
+.sumtotal{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:0 0 14px}.sumtotal div{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center;font-size:13px;color:var(--sub);font-weight:700}.sumtotal b{display:block;font-size:26px;color:var(--green);line-height:1.3}
+/* 音声解説 */
+.vo{position:fixed;inset:0;z-index:25;display:none;background:var(--bg);overflow-y:auto}
+.vo.on{display:block}
+.voin{max-width:820px;margin:0 auto;padding:14px 16px 40px}
+.vohead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.vohead h4{margin:0;font-size:19px;color:var(--red);line-height:1.35}
+.vohead .btn{white-space:nowrap;flex:none}
+.credit{font-size:12px;color:var(--sub);text-align:center;margin:10px 0 0}
+.vobar{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin:10px 0}.vobar i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.vosub{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:14px 16px;font-size:19px;line-height:1.9;min-height:6.5em}
+.vosub .rs{cursor:default}
+.voctl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+.voctl .btn{min-width:64px}
+.vopops{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:6px 0 12px}
+.vopop{background:var(--redbg);border-radius:14px;padding:10px 14px;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+.vopop b{display:block;font-size:22px;color:var(--red);line-height:1.3}.vopop small{color:var(--sub);font-size:13px}.vopop p{margin:4px 0 0;font-size:14.5px;line-height:1.6}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.votbl tr{animation:pop .4s ease-out}
+.votbl td:first-child{font-weight:900;color:var(--red);white-space:nowrap}
+.vosum{margin-top:10px}
+.vosum h5{font-size:17px;margin:12px 0 6px}
+@media(prefers-reduced-motion:reduce){.vopop,.votbl tr{animation:none}}
+.secbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:10px}
+.vobtn{border-color:var(--green);color:var(--green);min-height:40px;padding:4px 14px;font-size:15px}
+.kp{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:4px 12px}
+.kp summary{cursor:pointer;font-weight:900;color:var(--green);min-height:40px;display:flex;align-items:center}
+.kp table{margin:4px 0 10px}
+
+/* 会話 */
+.talk{display:grid;gap:8px;margin:2px 0 12px}
+.say{display:flex;gap:8px;align-items:flex-start}
+.say .who2{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:900;color:#fff;background:var(--green)}
+.say.s .who2{background:light-dark(#3d6fd6,#6f97ff)}
+.say p{margin:0!important;background:var(--bg);border:1px solid var(--line);border-radius:4px 14px 14px 14px;padding:8px 12px;font-size:15.5px;line-height:1.75}
+.say.s{flex-direction:row-reverse}.say.s p{border-radius:14px 4px 14px 14px;background:light-dark(#eef3ff,#1f2740)}
+.txtlink{color:#fff;font-weight:900;white-space:nowrap}
+.howto{font-size:14px;color:var(--sub);margin:6px 0 16px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(max-width:600px){body{font-size:16.5px}.card{padding:14px}.tl li{grid-template-columns:5.6em minmax(0,1fr);gap:8px}.tl .y{font-size:15px}table{font-size:13.5px}th,td{padding:6px}}
+/* 例題（1手ずつ） */
+.ex{border:2px solid var(--gold);border-radius:14px;padding:12px 14px;margin:12px 0}
+.ex .exq{font-weight:900;margin:0 0 8px}.ex .exq::before{content:"例題";display:inline-block;background:var(--gold);color:#fff;border-radius:6px;font-size:13px;padding:0 8px;margin-right:8px}
+.exs{display:grid;gap:8px}.exs>div{background:var(--bg);border-radius:10px;padding:8px 12px;animation:pop .35s ease-out}
+.exs .m{font-size:19px;font-weight:700;overflow-x:auto;overflow-y:hidden;padding:2px 0}.exs small{display:block;color:var(--sub);font-size:14.5px;line-height:1.65}
+.exs>div.last{background:var(--greenbg)}
+.ex .row{margin-top:10px}
+.board{background:light-dark(#24483b,#1b3229);color:#fff;border-radius:16px;padding:14px 16px;margin:10px 0;display:grid;gap:8px;border:4px solid light-dark(#a87a45,#6b4e2d)}
+.board .bq{font-weight:900;border-bottom:1px dashed rgba(255,255,255,.4);padding-bottom:6px}
+.board .bl{font-size:20px;overflow-x:auto;overflow-y:hidden;padding:2px 0}.board .bl.now{color:#ffe58a;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+.board .rs{color:inherit}
+.katex{font-size:1.08em}.sim .sl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:center;width:100%;font-size:14.5px;font-weight:700}.sim input[type=range]{accent-color:var(--green);width:100%;min-height:34px}
+.qfig{max-width:340px;margin:0 auto 12px}.qfig svg{display:block;width:100%;height:auto}.qfig text{font-family:inherit;font-weight:700}
+@media(prefers-reduced-motion:reduce){.exs>div,.board .bl.now{animation:none}}
+</style>
+<link rel="stylesheet" href="katex/katex.min.css">
+<script src="katex/katex.min.js"></script>
+<script src="https://realizefield.github.io/gamba-kounin-seito/gamba-demo-guard.js"></script>
+<script src="https://realizefield.github.io/gamba-kounin-seito/gamba-ai.js" defer></script>
+</head>
+<body>
+<header><div class="in">
+  <h1>数学</h1>
+  <p class="lead">🔊めたんの音声解説とグラフでつかむ → 例題を1手ずつ → 4択ですぐ演習。わからない言葉はタップ！　<a class="txtlink" href="#prog" data-m="prog">📊 進捗</a>　<a class="txtlink" href="https://realizefield.github.io/gamba-kounin-seito/gamba-kounin-seito.html">← メニュー</a></p>
+  <nav class="units" id="units" role="tablist"></nav>
+</div></header>
+<div class="wrap">
+  <nav class="modes" id="modes" role="tablist"></nav>
+  <main id="main"></main>
+</div>
+<div class="fab" id="fab">
+  <button class="sub hide" id="openAll">ぜんぶめくる</button>
+  <button class="main" id="sheetBtn">赤シート OFF</button>
+  <button class="mini" data-act="mini">ミニテスト</button>
+</div>
+<div class="pop" id="pop" role="dialog" aria-modal="true"><div class="sheetbox" id="popBox"></div></div>
+<div class="toast" id="toast"></div>
+<div class="vo" id="vo" role="dialog" aria-modal="true" aria-label="音声解説"><div class="voin" id="voin"></div></div>
+
+<script>
+const AUDIO=["M17_0_0.mp3","M17_0_1.mp3","M17_0_2.mp3","M17_0_3.mp3","M17_0_4.mp3","M17_0_5.mp3","M17_0_6.mp3","M17_0_7.mp3","M17_1_0.mp3","M17_1_1.mp3","M17_1_2.mp3","M17_1_3.mp3","M17_1_4.mp3","M17_1_5.mp3","M17_1_6.mp3","M17_1_7.mp3","M17_1_8.mp3","M17_1_9.mp3","M17_1_10.mp3","M17_1_11.mp3","M17_1_12.mp3","M17_2_0.mp3","M17_2_1.mp3","M17_2_2.mp3","M17_2_3.mp3","M17_2_4.mp3","M17_2_5.mp3","M17_2_6.mp3","M17_2_7.mp3","M17_2_8.mp3","M17_2_9.mp3","M17_2_10.mp3","M17_2_11.mp3","M17_2_12.mp3","M17_3_0.mp3","M17_3_1.mp3","M17_3_2.mp3","M17_3_3.mp3","M17_3_4.mp3","M17_3_5.mp3","M17_3_6.mp3","M17_3_7.mp3","M17_3_8.mp3","M17_3_9.mp3","M17_3_10.mp3","M17_4_0.mp3","M17_4_1.mp3","M17_4_2.mp3","M17_4_3.mp3","M17_4_4.mp3","M17_4_5.mp3","M17_4_6.mp3","M17_4_7.mp3","M17_5_0.mp3","M17_5_1.mp3","M17_5_2.mp3","M17_5_3.mp3","M17_5_4.mp3","M17_5_5.mp3"];
+const PDFS=["M17"];
+/* =========================================================
+   数学 ― データ部分
+   単元は units/mNN.js に1ファイルずつ。node build.js で index.html ができます。
+   書き方：
+     $x^2-5x+4$        … 数式（KaTeX）。読み上げは自動。読みを決めたいときは $式|よみ$
+     [[語句]]          … 赤シートで隠れる重要語句（タップで説明）
+     [[表示=見出し語]]  … 表示と、説明の見出し語がちがうとき
+     {{…}}            … 赤シートで隠すだけ（説明なし。数式も入れられる）
+     ((語句))          … 隠さないが、タップで説明が出る語句
+     {漢字:よみ} … ふりがな　**太字**
+   各カード：h 見出し / p 説明文 / sim さわれる図（SIMS） / ex 例題 {q, steps:[{m:黒板の式, t:説明}]} / point / exam
+   4択：c の最初が正解（表示時にシャッフル）。s: はカードの番号（0から）＝そのカードのミニテストに出る。
+        t:"n" は試験形式。fig: は図（SVG）。
+   音声：VOICEVOX:四国めたん（tools/gen-audio.js）
+   ========================================================= */
+
+const TERMS = {};
+const UNITS = [];
+const SIMS = {};
+const GROUPS = [
+  ["式の計算", u => u.no <= 5],
+  ["不等式", u => u.no >= 6 && u.no <= 8],
+  ["集合と命題", u => u.no >= 9 && u.no <= 10],
+  ["二次関数", u => u.no >= 11 && u.no <= 17],
+  ["三角比", u => u.no >= 18 && u.no <= 25],
+  ["データ", u => u.no >= 26]
+];
+const LEGACY = [];
+
+/* ---------- 数式の読み（音声用） ---------- */
+function YOMI(t){
+  const KANA={a:"エー",b:"ビー",c:"シー",d:"ディー",f:"エフ",k:"ケー",m:"エム",n:"エヌ",p:"ピー",q:"キュー",r:"アール",s:"エス",x:"エックス",y:"ワイ",z:"ゼット",A:"エー",B:"ビー",C:"シー",D:"ディー",R:"アール",S:"エス",U:"ユー",Q:"キュー",P:"ピー",O:"オー",H:"エイチ",M:"エム",N:"エヌ"};
+  const OP={"=":" イコール","<":" 小なり",">":" 大なり"};
+  const CMD={leqq:" 小なりイコール",geqq:" 大なりイコール",leq:" 小なりイコール",geq:" 大なりイコール",neq:" ノットイコール",times:"かける",div:"わる",pm:"プラスマイナス",cdot:"かける",alpha:"アルファ",beta:"ベータ",theta:"シータ",sin:"サイン",cos:"コサイン",tan:"タンジェント",cap:"かつ",cup:"または",ldots:"てんてんてん",cdots:"てんてんてん",overline:"バー",circ:"度",triangle:"三角形",angle:"角",fallingdotseq:"、およそ、",to:"、",Rightarrow:"、ならば、"};
+  let i=0;
+  const grp=()=>{while(t[i]===" ")i++;if(t[i]==="{"){let d=0,j=i;for(;j<t.length;j++){if(t[j]==="{")d++;if(t[j]==="}"&&--d===0)break}const g=t.slice(i+1,j);i=j+1;return g}if(t[i]==="\\"){const m=/^\\[A-Za-z]+/.exec(t.slice(i));i+=m[0].length;return m[0]}return t[i++]};
+  let out="",prev=null; /* prev: 直前が値かどうか（−の読み分け） */
+  while(i<t.length){const c=t[i];
+    if(c===" "||c==="&"){i++;continue}
+    if(/\d/.test(c)){const m=/^\d+(\.\d+)?/.exec(t.slice(i))[0];out+=m;i+=m.length;prev="v";continue}
+    if(c==="-"){out+=prev==="v"?"ひく":"マイナス";i++;prev=null;continue}
+    if(c==="+"){out+=prev==="v"?"たす":"プラス";i++;prev=null;continue}
+    if(OP[c]){out+=OP[c];i++;prev=null;continue}
+    if(c==="("){out+=" カッコ ";i++;prev=null;continue}
+    if(c===")"){i++;prev="v";out+=" ";continue}
+    if(c==="^"){i++;const g=grp();out+=g==="\\circ"?"度":"の"+YOMI(g)+"乗";prev="v";continue}
+    if(c==="_"){i++;out+=YOMI(grp());prev="v";continue}
+    if(c===","){out+="、";i++;prev=null;continue}
+    if(c==="\\"){const m=/^\\([A-Za-z]+|.)/.exec(t.slice(i));i+=m[0].length;const k=m[1];
+      if(k==="frac"||k==="dfrac"||k==="tfrac"){const a=YOMI(grp()),b=YOMI(grp());out+=b+"ぶんの"+a;prev="v"}
+      else if(k==="sqrt"){out+="ルート"+YOMI(grp());prev="v"}
+      else if(k==="overline"){out+=YOMI(grp())+"バー";prev="v"}
+      else if(k==="text"||k==="mathrm"){out+=grp();prev="v"}
+      else if(CMD[k]){out+=CMD[k];prev=/^(alpha|beta|theta|circ|ldots|cdots)$/.test(k)?"v":null}
+      else if(/^[;,! ]$/.test(k)||k==="quad"||k==="qquad"){out+="、"}
+      continue}
+    if(KANA[c]){out+=KANA[c];i++;prev="v";continue}
+    out+=c;i++;prev="v";
+  }
+  return out.replace(/ +/g," ").trim().replace(/、+/g,"、").replace(/^、|、$/g,"");
+}
+/* 文→読み上げ文（画面と tools/gen-audio.js が同じものを使う） */
+const SAYFIX=[];
+function SAY(x){
+  const strip=s=>s.replace(/\{([^:{}]+):[^{}]+\}/g,"$1").replace(/\*\*/g,"");
+  let s=x.replace(/ ?\$([^$|]+)(?:\|([^$]*))?\$ ?/g,(m,t,y)=>y||YOMI(t))
+   .replace(/\{\{(.+?)\}\}/g,"$1")
+   .replace(/\[\[(.+?)\]\]/g,(m,a)=>{const [t,k]=a.split("=");const key=k||strip(t);return TERMS[key]&&!k?TERMS[key].r:t})
+   .replace(/\(\((.+?)\)\)/g,(m,a)=>a.split("=")[0]).replace(/\{([^:{}]+):([^{}]+)\}/g,"$2").replace(/\*\*/g,"")
+   .replace(/→/g,"、").replace(/[＝=]/g,"は、").replace(/[「」『』（）()]/g," ").replace(/〜/g,"から")
+   .replace(/×/g,"かける").replace(/÷/g,"わる").replace(/−/g,"マイナス").replace(/°/g,"度").replace(/＋/g,"プラス")
+   .replace(/＜/g,"小なり").replace(/＞/g,"大なり").replace(/≦/g,"小なりイコール").replace(/≧/g,"大なりイコール");
+  SAYFIX.concat([["小なり","しょうなり"],["大なり","だいなり"],["x軸","エックスじく"],["y軸","ワイじく"],["2乗","にじょう"],["または"," または "],["①","1、"],["②","2、"],["③","3、"],["④","4、"]]).forEach(([a,b])=>{s=s.split(a).join(b)});
+  return s.replace(/ +/g," ").replace(/ ?、[、 ]*/g,"、").trim().replace(/、([。！？])/g,"$1");
+}
+/* カード→読み上げる文のリスト（ex は黒板つき） */
+function SENT(s){const out=[];
+  const push=(txt,label)=>{(txt.match(/[^。！？]+[。！？]?/g)||[]).forEach((x,i)=>{if(x.trim())out.push({t:x.trim(),label:i===0?label:""})})};
+  s.p.forEach(p=>push(p,""));
+  [].concat(s.ex||[]).forEach((e,k)=>e.steps.forEach((p,j)=>out.push({t:p.t,label:j===0?"例題":"",ex:k,st:j})));
+  if(s.point)push(s.point,"ここが大事");if(s.exam)push(s.exam,"テストに出る");return out}
+
+/* ---------- 図の小道具 ---------- */
+const SV = {
+  q: (el, s) => el.querySelector(s),
+  qa: (el, s) => [...el.querySelectorAll(s)],
+  msg: (el, t) => { const m = el.querySelector(".simmsg"); if (m) m.innerHTML = t; },
+  kx: t => katex.renderToString(t, {throwOnError:false}),
+  reduce: () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches
+};
+/* グラフ：{x:[左,右], y:[下,上], w, h, grid, f:[{f,c}], ...} → SVGの中身と座標変換 */
+const GR = {
+  make(o){const w=o.w||340,h=o.h||240,[x0,x1]=o.x,[y0,y1]=o.y,X=x=>(x-x0)/(x1-x0)*w,Y=y=>h-(y-y0)/(y1-y0)*h;
+    return {w,h,X,Y,x0,x1,y0,y1,
+      axes(num){let s="";if(num!==false){for(let i=Math.ceil(x0);i<=x1;i++)s+=`<line x1="${X(i)}" x2="${X(i)}" y1="0" y2="${h}" stroke="var(--line)"/>`;for(let j=Math.ceil(y0);j<=y1;j++)s+=`<line y1="${Y(j)}" y2="${Y(j)}" x1="0" x2="${w}" stroke="var(--line)"/>`}
+        return s+`<line x1="0" x2="${w}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--ink)" stroke-width="1.6"/><line y1="0" y2="${h}" x1="${X(0)}" x2="${X(0)}" stroke="var(--ink)" stroke-width="1.6"/><text x="${w-12}" y="${Y(0)-6}" font-size="14" fill="var(--ink)">x</text><text x="${X(0)+6}" y="14" font-size="14" fill="var(--ink)">y</text><text x="${X(0)-13}" y="${Y(0)+15}" font-size="12" fill="var(--ink)">O</text>`},
+      path(f,a,b){a=a==null?x0:a;b=b==null?x1:b;let d="",on=false;const n=160;for(let i=0;i<=n;i++){const x=a+(b-a)*i/n,y=f(x);if(y<y0-(y1-y0)||y>y1+(y1-y0)){on=false;continue}d+=(on?"L":"M")+X(x).toFixed(1)+" "+Y(y).toFixed(1);on=true}return d},
+      curve(f,c,wd,a,b){return `<path d="${this.path(f,a,b)}" fill="none" stroke="${c||"#d9730d"}" stroke-width="${wd||3}" stroke-linecap="round"/>`},
+      dot(x,y,c,open,r){return `<circle cx="${X(x)}" cy="${Y(y)}" r="${r||6}" fill="${open?"var(--paper)":c}" stroke="${c}" stroke-width="2.5"/>`},
+      txt(x,y,t,o){o=o||{};return `<text x="${X(x)+(o.dx||0)}" y="${Y(y)+(o.dy||0)}" font-size="${o.s||14}" text-anchor="${o.a||"middle"}" fill="${o.c||"var(--ink)"}" paint-order="stroke" stroke="var(--paper)" stroke-width="3" stroke-linejoin="round">${t}</text>`}
+    }},
+  svg(g,inner,label){return `<svg viewBox="0 0 ${g.w} ${g.h}" role="img" aria-label="${label||"グラフ"}">${inner}</svg>`}
+};
+
+/* ================= 17 2次不等式 ================= */
+Object.assign(TERMS,{
+  "2次不等式": {r:"にじふとうしき", c:"語句", d:"$x^2-5x+4<0$ のように、2次式に不等号がついた式。あてはまる $x$ の範囲を答える。", tip:"放物線がx軸より上か、下かを見れば答えがわかる。"},
+  "内側": {r:"うちがわ", c:"考え方", d:"放物線とx軸の2つの交点の「あいだ」。$x^2$ の係数がプラスのとき、$<0$ の答えは内側になる。", tip:"$<0$ → 内側 → $\\alpha<x<\\beta$", rel:["外側"]},
+  "外側": {r:"そとがわ", c:"考え方", d:"2つの交点の「左どなり」と「右どなり」。$x^2$ の係数がプラスのとき、$>0$ の答えは外側になる。", tip:"$>0$ → 外側 → $x<\\alpha$ または $x>\\beta$", rel:["内側"]},
+  "交点": {r:"こうてん", c:"語句", d:"グラフがx軸とぶつかる点。2次式を $=0$ とおいて解くと、そのx座標が出る。"}
+});
+UNITS.push({
+  id:"M17", no:17, short:"2次不等式", title:"2次不等式", field:"二次関数", lv:3,
+  catch:"「むずかしそう」に見えますが、やることは**グラフの上か下かを見るだけ**。「内側」か「外側」かを決めれば、答えが書けます。",
+  flowSteps:["= 0 で交点を出す","< 0 なら内側","> 0 なら外側","答えを書く"],
+  flow:[
+    {h:"① グラフの「上」か「下」かを見る",
+     p:["$x^2-5x+4<0$ のように、2次式に不等号がついた式を[[2次不等式]]といいます。",
+        "$y=x^2-5x+4$ のグラフを思いうかべましょう。$y$ がマイナスになるのは、グラフがx軸より**下**にあるところ。$y$ がプラスになるのは、x軸より**上**にあるところです。",
+        "境目は、グラフがx軸とぶつかる[[交点]]です。このグラフでは、$x=1$ と $x=4$ です。"],
+     sim:"m17_walk",
+     point:"$<0$ は、グラフがx軸より{{下}}のところ。$>0$ は、x軸より{{上}}のところ。"},
+    {h:"② 「内側」と「外側」",
+     p:["交点が $x=1$ と $x=4$ のとき、x軸より下になるのは、1と4のあいだ。これを[[内側]]とよびます。",
+        "x軸より上になるのは、1より左と、4より右。これを[[外側]]とよびます。",
+        "不等号に $=$ がついて $\\leqq$ や $\\geqq$ になったら、境目の数もふくめます。"],
+     pp:["交点のあいだが[[内側]]、その左と右が[[外側]]です。$\\leqq$ や $\\geqq$ のときは、境目の数もふくめます。"],
+     sim:"m17_inout",
+     ex:{q:"$x^2-5x+4<0$ を解きなさい。",steps:[
+       {m:"$(x-1)(x-4)=0$",t:"まず、イコール0とおいて因数分解します。かけて4、たしてマイナス5になる2つの数は、マイナス1とマイナス4です。"},
+       {m:"$x=1,\\;4$",t:"交点は、$x=1$ と $x=4$ です。"},
+       {m:"$<0$ → 内側",t:"小なり0なので、x軸より下。内側です。"},
+       {m:"$1<x<4$",t:"答えは、$1<x<4$ です。"}]},
+     point:"$<0$ なら内側で {{$\\alpha<x<\\beta$}}。$>0$ なら外側で {{$x<\\alpha$}} または {{$x>\\beta$}}。",
+     exam:"外側の答えは、2つに分けて「または」でつなぎます。$4<x<1$ のように1つにまとめて書くのは、まちがいです。"},
+    {h:"③ 解き方の3ステップ",
+     p:["2次不等式は、いつも同じ3ステップで解けます。",
+        "ステップ1、イコール0とおいて、交点を出す。ステップ2、内側か外側かを決める。ステップ3、答えを書く。"],
+     pp:["① $=0$ とおいて交点を出す　② 内側か外側かを決める　③ 答えを書く"],
+     sim:"m17_game",
+     ex:{q:"$x^2-x-6\\geqq 0$ を解きなさい。",steps:[
+       {m:"$(x+2)(x-3)=0$",t:"イコール0とおきます。かけてマイナス6、たしてマイナス1になる2つの数は、2とマイナス3です。"},
+       {m:"$x=-2,\\;3$",t:"交点は、$x=-2$ と $x=3$。カッコの中の数と、符号が逆になることに注意しましょう。"},
+       {m:"$\\geqq 0$ → 外側（$=$ つき）",t:"大なりイコール0なので、外側です。イコールがつくので、境目の数もふくみます。"},
+       {m:"$x\\leqq -2$ または $x\\geqq 3$",t:"答えは、$x\\leqq -2$ または $x\\geqq 3$ です。"}]},
+     point:"① $=0$ とおいて{{交点}}を出す。② {{内側か外側か}}を決める。③ 答えを書く。",
+     exam:"$(x+2)=0$ の答えは $x=-2$。符号をそのまま $2$ としてしまうミスがとても多いです。"},
+    {h:"④ $x^2$ の前がマイナスのとき",
+     p:["$-x^2+2x+8>0$ のように、$x^2$ の前がマイナスのときは、グラフが上下さかさまになります。",
+        "そこで、はじめに両辺に $-1$ をかけて、$x^2$ の前をプラスにします。このとき、**不等号の向きが逆**になります。",
+        "プラスにしてしまえば、あとはいつもの「内側、外側」で考えられます。"],
+     pp:["はじめに両辺に $-1$ をかけて、$x^2$ の前をプラスにします。"],
+     sim:"m17_flip",
+     ex:{q:"$-x^2+2x+8>0$ を解きなさい。",steps:[
+       {m:"$x^2-2x-8<0$",t:"両辺に $-1$ をかけます。すべての符号が変わり、不等号の向きも逆になります。"},
+       {m:"$(x+2)(x-4)=0$",t:"イコール0とおいて、因数分解します。"},
+       {m:"$x=-2,\\;4$",t:"交点は、$x=-2$ と $x=4$ です。"},
+       {m:"$-2<x<4$",t:"小なり0に変わったので、内側。答えは、$-2<x<4$ です。"}]},
+     point:"$x^2$ の前がマイナスなら、両辺に $-1$ をかけて、不等号の向きを{{逆}}にする。",
+     exam:"もとの不等号のまま「大なりだから外側」と答えるミスに注意。必ず $x^2$ の前をプラスにしてから決めます。"},
+    {h:"⑤ 交点が分数になるとき",
+     p:["$(2x+1)(x-3)>0$ のように、$x$ の前に数があるときは、カッコを1つずつイコール0にします。",
+        "分数が出てきても、考え方は同じ。小さい方を左、大きい方を右にして、内側か外側かを決めます。"],
+     pp:[],
+     ex:{q:"$(2x+1)(x-3)>0$ を解きなさい。",steps:[
+       {m:"$2x+1=0$ → $x=-\\dfrac{1}{2}$",t:"1つ目のカッコをイコール0とおきます。$2x=-1$ なので、$x=-\\dfrac{1}{2}$ です。"},
+       {m:"$x-3=0$ → $x=3$",t:"2つ目のカッコもイコール0とおくと、$x=3$ です。"},
+       {m:"$>0$ → 外側",t:"大なり0なので、外側です。"},
+       {m:"$x<-\\dfrac{1}{2}$ または $x>3$",t:"答えは、$x<-\\dfrac{1}{2}$ または $x>3$ です。"}]},
+     point:"カッコを1つずつ $=0$ とおいて、{{小さい順}}にならべる。"},
+    {np:true, h:"⑥ よゆうがあれば：x軸に1点でふれるとき",
+     p:["$(x-2)^2$ は2乗なので、マイナスにはなりません。グラフは、$x=2$ でx軸にちょうどふれるだけです。",
+        "だから、$(x-2)^2\\geqq 0$ は、どんな $x$ でも成り立ちます。答えは「すべての実数」です。"],
+     sim:"m17_touch",
+     point:"$(x-2)^2\\geqq 0$ の答えは{{すべての実数}}。$(x-2)^2<0$ の答えは{{解なし}}。"}
+  ],
+  /* 印刷用プリント：fig＝表の図、drill＝裏の確認問題（[問題, 答え]） */
+  print:{fig:"M17",drill:[
+    {h:"次の2次不等式を解きなさい。",it:[["$(x-1)(x-6)<0$","$1<x<6$"],["$(x+2)(x-5)>0$","$x<-2$ または $x>5$"],["$x^2-6x+8\\leqq 0$","$2\\leqq x\\leqq 4$"],["$x^2+2x-15>0$","$x<-5$ または $x>3$"],["$x^2-16<0$","$-4<x<4$"],["$x^2-3x\\geqq 0$","$x\\leqq 0$ または $x\\geqq 3$"]]},
+    {h:"両辺に $-1$ をかけて、解きなさい。",it:[["$-x^2+6x-5>0$","$1<x<5$"],["$-x^2-x+12\\leqq 0$","$x\\leqq -4$ または $x\\geqq 3$"]]},
+    {h:"次の2次不等式を解きなさい。（分数が出ます）",it:[["$(3x-1)(x-2)<0$","$\\dfrac{1}{3}<x<2$"],["$2x^2+3x-2\\geqq 0$","$x\\leqq -2$ または $x\\geqq \\dfrac{1}{2}$"]]}
+  ]},
+  quiz:[
+    {s:0,q:"$y=x^2-5x+4$ のグラフで、$x^2-5x+4<0$ にあたるのはどの部分か。",c:["グラフがx軸より下にある部分","グラフがx軸より上にある部分","グラフがy軸より右にある部分","グラフがy軸より左にある部分"],e:"$<0$ は $y$ がマイナス、つまりx軸より下。"},
+    {s:0,q:"$y=(x-1)(x-4)$ のグラフとx軸の交点の $x$ 座標はどれか。",c:["$x=1,\\;4$","$x=-1,\\;-4$","$x=1,\\;-4$","$x=-1,\\;4$"],e:"$x-1=0$ から $x=1$、$x-4=0$ から $x=4$。"},
+    {s:0,q:"$x=2$ のとき、$x^2-5x+4$ の値はどれか。",c:["$-2$","$2$","$0$","$18$"],e:"$4-10+4=-2$。マイナスなので、$x=2$ は $x^2-5x+4<0$ にあてはまる。"},
+    {s:1,q:"$(x-2)(x-5)<0$ を解きなさい。",c:["$2<x<5$","$x<2$ または $x>5$","$-5<x<-2$","$x<5$"],e:"交点は2と5。$<0$ なので内側。"},
+    {s:1,q:"$(x-2)(x-5)>0$ を解きなさい。",c:["$x<2$ または $x>5$","$2<x<5$","$x>5$","$x<-5$ または $x>-2$"],e:"交点は2と5。$>0$ なので外側。"},
+    {s:1,q:"$(x+1)(x-3)\\leqq 0$ を解きなさい。",c:["$-1\\leqq x\\leqq 3$","$-1<x<3$","$x\\leqq -1$ または $x\\geqq 3$","$-3\\leqq x\\leqq 1$"],e:"交点は $-1$ と $3$。$\\leqq$ なので内側で、境目もふくむ。"},
+    {s:2,q:"$x^2-7x+10<0$ を解きなさい。",c:["$2<x<5$","$x<2$ または $x>5$","$-5<x<-2$","$1<x<10$"],e:"$(x-2)(x-5)=0$ から $x=2,5$。$<0$ なので内側。"},
+    {s:2,q:"$x^2+x-12>0$ を解きなさい。",c:["$x<-4$ または $x>3$","$x<-3$ または $x>4$","$-4<x<3$","$-3<x<4$"],e:"$(x+4)(x-3)=0$ から $x=-4,3$。$>0$ なので外側。"},
+    {s:2,q:"$x^2-9\\geqq 0$ を解きなさい。",c:["$x\\leqq -3$ または $x\\geqq 3$","$-3\\leqq x\\leqq 3$","$x\\geqq 3$","$x\\leqq -9$ または $x\\geqq 9$"],e:"$(x+3)(x-3)=0$ から $x=-3,3$。$\\geqq$ なので外側で、境目もふくむ。"},
+    {s:2,q:"$x^2+4x<0$ を解きなさい。",c:["$-4<x<0$","$x<-4$ または $x>0$","$0<x<4$","$x<-4$"],e:"$x(x+4)=0$ から $x=0,-4$。$<0$ なので内側。"},
+    {s:3,q:"$-x^2+3x+4>0$ の両辺に $-1$ をかけた式はどれか。",c:["$x^2-3x-4<0$","$x^2-3x-4>0$","$x^2+3x+4<0$","$-x^2-3x-4<0$"],e:"すべての符号を変えて、不等号の向きも逆にする。"},
+    {s:3,q:"$-x^2+3x+4>0$ を解きなさい。",c:["$-1<x<4$","$x<-1$ または $x>4$","$-4<x<1$","$x<-4$ または $x>1$"],e:"$x^2-3x-4<0$ になおして $(x+1)(x-4)=0$。$<0$ なので内側。"},
+    {s:4,q:"$(3x-2)(x+1)<0$ を解きなさい。",c:["$-1<x<\\dfrac{2}{3}$","$x<-1$ または $x>\\dfrac{2}{3}$","$-\\dfrac{2}{3}<x<1$","$-1<x<\\dfrac{3}{2}$"],e:"$3x-2=0$ から $x=\\dfrac{2}{3}$、$x+1=0$ から $x=-1$。内側。"},
+    {s:4,q:"$2x^2-5x-3\\geqq 0$ を解きなさい。",c:["$x\\leqq -\\dfrac{1}{2}$ または $x\\geqq 3$","$-\\dfrac{1}{2}\\leqq x\\leqq 3$","$x\\leqq -3$ または $x\\geqq \\dfrac{1}{2}$","$x\\leqq \\dfrac{1}{2}$ または $x\\geqq 3$"],e:"たすき掛けで $(2x+1)(x-3)=0$。$x=-\\dfrac{1}{2},3$ の外側で、境目もふくむ。"},
+    {s:5,q:"$(x-5)^2\\geqq 0$ の答えはどれか。",c:["すべての実数","$x=5$","解なし","$x\\geqq 5$"],e:"2乗した数は、いつも0以上。"},
+    {t:"n",q:"次の図は $y=x^2-2x-3$ のグラフである。$x^2-2x-3\\leqq 0$ を満たす $x$ の範囲として正しいものを選びなさい。",fig:"PARA17",c:["$-1\\leqq x\\leqq 3$","$x\\leqq -1$ または $x\\geqq 3$","$-3\\leqq x\\leqq 1$","$-1<x<3$"],e:"グラフがx軸より下（x軸上もふくむ）になるのは、$-1$ から $3$ まで。"},
+    {t:"n",q:"2次不等式 $x^2-2x-15>0$ の解は、$x<$ ア または $x>$ イ である。アとイの組み合わせとして正しいものを選びなさい。",c:["ア：$-3$　イ：$5$","ア：$-5$　イ：$3$","ア：$3$　イ：$5$","ア：$-15$　イ：$1$"],e:"$(x+3)(x-5)=0$ から $x=-3,5$。小さい方が左のア。"},
+    {t:"n",q:"2次不等式 $-x^2-2x+8\\geqq 0$ を満たす整数 $x$ は、全部で何個あるか。",c:["7個","5個","6個","8個"],e:"$x^2+2x-8\\leqq 0$、$(x+4)(x-2)=0$ から $-4\\leqq x\\leqq 2$。$-4$ から $2$ までの整数は7個。"}
+  ]
+});
+(()=>{const g=GR.make({x:[-3,5],y:[-5,5],w:320,h:220}),f=x=>x*x-2*x-3;
+  UNITS[UNITS.length-1].quiz.find(q=>q.fig==="PARA17").fig=GR.svg(g,g.axes(false)+g.curve(f)+g.dot(-1,0,"#c8372d",0,4)+g.dot(3,0,"#c8372d",0,4)+g.txt(-1,0,"−1",{dx:-12,dy:18})+g.txt(3,0,"3",{dx:10,dy:18}),"y=x²−2x−3 のグラフ。x軸とは−1と3で交わる")})();
+
+UNITS[UNITS.length-1].print.fig=(()=>{const mk=(inn)=>{const g=GR.make({x:[-1,6],y:[-3,4.2],w:300,h:170}),f=x=>(x-1)*(x-4),c=inn?"#2f6fd6":"#d6273a",R=(a,b)=>`<rect x="${g.X(a)}" width="${g.X(b)-g.X(a)}" y="0" height="170" fill="${c}" opacity=".14"/><line x1="${g.X(a)}" x2="${g.X(b)}" y1="${g.Y(0)}" y2="${g.Y(0)}" stroke="${c}" stroke-width="6"/>`;
+  return GR.svg(g,(inn?R(1,4):R(-1,1)+R(4,6))+`<line x1="0" x2="300" y1="${g.Y(0)}" y2="${g.Y(0)}" stroke="#333" stroke-width="1.4"/>`+g.curve(f)+g.dot(1,0,c,1,5)+g.dot(4,0,c,1,5)+g.txt(1,0,"α",{dx:-13,dy:19,s:17})+g.txt(4,0,"β",{dx:13,dy:19,s:17})+(inn?g.txt(2.5,1.4,"内側",{c,s:20}):g.txt(-.1,-1.6,"外側",{c,s:18})+g.txt(5.1,-1.6,"外側",{c,s:18})),inn?"内側":"外側")};
+  return [["$<0$ → 内側　$\\alpha<x<\\beta$",mk(true)],["$>0$ → 外側　$x<\\alpha$ または $x>\\beta$",mk(false)]]})();
+/* --- さわれる図 --- */
+SIMS.m17_walk = {
+  title:"点を動かして、上か下かをたしかめよう",
+  html:`<svg viewBox="0 0 340 240" role="img" aria-label="y=x²−5x+4 のグラフの上を動く点"><g class="g"></g></svg>
+  <div class="simctl"><input type="range" min="-0.5" max="5.5" step="0.1" value="2.5" aria-label="xの値" style="width:86%"></div><p class="simmsg"></p>`,
+  init(el){const r=SV.q(el,"input"),g=GR.make({x:[-1,6],y:[-3.2,5]}),f=x=>x*x-5*x+4;
+    const draw=()=>{const x=+r.value,y=+f(x).toFixed(2),z=Math.abs(y)<1e-9,c=z?"#b07a12":y<0?"#2f6fd6":"#d6273a";
+      SV.q(el,".g").innerHTML=g.axes()+g.curve(f,"#d6273a",4,-1,1)+g.curve(f,"#2f6fd6",4,1,4)+g.curve(f,"#d6273a",4,4,6)+
+        `<line x1="${g.X(x)}" x2="${g.X(x)}" y1="${g.Y(0)}" y2="${g.Y(y)}" stroke="${c}" stroke-width="3" stroke-dasharray="5 4"/>`+g.dot(1,0,"#b07a12",0,5)+g.dot(4,0,"#b07a12",0,5)+g.txt(1,0,"1",{dx:-9,dy:17})+g.txt(4,0,"4",{dx:10,dy:17})+g.dot(x,y,c,0,8);
+      SV.msg(el,`x ＝ <b>${x.toFixed(1).replace("-","−")}</b> のとき y ＝ <b style="color:${c}">${String(y).replace("-","−")}</b><br>`+(z?"ちょうど0。ここが<b>境目（交点）</b>！":y<0?"x軸より<b>下</b> → <b>＜ 0</b> にあてはまる":"x軸より<b>上</b> → <b>＞ 0</b> にあてはまる"))};
+    r.addEventListener("input",draw);draw()}
+};
+SIMS.m17_inout = {
+  title:"不等号を変えると、答えはどう変わる？",
+  html:`<svg viewBox="0 0 340 220" role="img" aria-label="内側と外側の図"><g class="g"></g></svg>
+  <div class="simctl"><button data-s="<">＜ 0</button><button data-s=">">＞ 0</button><button data-s="\\leqq">≦ 0</button><button data-s="\\geqq">≧ 0</button></div>
+  <div class="simctl"><label class="sl">左の交点<input class="a" type="range" min="-3" max="1" value="1"></label><label class="sl">右の交点<input class="b" type="range" min="2" max="5" value="4"></label></div><p class="simmsg"></p>`,
+  init(el){const A=SV.q(el,".a"),B=SV.q(el,".b");let s="<";
+    const draw=()=>{const a=+A.value,b=+B.value,inn=s==="<"||s==="\\leqq",eq=s.length>1,m=(a+b)/2,k=3/Math.pow((b-a)/2,2),f=x=>k*(x-a)*(x-b),g=GR.make({x:[-5,7],y:[-4,5],h:220}),c=inn?"#2f6fd6":"#d6273a";
+      const seg=(p,q)=>`<rect x="${g.X(p)}" width="${g.X(q)-g.X(p)}" y="0" height="220" fill="${c}" opacity=".13"/>`+`<line x1="${g.X(p)}" x2="${g.X(q)}" y1="${g.Y(0)}" y2="${g.Y(0)}" stroke="${c}" stroke-width="7"/>`;
+      SV.q(el,".g").innerHTML=(inn?seg(a,b):seg(-5,a)+seg(b,7))+g.axes(false)+g.curve(f)+g.dot(a,0,c,!eq)+g.dot(b,0,c,!eq)+g.txt(a,0,String(a).replace("-","−"),{dx:-12,dy:22,s:16})+g.txt(b,0,String(b).replace("-","−"),{dx:12,dy:22,s:16})+(inn?g.txt(m,2.4,"内側",{c,s:20}):g.txt((a-5)/2,-2.4,"外側",{c,s:18})+g.txt((b+7)/2,-2.4,"外側",{c,s:18}));
+      const lt=eq?"\\leqq":"<",gt=eq?"\\geqq":">",p=v=>v===0?"x":`(x${v>0?"-"+v:"+"+-v})`;
+      SV.msg(el,SV.kx(`${p(a)}${p(b)}${s}0`)+"<br>答え："+(inn?SV.kx(`${a}${lt}x${lt}${b}`):SV.kx(`x${lt}${a}`)+" または "+SV.kx(`x${gt}${b}`))+`<br><small>${eq?"● は境目をふくむ":"○ は境目をふくまない"}</small>`);
+      SV.qa(el,"[data-s]").forEach(x=>x.classList.toggle("on",x.dataset.s===s))};
+    el.addEventListener("click",e=>{const x=e.target.closest("[data-s]");if(x){s=x.dataset.s;draw()}});A.addEventListener("input",draw);B.addEventListener("input",draw);draw()}
+};
+SIMS.m17_game = {
+  title:"内側？ 外側？ 早押しゲーム",
+  html:`<div class="gq" style="text-align:center;font-size:23px;font-weight:900;padding:12px 0;min-height:64px"></div><div class="simctl"><button data-g="1">⬇ 内側</button><button data-g="0">⬆ 外側</button></div><p class="simmsg"></p>`,
+  init(el){let n=0,run=0,cur;const R=a=>a[Math.floor(Math.random()*a.length)];
+    const next=()=>{const a=R([-5,-4,-3,-2,-1]),b=R([1,2,3,4,5]),s=R(["<",">","\\leqq","\\geqq"]),B=b+a,C=a*b;cur={a,b,s,inn:s==="<"||s==="\\leqq"};
+      const lin=B===0?"":(B>0?"-":"+")+(Math.abs(B)===1?"":Math.abs(B))+"x";SV.q(el,".gq").innerHTML=SV.kx(`x^2${lin}${C}${s}0`)};
+    el.addEventListener("click",e=>{const x=e.target.closest("[data-g]");if(!x)return;const ok=(x.dataset.g==="1")===cur.inn,q=cur,eq=q.s.length>1,lt=eq?"\\leqq":"<",gt=eq?"\\geqq":">";n++;run=ok?run+1:0;
+      const ans=q.inn?SV.kx(`${q.a}${lt}x${lt}${q.b}`):SV.kx(`x${lt}${q.a}`)+" または "+SV.kx(`x${gt}${q.b}`);const shown=SV.q(el,".gq").innerHTML;
+      next();SV.msg(el,`${ok?"⭕ 正解！":"✖ ざんねん。"} さっきの ${shown} は<b>${q.inn?"内側":"外側"}</b>。<br>答え：${ans}${run>=3?`<br>🎉 ${run}問れんぞく正解！`:""}`)});
+    next();SV.msg(el,"交点は出さなくてOK。不等号だけを見て、すぐ答えよう！")}
+};
+SIMS.m17_flip = {
+  title:"−1 をかけて、ひっくり返そう",
+  html:`<div class="gq" style="text-align:center;font-size:22px;font-weight:900;padding:6px 0"></div><svg viewBox="0 0 340 220" role="img" aria-label="放物線が上下にひっくり返る図"><g class="g"></g></svg><div class="simctl"><button data-f="1">🔄 両辺に −1 をかける</button></div><p class="simmsg"></p>`,
+  init(el){let t=-1,on=false,raf;const g=GR.make({x:[-5,7],y:[-10,10],h:220});
+    const draw=()=>{const f=x=>t*(x+2)*(x-4);SV.q(el,".g").innerHTML=`<rect x="${g.X(-2)}" width="${g.X(4)-g.X(-2)}" y="0" height="220" fill="#2f6fd6" opacity=".13"/>`+g.axes(false)+g.curve(f)+`<path d="${g.path(f,-2,4)}" fill="none" stroke="#2f6fd6" stroke-width="5"/>`+g.dot(-2,0,"#2f6fd6",1)+g.dot(4,0,"#2f6fd6",1)+g.txt(-2,0,"−2",{dx:-16,dy:on?-10:20,s:16})+g.txt(4,0,"4",{dx:14,dy:on?-10:20,s:16})};
+    const text=()=>{SV.q(el,".gq").innerHTML=SV.kx(on?"x^2-2x-8<0":"-x^2+2x+8>0");SV.q(el,"button").textContent=on?"↩ もとにもどす":"🔄 両辺に −1 をかける";
+      SV.msg(el,on?"符号が全部変わり、不等号の向きも<b>逆</b>に。<br>グラフは「下」の部分、つまり<b>内側</b>。":"グラフの「上」の部分は、−2 と 4 のあいだ。<br>ボタンで、いつもの形にしてみよう。")};
+    el.addEventListener("click",e=>{if(!e.target.closest("[data-f]"))return;on=!on;text();const to=on?1:-1;cancelAnimationFrame(raf);if(SV.reduce()){t=to;draw();return}
+      const from=t,t0=performance.now();const step=n=>{const p=Math.min(1,(n-t0)/500);t=from+(to-from)*p;draw();if(p<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)});
+    draw();text()}
+};
+SIMS.m17_touch = {
+  title:"4つの不等号で、答えをくらべよう",
+  html:`<svg viewBox="0 0 340 200" role="img" aria-label="x軸に1点でふれる放物線"><g class="g"></g></svg><div class="simctl"><button data-s="\\geqq">≧ 0</button><button data-s=">">＞ 0</button><button data-s="\\leqq">≦ 0</button><button data-s="<">＜ 0</button></div><p class="simmsg"></p>`,
+  init(el){const g=GR.make({x:[-2,6],y:[-1.5,5],h:200}),f=x=>(x-2)*(x-2);
+    const T={"\\geqq":["すべての実数","x軸より上も、ふれている点もOK。全部あてはまる。"],">":["2以外のすべての実数","ふれている x＝2 のところだけ、0なのであてはまらない。"],"\\leqq":["x＝2","下にはならないが、x＝2 のときだけ、ちょうど0。"],"<":["解なし","グラフがx軸より下になるところは、どこにもない。"]};
+    const draw=s=>{const all=s==="\\geqq"||s===">",pt=s==="\\geqq"||s==="\\leqq";SV.q(el,".g").innerHTML=g.axes(false)+(all?`<line x1="0" x2="340" y1="${g.Y(0)}" y2="${g.Y(0)}" stroke="#d6273a" stroke-width="7"/>`:"")+g.curve(f)+g.dot(2,0,"#d6273a",!pt)+g.txt(2,0,"2",{dy:24,s:16});
+      SV.msg(el,SV.kx(`(x-2)^2${s}0`)+` の答え：<b>${T[s][0]}</b><br>${T[s][1]}`);SV.qa(el,"[data-s]").forEach(x=>x.classList.toggle("on",x.dataset.s===s))};
+    el.addEventListener("click",e=>{const x=e.target.closest("[data-s]");if(x)draw(x.dataset.s)});draw("\\geqq")}
+};
+
+UNITS.sort((a,b)=>a.no-b.no);
+
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const strip=s=>s.replace(/\{([^:{}]+):[^{}]+\}/g,"$1").replace(/\*\*/g,"");
+const ruby=s=>s.replace(/\{([^:{}]+):([^{}]+)\}/g,"<ruby>$1<rt>$2</rt></ruby>");
+const kx=t=>{try{return katex.renderToString(t,{throwOnError:false})}catch(e){return esc(t)}};
+/* $tex$ または $tex|よみ$ を数式にする。{{…}} は語句説明のない赤シート */
+function withMath(s,f){const M=[];s=s.replace(/\$([^$|]+)(?:\|[^$]*)?\$/g,(m,t)=>{M.push(kx(t));return "\u0001"+(M.length-1)+"\u0002"});return f(s).replace(/\u0001(\d+)\u0002/g,(m,i)=>M[i])}
+const mt2=s=>withMath(String(s),esc);
+function fmt(s){return withMath(s,s=>{
+  s=s.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\{\{(.+?)\}\}/g,'<span class="rs" data-k="" tabindex="0">$1</span>');
+  s=s.replace(/\[\[(.+?)\]\]/g,(m,x)=>{const [t,k]=x.split("=");return `<span class="rs" data-k="${esc(k||strip(t))}" tabindex="0">${ruby(t)}</span>`});
+  s=s.replace(/\(\((.+?)\)\)/g,(m,x)=>{const [t,k]=x.split("=");return `<span class="gl" data-k="${esc(k||strip(t))}" tabindex="0">${ruby(t)}</span>`});
+  return ruby(s)})}
+const store={get(k,d){try{const v=localStorage.getItem("suugaku:"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("suugaku:"+k,JSON.stringify(v));return true}catch(e){return false}}};
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),1600)}
+
+const MODES=[["flow","解説"],["quiz","4択テスト"],["terms","用語"],["prog","進捗"]];
+let st={u:0,m:"flow",sheet:false,era:null};
+const h=(location.hash||"").slice(1).match(/^[mM](\d+)(?:-(\w+))?$|^(prog)$/);
+if(h){if(h[3])st.m="prog";else{const i=UNITS.findIndex(u=>u.no==h[1]);if(i>=0)st.u=i;if(h[2]&&MODES.some(m=>m[0]==h[2]))st.m=h[2]}}
+
+function renderTabs(){
+  const btn=(u,i)=>{const p=uProg(u);return `<button role="tab" aria-selected="${i==st.u&&st.m!=="prog"}" data-u="${i}" title="${u.no}. ${esc(u.title)}"><b>${u.no}</b>${esc(u.short||u.title)}${p.pct>=100?"<em>✓</em>":p.pct>0?`<em>${p.pct}%</em>`:""}</button>`};
+  const gs=GROUPS.filter(([n,f])=>UNITS.some(f)), cur=gs.findIndex(([n,f])=>f(UNITS[st.u])), sel=st.era!=null&&st.era<gs.length?st.era:cur;
+  $("#units").innerHTML=`<div class="eratabs" role="tablist" aria-label="分野">${gs.map(([n],k)=>`<button role="tab" data-era="${k}" aria-selected="${k===sel}">${n}${k===cur&&k!==sel?"<i>●</i>":""}</button>`).join("")}</div>`+
+    `<div class="erarow">${UNITS.map((u,i)=>gs[sel][1](u)?btn(u,i):"").join("")}</div>`;
+  $("#modes").innerHTML=MODES.map(([k,n])=>`<button role="tab" aria-selected="${k==st.m}" data-m="${k}">${n}</button>`).join("");
+}
+function head(u){return `<h2><small style="font-size:.6em;color:var(--green)">単元${u.no}</small>　${esc(u.title)}</h2><p class="meta">${esc(u.field)}　${"★".repeat(u.lv||1)}${"☆".repeat(3-(u.lv||1))}${typeof PDFS!=="undefined"&&PDFS.includes(u.id)?`　<a href="../pdf/${u.id.toLowerCase()}-print.pdf" target="_blank" style="color:var(--red);font-weight:900">🖨 プリント（A4表裏）</a>`:""}</p>`}
+
+/* ----- 流れで覚える ----- */
+function band(u){return u.flowSteps&&u.flowSteps.length?`<section class="illus"><div class="steps">${u.flowSteps.map(x=>`<div><span>${esc(x)}</span></div>`).join("")}</div></section>`:""}
+function simBox(s,u,si){const S=s.sim&&typeof SIMS!=="undefined"&&SIMS[s.sim];return S?`<div class="sim" data-sim="${esc(s.sim)}"><h5>${esc(S.title)}</h5>${S.html}</div>`:""}
+function flow(u){
+  const rd=store.get("read:"+u.id,[]);
+  return head(u)+`<div class="catch">${fmt(u.catch)}</div>`+band(u)+
+  `<p class="howto">🔊を押すと、めたんが読み上げます。赤い字が重要語句。右下の「赤シート」で隠し、タップで1つずつめくれます。読み終えたら「✓ 読んだ」を押そう（進捗に記録されます）。</p>`+
+  u.flow.map((s,si)=>`<section class="card"><h3>${fmt(s.h)}</h3>${s.img?`<img class="sumimg" data-act="zoom" src="${esc(s.img)}" alt="${esc(s.imgAlt||s.h)}" loading="lazy">`:""}${s.p.map(p=>`<p>${fmt(p)}</p>`).join("")}${simBox(s,u,si)}${exBox(s,si)}${s.fig?`<figure class="fig2"><figcaption>${esc(s.fig.title)}</figcaption><div class="scroll">${s.fig.svg}</div>${s.fig.note?`<p class="howto">${esc(s.fig.note)}</p>`:""}</figure>`:""}${s.point?`<div class="point">${fmt(s.point)}</div>`:""}${s.exam?`<div class="exam">${fmt(s.exam)}</div>`:""}${kpTable(s)}<div class="secbtns"><button class="btn vobtn" data-act="voice" data-sec="${si}">🔊 音声解説</button>${secQs(u,s).length>=2?`<button class="btn secmini" data-act="mini" data-sec="${si}">ミニテスト</button>`:""}<button class="btn donebtn ${rd.includes(si)?"on":""}" data-act="done" data-sec="${si}">${rd.includes(si)?"✓ 読んだ":"□ 読んだ"}</button></div></section>`).join("")+
+  (u.tables||[]).map(t=>`<section class="card"><h3>${esc(t.title)}</h3><div class="scroll"><table><thead><tr>${t.head.map(x=>`<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map(c=>`<td>${fmt(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></section>`).join("")+
+  `<div class="row" style="justify-content:center;margin:20px 0 0"><button class="btn" style="border-color:var(--gold);color:var(--gold)" data-act="mini">単元のミニテスト（5問）</button></div>`+nextBtn("quiz","4択テストで仕上げる")+uStatLine(u);
+}
+/* 例題：「次の一手」で1行ずつ出す */
+const exSteps=(x,n)=>x.steps.slice(0,n).map((p,k)=>`<div class="${k===x.steps.length-1?"last":""}"><div class="m">${fmt(p.m)}</div><small>${fmt(p.t)}</small></div>`).join("");
+const exBtns=(x,n)=>n<x.steps.length?`<button class="btn fill" data-exn="1">${n?"次の一手":"考え方を1手ずつ見る"}</button><button class="btn ghost" data-exn="all">ぜんぶ見る</button>`:`<button class="btn ghost" data-exn="0">かくして、もう一度</button>`;
+function exBox(s,si){return [].concat(s.ex||[]).map((x,k)=>`<div class="ex" data-ex="${si}:${k}" data-n="0"><p class="exq">${fmt(x.q)}</p><div class="exs"></div><div class="row">${exBtns(x,0)}</div></div>`).join("")}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-exn]");if(!b)return;const bx=b.closest("[data-ex]"),[si,k]=bx.dataset.ex.split(":").map(Number),x=[].concat(UNITS[st.u].flow[si].ex)[k];
+  const v=b.dataset.exn,n=v==="1"?+bx.dataset.n+1:v==="all"?x.steps.length:0;bx.dataset.n=n;
+  if(v==="1"&&n>1)bx.querySelector(".exs").insertAdjacentHTML("beforeend",(()=>{const d=document.createElement("div");d.innerHTML=exSteps(x,n);return d.lastElementChild.outerHTML})());
+  else bx.querySelector(".exs").innerHTML=exSteps(x,n);
+  bx.querySelector(".row").innerHTML=exBtns(x,n);if(n===x.steps.length&&v==="1")burst(e.clientX,e.clientY)});
+/* ----- ミニテスト（単元の問題から5問をいっぺんに） ----- */
+let mt=null;
+/* 段（カード）の重要語句から、説明文→語句を選ぶ4択をつくる */
+const keysIn=o=>{const strs=[];(function w(x){if(typeof x==="string")strs.push(x);else if(x&&typeof x==="object")Object.values(x).forEach(w)})(o);
+  return [...new Set((strs.join("\n").match(/\[\[(.+?)\]\]/g)||[]).map(m=>{const x=m.slice(2,-2).split("=");return x[1]||strip(x[0])}))].filter(k=>TERMS[k])};
+function termQ(k,u,secKeys){
+  const t=TERMS[k], re=new RegExp([k,t.r].filter(Boolean).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|"),"g");
+  const def=t.d.replace(re,"〇〇");
+  const ok=x=>x!==k&&!x.includes(k)&&!k.includes(x);
+  let pool=shuffle((secKeys||[]).filter(x=>ok(x)&&TERMS[x].c===t.c));
+  const add=list=>{pool=pool.concat(shuffle(list.filter(x=>ok(x)&&!pool.includes(x))))};
+  if(pool.length<3)add(keysIn(u).filter(x=>TERMS[x].c===t.c));
+  if(pool.length<3)add((secKeys||[]));
+  if(pool.length<3)pool=pool.concat(shuffle(Object.keys(TERMS).filter(x=>ok(x)&&TERMS[x].c===t.c&&!pool.includes(x))));
+  if(pool.length<3)pool=pool.concat(shuffle(Object.keys(TERMS).filter(x=>ok(x)&&!pool.includes(x))));
+  const lead={物質:"この説明にあてはまる物質は？",装置:"この説明にあてはまるものは？",人物:"この説明にあてはまる人物は？"}[t.c]||"この説明にあてはまる語句は？";
+  return {q:lead+"\n「"+def+"」",c:[k].concat(pool.slice(0,3)),e:k+"（"+t.r+"）"+(t.tip?"　"+t.tip:"")};
+}
+function secText(s){return strip([].concat(s.p,s.point||"",s.exam||"").join(" ").replace(/\[\[(.+?)\]\]|\(\((.+?)\)\)/g,(m,a,b)=>(a||b).split("=")[0]))}
+function secQs(u,s){
+  const si=u.flow.indexOf(s), own=shuffle(u.quiz.filter(q=>q.s===si)).slice(0,5), ks=keysIn(s);
+  return own.concat(shuffle(ks).slice(0,Math.min(2,5-own.length)).map(k=>termQ(k,u,ks)));
+}
+function miniOpen(u,sec){
+  let qs,title;
+  if(sec!=null){const s=u.flow[sec];title=s.h;qs=secQs(u,s)}
+  else{title="単元"+u.no+"　"+u.title;qs=shuffle(u.quiz).slice(0,5)}
+  mt={u:u.id,sec,title,items:qs.map(q=>({q,ch:q.fixed?q.c.slice():shuffle(q.c),ans:null}))};
+  miniRender(u);$("#pop").classList.add("on");$("#popBox").scrollTop=0;
+}
+function miniRender(u){
+  const done=mt.items.filter(x=>x.ans!=null),ok=done.filter(x=>x.ans===ansOf(x.q)).length,n=mt.items.length;
+  $("#popBox").innerHTML=`<span class="chip">ミニテスト</span><h4 style="font-size:21px">${mt2(mt.title)}</h4><p class="rd">${n}問をいっぺんに。答えをタップしよう。</p>`+
+   mt.items.map((x,k)=>{const q=x.q,A=ansOf(q),d=x.ans!=null;
+    return `<div class="mtq"><p class="q">${k+1}. ${q.t==="n"?`<span class="qtype">試験形式</span> `:""}${mt2(q.q)}</p>${q.fig?`<div class="qfig">${q.fig}</div>`:""}<div class="choices">${x.ch.map((c,j)=>{let cl="";if(d){if(c===A)cl="ok";else if(c===x.ans)cl="ng"}return `<button class="${cl}" data-mt="${k}:${j}" ${d?"disabled":""}><b>${"アイウエ"[j]}</b><span>${mt2(c)}</span></button>`}).join("")}</div>
+    ${d?`<div class="fb ${x.ans===A?"ok":"ng"}"><strong>${x.ans===A?"⭕ 正解！":"✖ 正解は「"+mt2(A)+"」"}</strong><br>${mt2(q.e||"")}</div>`:""}</div>`}).join("")+
+   (done.length===n?(saveMini(u,mt.sec,ok,n),"")+`<div class="card" style="text-align:center;margin-top:12px"><div class="score">${ok} / ${n}</div><p>${ok===n?"全問正解！すばらしい！":ok>=n*0.6?"いい調子！":"説明をもう一度読んでみよう。"}</p></div>`:"")+
+   `<div class="row" style="justify-content:flex-end;margin-top:10px">${done.length===n?`<button class="btn" data-act="mini" ${mt.sec!=null?`data-sec="${mt.sec}"`:""}>別の問題でもう一度</button>`:""}<button class="btn fill" data-act="close">とじる</button></div>`;
+}
+
+/* ----- 重要ポイントの整理（カードの語句の表） ----- */
+const short=d=>{const i=d.indexOf("。");return i>0?d.slice(0,i+1):d};
+function kpRows(s){return keysIn(s).map(k=>[k,TERMS[k]])}
+function kpTable(s){const r=kpRows(s);if(!r.length)return "";
+  return `<details class="kp"><summary>📋 重要ポイントの整理（${r.length}語）</summary><div class="scroll"><table><thead><tr><th>重要語句</th><th>ポイント</th></tr></thead><tbody>${r.map(([k,t])=>`<tr><td>${esc(k)}<br><small>${esc(t.r)}</small></td><td>${mt2(short(t.d))}</td></tr>`).join("")}</tbody></table></div>${s.point?`<div class="point">${fmt(s.point)}</div>`:""}</details>`}
+
+/* ----- 音声解説：文を読み上げ、出てきた語句をポップで表に追加 ----- */
+let vo=null;
+const SYN=window.speechSynthesis;
+const sayText=SAY, sentences=SENT;
+function voOpen(u,si){
+  const s=u.flow[si];vo={u,si,s,list:sentences(s),i:0,playing:false,shown:[],rate:store.get("rate",1),timers:[]};
+  $("#vo").classList.add("on");document.body.style.overflow="hidden";voRender();voPlay();
+}
+function voClose(){voStop();vo=null;$("#vo").classList.remove("on");document.body.style.overflow=""}
+function voStop(){if(!vo)return;vo.playing=false;vo.timers.forEach(clearTimeout);vo.timers=[];if(vo.au){vo.au.onended=null;vo.au.pause();vo.au=null}if(SYN)SYN.cancel()}
+function voRender(){
+  const {s,list,i}=vo, end=i>=list.length, cur=list[Math.min(i,list.length-1)];
+  const rows=vo.shown.map(k=>[k,TERMS[k]]);
+  $("#voin").innerHTML=`<div class="vohead"><h4>🔊 ${fmt(s.h)}</h4><button class="btn ghost" data-vo="close">とじる</button></div>
+   <div class="vobar"><i style="width:${Math.min(i,list.length)/list.length*100}%"></i></div>
+   ${end?"":voBoard()}${end?"":`<div class="vosub">${cur.label?`<span class="chip">${esc(cur.label)}</span><br>`:""}${fmt(cur.t)}</div>`}
+   <div class="voctl">${end?`<button class="btn fill" data-vo="again">▶ もう一度聞く</button>`:`<button class="btn" data-vo="prev" aria-label="前の文">⏮</button><button class="btn fill" data-vo="toggle">${vo.playing?"⏸ 一時停止":"▶ 再生"}</button><button class="btn" data-vo="next" aria-label="次の文">⏭</button>`}
+    <button class="btn ghost" data-vo="rate">速さ ${vo.rate===1?"ふつう":vo.rate<1?"ゆっくり":"はやい"}</button></div>
+   ${!SYN&&typeof AUDIO==="undefined"?`<p class="howto">このブラウザでは音声が出ません。文字だけ自動で進みます。</p>`:""}
+   ${end?voSummary():`<div class="vopops" id="vopops">${vo.shown.slice(-4).map(k=>popCard(k,false)).join("")}</div>
+   ${rows.length?`<h5 style="margin:6px 0">【表】重要語句</h5><div class="scroll"><table class="votbl"><thead><tr><th>重要語句</th><th>ポイント</th></tr></thead><tbody id="votb">${rows.map(([k,t])=>`<tr style="animation:none"><td>${esc(k)}</td><td>${mt2(short(t.d))}</td></tr>`).join("")}</tbody></table></div>`:`<div class="scroll"><table class="votbl hide"><tbody id="votb"></tbody></table></div>`}`}`;
+}
+function voBoard(){const cur=vo.list[vo.i];if(!cur||cur.ex==null)return "";
+  const x=[].concat(vo.s.ex)[cur.ex];return `<div class="board"><div class="bq">${fmt(x.q)}</div>${x.steps.slice(0,cur.st+1).map((p,k)=>`<div class="bl ${k===cur.st?"now":""}">${fmt(p.m)}</div>`).join("")}</div>`}
+function popCard(k,anim){const t=TERMS[k];return `<div class="vopop" ${anim?"":'style="animation:none"'}><b>${esc(k)}</b><small>${esc(t.r)}${t.y?"　"+esc(t.y):""}</small><p>${mt2(short(t.d))}</p></div>`}
+function voSummary(){const rows=kpRows(vo.s);
+  return `<div class="vosum card"><h3>📋 重要ポイントの整理</h3>${rows.length?`<div class="scroll"><table class="votbl"><thead><tr><th>重要語句</th><th>ポイント</th></tr></thead><tbody>${rows.map(([k,t],n)=>`<tr style="animation-delay:${n*.12}s"><td>${esc(k)}<br><small>${esc(t.r)}</small></td><td>${mt2(short(t.d))}</td></tr>`).join("")}</tbody></table></div>`:""}
+   ${vo.s.point?`<div class="point">${fmt(vo.s.point)}</div>`:""}${vo.s.exam?`<div class="exam">${fmt(vo.s.exam)}</div>`:""}
+   <div class="row" style="justify-content:center;margin-top:12px"><button class="btn secmini" data-vo="mini">このカードのミニテスト</button><button class="btn ghost" data-vo="close">とじる</button></div></div><p class="credit">音声：VOICEVOX:四国めたん</p>`}
+function voShowTerm(k){
+  if(!vo||vo.shown.includes(k))return;vo.shown.push(k);
+  const box=$("#vopops");if(box){box.insertAdjacentHTML("beforeend",popCard(k,true));while(box.children.length>4)box.firstElementChild.remove()}
+  const tb=$("#votb");if(tb){tb.closest("table").classList.remove("hide");if(!tb.closest("table").querySelector("thead"))tb.insertAdjacentHTML("beforebegin",`<thead><tr><th>重要語句</th><th>ポイント</th></tr></thead>`);tb.insertAdjacentHTML("beforeend",`<tr><td>${esc(k)}</td><td>${esc(short(TERMS[k].d))}</td></tr>`)}
+}
+function voSpeak(){
+  if(!vo||!vo.playing)return;
+  if(vo.i>=vo.list.length){vo.playing=false;markRead(vo.u,vo.si,true);voRender();return}
+  voRender();
+  const cur=vo.list[vo.i], keys=keysIn({t:cur.t}).filter(k=>!vo.shown.includes(k));
+  const txt=(cur.label?cur.label+"。":"")+sayText(cur.t);
+  const dur=Math.max(1500,txt.length*150/vo.rate);
+  keys.forEach((k,n)=>vo.timers.push(setTimeout(()=>voShowTerm(k),400+n*Math.min(1400,dur/(keys.length+1)))));
+  const next=()=>{if(!vo||!vo.playing)return;vo.timers.push(setTimeout(()=>{if(!vo||!vo.playing)return;vo.i++;voSpeak()},350))};
+  const af=`${vo.u.id}_${vo.si}_${vo.i}.mp3`;
+  if(typeof AUDIO!=="undefined"&&AUDIO.includes(af)){const au=new Audio("audio/"+af);au.playbackRate=vo.rate;au.onended=next;au.onerror=()=>vo.timers.push(setTimeout(next,dur));vo.au=au;au.play().catch(()=>vo.timers.push(setTimeout(next,dur)));return}
+  if(SYN){const ut=new SpeechSynthesisUtterance(txt);ut.lang="ja-JP";ut.rate=vo.rate;const v=SYN.getVoices().find(v=>/^ja/i.test(v.lang));if(v)ut.voice=v;
+    ut.onend=next;ut.onerror=e=>{if(e.error!=="interrupted"&&e.error!=="canceled")next()};vo.ut=ut;SYN.speak(ut)}
+  else vo.timers.push(setTimeout(next,dur));
+}
+function voPlay(){if(!vo)return;if(vo.i>=vo.list.length){vo.i=0;vo.shown=[]}voStop();vo.playing=true;voSpeak()}
+function voGo(d){if(!vo)return;const was=vo.playing;voStop();vo.i=Math.max(0,Math.min(vo.list.length-1,vo.i+d));
+  keysIn({t:vo.list.slice(0,vo.i).map(x=>x.t).join("")}).forEach(k=>{if(!vo.shown.includes(k))vo.shown.push(k)});
+  if(was){vo.playing=true;voSpeak()}else voRender()}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-vo]");if(!b||!vo)return;e.stopPropagation();
+  const a=b.dataset.vo;
+  if(a==="close")voClose();
+  else if(a==="toggle"){if(vo.playing){voStop();voRender()}else voPlay()}
+  else if(a==="prev")voGo(-1);else if(a==="next")voGo(1);
+  else if(a==="again"){vo.i=0;vo.shown=[];voPlay()}
+  else if(a==="rate"){vo.rate=vo.rate===1?1.25:vo.rate>1?0.8:1;store.set("rate",vo.rate);const was=vo.playing;voStop();if(was){vo.playing=true;voSpeak()}else voRender()}
+  else if(a==="mini"){const u=vo.u,si=vo.si;voClose();miniOpen(u,si)}
+},true);
+if(SYN&&SYN.onvoiceschanged!==undefined)SYN.onvoiceschanged=()=>{};
+
+function burst(x,y){for(let i=0;i<14;i++){const e=document.createElement("span");e.className="burst";e.textContent=["🌸","✨","🎉","⭐"][i%4];e.style.left=x+"px";e.style.top=y+"px";const a=Math.random()*Math.PI*2,r=60+Math.random()*90;e.style.setProperty("--dx",Math.cos(a)*r+"px");e.style.setProperty("--dy",Math.sin(a)*r-40+"px");document.body.appendChild(e);setTimeout(()=>e.remove(),950)}}
+function nextBtn(m,t){return `<div class="row" style="justify-content:center;margin:20px 0"><button class="btn fill" data-m="${m}">${t} →</button></div>`}
+
+/* ----- 4択テスト ----- */
+let qz=null;
+const ansOf=q=>q.a!=null?q.c[q.a]:q.c[0];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const QM=[["all","ぜんぶ"],["b","基本の一問一答"],["n","試験形式"]];
+/* 全問を1ページに並べる。タップするとその場で○×と解説が出る */
+function startQuiz(u,list,mode){
+  mode=mode||(qz&&qz.u===u.id&&qz.mode)||"all";
+  const src=list||u.quiz.map((q,i)=>i).filter(i=>mode==="all"||(mode==="n")===(u.quiz[i].t==="n"));
+  const ch={};src.forEach(i=>{const q=u.quiz[i];ch[i]=q.fixed?q.c.slice():shuffle(q.c)});
+  qz={u:u.id,mode,full:!list,order:src,ch,ans:{}};
+}
+function qItem(u,i,n){
+  const q=u.quiz[i],A=ansOf(q),my=qz.ans[i],done=my!=null;
+  return `<section class="card" id="q${i}"><div class="qhead"><span>第${n}問</span>${done?`<span>${my===A?"⭕":"✖"}</span>`:""}</div>
+   ${q.t==="n"?`<span class="qtype">試験形式</span>`:""}<p class="q">${mt2(q.q)}</p>${q.fig?`<div class="qfig">${q.fig}</div>`:""}
+   <div class="choices">${qz.ch[i].map((c,k)=>{let cl="";if(done){if(c===A)cl="ok";else if(c===my)cl="ng"}return `<button class="${cl}" data-ans="${i}:${k}" ${done?"disabled":""}><b>${"アイウエ"[k]}</b><span>${mt2(c)}</span></button>`}).join("")}</div>
+   ${done?`<div class="fb ${my===A?"ok":"ng"}"><strong>${my===A?"⭕ 正解！":"✖ ざんねん。正解は「"+mt2(A)+"」"}</strong><br>${mt2(q.e||"")}${TERMS[A]?` <span class="gl" data-k="${esc(A)}" tabindex="0">くわしく</span>`:""}</div>`:""}
+  </section>`;
+}
+function qStat(u){
+  const n=qz.order.length, done=qz.order.filter(i=>qz.ans[i]!=null), ok=done.filter(i=>qz.ans[i]===ansOf(u.quiz[i])).length;
+  return {n,done:done.length,ok,wrong:done.filter(i=>qz.ans[i]!==ansOf(u.quiz[i]))};
+}
+function qHead(u){const s=qStat(u),best=store.get("best:"+u.id,null);
+  return `<div class="qhead"><span>答えた数 ${s.done} / ${s.n}問</span><span>正解 ${s.ok}${best!=null?`　ベスト ${best}%`:""}</span></div><div class="bar"><i style="width:${s.done/s.n*100}%"></i></div>`}
+function qResult(u){
+  const s=qStat(u); if(s.done<s.n)return `<p class="howto" style="text-align:center">全部答えると、ここに結果が出ます。</p>`;
+  const pct=Math.round(s.ok/s.n*100), best=store.get("best:"+u.id,null);
+  if(qz.full&&qz.mode==="all"&&(best==null||pct>best))store.set("best:"+u.id,pct);
+  const msg=pct==100?"全問正解！すばらしい！":pct>=80?"よくできました！あと少しで満点！":pct>=50?"いい調子！まちがえた所を見直そう。":"大丈夫。説明文を読んでからもう一度やってみよう。";
+  return `<section class="card" style="text-align:center"><div class="score">${s.ok} / ${s.n}</div><p>${msg}</p>
+   <div class="row" style="justify-content:center">${s.wrong.length?`<button class="btn fill" data-act="retryWrong">まちがえた${s.wrong.length}問をやり直す</button>`:""}<button class="btn" data-act="restart">はじめから</button><button class="btn ghost" data-m="flow">説明を読む</button></div></section>`+uStatLine(u);
+}
+function quiz(u){
+  if(!qz||qz.u!==u.id)startQuiz(u);
+  return head(u)+`<div class="maptabs">${QM.map(([k,n])=>`<button class="btn ${qz.mode===k&&qz.full?"fill":"ghost"}" data-qm="${k}">${n}</button>`).join("")}</div>
+   <div class="qsticky" id="qhead">${qHead(u)}</div>`+qz.order.map((i,n)=>qItem(u,i,n+1)).join("")+`<div id="qres">${qResult(u)}</div>`;
+}
+
+/* ----- 用語 ----- */
+function terms(u){
+  const strs=[];(function w(o){if(typeof o==="string")strs.push(o);else if(o&&typeof o==="object")Object.values(o).forEach(w)})(u);
+  const keys=[...new Set((strs.join("\n").match(/\[\[(.+?)\]\]|\(\((.+?)\)\)/g)||[]).map(m=>{const x=m.slice(2,-2).split("=");return x[1]||strip(x[0])}))].filter(k=>TERMS[k]);
+  const cats=[...new Set(keys.map(k=>TERMS[k].c))];
+  return head(u)+`<p class="howto">この単元に出てくる言葉の一覧です。タップすると説明が出ます。</p>`+cats.map(c=>{const ks=keys.filter(k=>TERMS[k].c===c);return ks.length?`<section class="card"><h3><span class="chip ${c}">${c}</span>（${ks.length}）</h3><div class="terms">${ks.map(k=>`<button data-k="${esc(k)}">${esc(k)}<small>${esc(TERMS[k].r)}</small></button>`).join("")}</div></section>`:""}).join("");
+}
+
+/* ----- 描画 ----- */
+/* ----- 進捗 ----- */
+const ABC_KEY="gamba_math_status_v1";
+const abcAll=()=>{try{return JSON.parse(localStorage.getItem(ABC_KEY)||"{}")}catch(e){return {}}};
+function setABC(id,g){const a=abcAll();if(a[id]===g)delete a[id];else a[id]=g;try{localStorage.setItem(ABC_KEY,JSON.stringify(a))}catch(e){}}
+function markRead(u,si,on){const r=store.get("read:"+u.id,[]);const i=r.indexOf(si);if(on&&i<0)r.push(si);else if(!on&&i>=0)r.splice(i,1);store.set("read:"+u.id,r)}
+function saveMini(u,sec,ok,n){const k="mini:"+u.id;const m=store.get(k,{});const key=sec==null?"u":String(sec);const pct=Math.round(ok/n*100);if(m[key]==null||pct>m[key]){m[key]=pct;store.set(k,m)}}
+function uProg(u){const r=store.get("read:"+u.id,[]).filter(i=>i<u.flow.length).length, nf=u.flow.length;
+  const m=store.get("mini:"+u.id,{}), mv=Object.values(m), mini=mv.length?Math.max(...mv):null, best=store.get("best:"+u.id,null);
+  const pct=Math.round((r/nf)*50+(best!=null?best/2:0));return {r,nf,mini,best,pct,abc:abcAll()[u.id]||""}}
+function uStatLine(u){const p=uProg(u);return `<p class="ustat"><span>📖 解説 ${p.r}/${p.nf}</span><span>✏️ ミニテスト ${p.mini!=null?p.mini+"%":"—"}</span><span>🏁 4択テスト ${p.best!=null?p.best+"%":"—"}</span><span>進み具合 <span class="pbar"><i style="width:${p.pct}%"></i></span>${p.pct}%</span></p>`}
+function prog(){
+  const ps=UNITS.map(uProg), done=ps.filter(p=>p.pct>=100).length, started=ps.filter(p=>p.pct>0).length, a=ps.filter(p=>p.abc==="a").length;
+  return `<h2>📊 単元ごとの進捗</h2><p class="howto">この端末に記録されます。「進み具合」は、解説を読んだ割合（半分）と4択テストのベスト（半分）から出しています。A・B・Cは自分の手ごたえです。</p>
+  <div class="sumtotal"><div><b>${done}</b>完了した単元</div><div><b>${started}</b>始めた単元</div><div><b>${a}</b>A（OK）の単元</div><div><b>${UNITS.length}</b>単元の数</div></div>`+
+  GROUPS.map(([n,f])=>{const us=UNITS.map((u,i)=>[u,i]).filter(([u])=>f(u));
+   const lg=(typeof LEGACY!=="undefined"?LEGACY:[]).filter(u=>f(u)&&!UNITS.some(x=>x.id===u.id)), ab=abcAll();
+   const rows=[...us.map(x=>[x[0].no,x]),...lg.map(u=>[u.no,u])].sort((a,b)=>a[0]-b[0]).map(r=>r[1]);
+   return `<section class="card"><h3>${n}</h3><div class="scroll"><table class="prog"><thead><tr><th>単元</th><th>解説</th><th>ミニ</th><th>4択</th><th>進み具合</th><th>手ごたえ</th></tr></thead><tbody>${rows.map(r=>{if(!Array.isArray(r)){const u=r,g=ab[u.id]||"";return `<tr><td><a href="${esc(u.href)}" style="color:var(--ink);font-weight:700">${u.no}. ${esc(u.title)}</a><br><small style="color:var(--sub)">もとのページ</small></td><td colspan="4" style="color:var(--sub);font-size:13px">もとのページで学習できます</td><td><span class="abc">${["a","b","c"].map(x=>`<button class="${x} ${g===x?"on":""}" data-abc="${u.id}:${x}">${x.toUpperCase()}</button>`).join("")}</span></td></tr>`}const [u,i]=r;const p=uProg(u);
+    return `<tr><td><button class="ubtn" data-u="${i}">${u.no}. ${esc(u.title)}</button></td><td>${p.r}/${p.nf}</td><td>${p.mini!=null?p.mini+"%":"—"}</td><td>${p.best!=null?p.best+"%":"—"}</td><td style="white-space:nowrap"><span class="pbar"><i style="width:${p.pct}%"></i></span>${p.pct}%</td><td><span class="abc">${["a","b","c"].map(g=>`<button class="${g} ${p.abc===g?"on":""}" data-abc="${u.id}:${g}" aria-label="${g.toUpperCase()}">${g.toUpperCase()}</button>`).join("")}</span></td></tr>`}).join("")}</tbody></table></div></section>`}).join("")+
+  `<p class="howto">A＝OK　B＝要復習　C＝何度も。</p>`;
+}
+const VIEWS={flow,quiz,terms,prog};
+function render(scroll){
+  const u=UNITS[st.u];
+  renderTabs();
+  $("#main").innerHTML=VIEWS[st.m](u);
+  document.querySelectorAll("[data-sim]").forEach(el=>{try{SIMS[el.dataset.sim].init(el)}catch(e){console.error(e)}});
+  const sheetOK=st.m==="flow";
+  $("#sheetBtn").classList.toggle("hide",!sheetOK);if(!sheetOK)$("#openAll").classList.add("hide");else $("#openAll").classList.toggle("hide",!st.sheet);
+  document.body.classList.toggle("sheet",st.sheet&&sheetOK);
+  const hs=st.m==="prog"?"prog":u.id.toLowerCase()+"-"+st.m; if(location.hash.slice(1)!==hs)history.replaceState(null,"","#"+hs);
+  store.set("last",{u:st.u,m:st.m});
+  if(scroll)window.scrollTo({top:0});
+  const sel=document.querySelector(".units [aria-selected=true]");if(sel)sel.scrollIntoView({block:"nearest",inline:"nearest"});
+}
+function setSheet(on){st.sheet=on;document.querySelectorAll(".rs.open").forEach(e=>e.classList.remove("open"));
+  $("#sheetBtn").textContent=on?"赤シート ON":"赤シート OFF";$("#openAll").classList.toggle("hide",!on);document.body.classList.toggle("sheet",on)}
+
+function showTerm(k){
+  const t=TERMS[k]; if(!t){toast("この語句の説明はありません");return}
+  const relB=(t.rel||[]).filter(r=>TERMS[r]).map(r=>`<button class="relb" data-k="${esc(r)}">${esc(r)}</button>`).join("");
+  $("#popBox").innerHTML=`<div class="popin"><span class="chip ${esc(t.c)}">${esc(t.c)}</span><h4>${esc(k)}</h4><p class="rd">${esc(t.r)}${t.y?`　<span class="yy">${esc(t.y)}</span>`:""}</p><p>${mt2(t.d)}</p>
+   ${t.ev?`<div class="dl"><b>${t.c==="人物"||t.c==="出来事"?"主なできごと":"くわしく"}</b><ul>${t.ev.map(x=>`<li>${mt2(x)}</li>`).join("")}</ul></div>`:""}
+   ${t.more?`<div class="dl more"><b>もっと知りたい</b><p>${mt2(t.more)}</p></div>`:""}
+   ${t.tip?`<div class="exam">${mt2(t.tip)}</div>`:""}
+   ${relB?`<div class="dl"><b>関連する語句</b><div class="rels">${relB}</div></div>`:""}</div>
+   <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn fill" data-act="close">とじる</button></div>`;
+  $("#pop").classList.add("on"); $("#popBox").scrollTop=0; $("#popBox [data-act=close]").focus({preventScroll:true});
+}
+function closePop(){$("#pop").classList.remove("on")}
+
+document.addEventListener("click",e=>{
+  const el=e.target.closest("[data-era],[data-u],[data-m],[data-ans],[data-act],[data-k],[data-qm],[data-mt],[data-abc]");
+  if(!el)return;
+  const d=el.dataset, u=UNITS[st.u];
+  if(d.era!=null){st.era=+d.era;render();return}
+  if(d.u!=null){st.u=+d.u;st.era=null;if(st.m==="prog")st.m="flow";render(true);return}
+  if(d.m){e.preventDefault();st.m=d.m;render(true);return}
+  if(d.abc){const [id,g]=d.abc.split(":");setABC(id,g);render();return}
+  if(d.qm){startQuiz(u,null,d.qm);render();return}
+  if(d.mt!=null){const [k,j]=d.mt.split(":").map(Number),x=mt.items[k];if(x.ans!=null)return;x.ans=x.ch[j];const good=x.ans===ansOf(x.q);const sc=$("#popBox").scrollTop;miniRender(u);$("#popBox").scrollTop=sc;if(good)burst(e.clientX,e.clientY);return}
+  if(d.ans!=null){const [i,k]=d.ans.split(":").map(Number);if(qz.ans[i]!=null)return;qz.ans[i]=qz.ch[i][k];
+    const n=qz.order.indexOf(i)+1;document.getElementById("q"+i).outerHTML=qItem(u,i,n);$("#qhead").innerHTML=qHead(u);$("#qres").innerHTML=qResult(u);return}
+  switch(d.act){
+    case "restart":startQuiz(u,null,qz.mode);render(true);return;
+    case "retryWrong":startQuiz(u,qStat(u).wrong,qz.mode);render(true);return;
+    case "close":closePop();return;
+    case "mini":miniOpen(u,d.sec!=null?+d.sec:null);return;
+    case "voice":voOpen(u,+d.sec);return;
+    case "done":{const si=+d.sec,on=!store.get("read:"+u.id,[]).includes(si);markRead(u,si,on);el.classList.toggle("on",on);el.textContent=on?"✓ 読んだ":"□ 読んだ";const sl=document.querySelector(".ustat");if(sl)sl.outerHTML=uStatLine(u);renderTabs();return}
+    case "zoom":$("#popBox").innerHTML=`<div style="overflow:auto;max-height:72vh;border-radius:10px"><img src="${el.src}" alt="" style="width:200%;max-width:none;display:block"></div><p class="howto">指で動かして見られます。</p><div class="row" style="justify-content:flex-end"><button class="btn fill" data-act="close">とじる</button></div>`;$("#pop").classList.add("on");return;
+  }
+  if(d.act==="img")return;
+  if(d.k!=null){
+    if(el.closest(".vo"))return;
+    if(el.classList.contains("rs")&&document.body.classList.contains("sheet")&&!el.classList.contains("open")){el.classList.add("open");return}
+    if(d.k)showTerm(d.k);
+  }
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(vo)voClose();else closePop()}if((e.key==="Enter"||e.key===" ")&&e.target.matches(".rs,.gl")){e.preventDefault();e.target.click()}});
+$("#pop").addEventListener("click",e=>{if(e.target.id==="pop")closePop()});
+$("#sheetBtn").addEventListener("click",()=>setSheet(!st.sheet));
+$("#openAll").addEventListener("click",()=>{const all=document.querySelectorAll(".rs");const anyHidden=[...all].some(x=>!x.classList.contains("open"));all.forEach(x=>x.classList.toggle("open",anyHidden));$("#openAll").textContent=anyHidden?"ぜんぶかくす":"ぜんぶめくる"});
+document.addEventListener("change",e=>{
+  if(e.target.dataset.act!=="img"||!e.target.files[0])return;
+  const u=UNITS[st.u], fr=new FileReader();
+  fr.onload=()=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,1400/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=im.width*sc;c.height=im.height*sc;c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+    const url=c.toDataURL("image/jpeg",.82); if(!store.set("img:"+u.id,url))toast("保存できませんでした（容量オーバー）");render()};im.src=fr.result};
+  fr.readAsDataURL(e.target.files[0]);
+});
+window.addEventListener("hashchange",()=>{if(location.hash==="#prog"){if(st.m!=="prog"){st.m="prog";render(true)}return}const m=location.hash.slice(1).match(/^[mM](\d+)(?:-(\w+))?$/);if(!m)return;const i=UNITS.findIndex(u=>u.no==m[1]);if(i>=0&&(i!==st.u||(m[2]&&m[2]!==st.m))){st.u=i;st.era=null;if(m[2])st.m=m[2];render(true)}});
+if(!h){const l=store.get("last",null);if(l&&UNITS[l.u]){st.u=l.u;st.m=MODES.some(x=>x[0]===l.m)?l.m:"flow"}}
+render();
+}
+</script>
+</body>
+</html>
