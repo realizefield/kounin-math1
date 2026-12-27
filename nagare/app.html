@@ -34,6 +34,8 @@ h1{font-size:clamp(24px,5vw,34px);line-height:1.15;margin:0 0 4px;font-weight:90
 .eratabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
 .units .eratabs button{flex:1 1 0;justify-content:center;max-width:140px;border:2px solid rgba(255,255,255,.6);background:transparent;color:#fff;border-radius:10px;padding:6px 8px;font-weight:900;font-size:15px;min-height:42px;position:relative}
 .units .eratabs button[aria-selected=true]{background:#fff;color:var(--hd);border-color:#fff}
+.mpun{font-family:var(--bf,sans-serif);font-size:.83em}
+@media(max-width:600px){.units .eratabs{display:grid;grid-template-columns:repeat(3,1fr)}.units .eratabs button{max-width:none}}
 .eratabs i{font-style:normal;font-size:9px;position:absolute;top:2px;right:4px}
 .erarow>span{flex:none;font-weight:900;font-size:13px;background:rgba(255,255,255,.95);color:var(--red);border-radius:8px;padding:2px 8px;margin-right:2px}
 .units button{flex:none;border:0;border-radius:999px;padding:4px 12px 4px 4px;background:rgba(255,255,255,.18);color:#fff;font-weight:700;font-size:14px;line-height:1.3;min-height:40px;display:inline-flex;align-items:center;gap:6px}
@@ -155,6 +157,7 @@ th{background:var(--redbg);color:var(--red);font-weight:700}
 .sim{margin:10px 0 12px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
 .sim h5{margin:0 0 6px;font-size:15px;color:var(--green)}.sim h5::before{content:"👆 さわってみよう　";font-size:12px}
 .sim svg{display:block;width:100%;height:auto;max-height:340px}
+.sim .katex svg{height:inherit;max-height:none}
 .sim .simctl{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px}
 .sim .simctl button{border:2px solid var(--green);background:var(--paper);color:var(--green);border-radius:999px;padding:4px 14px;font-weight:700;font-size:15px;min-height:40px}
 .sim .simctl button.on{background:var(--green);color:#fff}
@@ -260,7 +263,7 @@ const strip=s=>s.replace(/\{([^:{}]+):[^{}]+\}/g,"$1").replace(/\*\*/g,"");
 const ruby=s=>s.replace(/\{([^:{}]+):([^{}]+)\}/g,"<ruby>$1<rt>$2</rt></ruby>");
 const kx=t=>{try{const h=katex.renderToString(t,{throwOnError:false});return t.replace(/\\[a-z]+/g,"~").length<16?`<span style="white-space:nowrap">${h}</span>`:h}catch(e){return esc(t)}};
 /* $tex$ または $tex|よみ$ を数式にする。{{…}} は語句説明のない赤シート */
-function withMath(s,f){const M=[];s=s.replace(/\$([^$|]+)(?:\|[^$]*)?\$/g,(m,t)=>{M.push(kx(t));return "\u0001"+(M.length-1)+"\u0002"});return f(s).replace(/\u0001(\d+)\u0002/g,(m,i)=>M[i])}
+function withMath(s,f){const M=[];s=s.replace(/\$([^$|]+)(?:\|[^$]*)?\$/g,(m,t)=>{M.push(kx(t));return "\u0001"+(M.length-1)+"\u0002"});return f(s).replace(/（(\u0001\d+\u0002)）/g,(m,x)=>M[x.slice(1,-1)].startsWith("<span style")?`<span style="white-space:nowrap">（${x}）</span>`:m).replace(/\u0001(\d+)\u0002([、。・」])/g,(m,i,p)=>M[i].startsWith("<span style")?`<span style="white-space:nowrap">${M[i]}${p}</span>`:M[i].endsWith("</span></span></span>")?M[i].slice(0,-21)+`<span class="mpun">${p}</span></span></span></span>`:M[i]+p).replace(/\u0001(\d+)\u0002/g,(m,i)=>M[i])}
 const mt2=s=>withMath(String(s),esc);
 function fmt(s){return withMath(s,s=>{
   s=s.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\{\{(.+?)\}\}/g,'<span class="rs" data-k="" tabindex="0">$1</span>');

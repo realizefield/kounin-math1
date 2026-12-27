@@ -30,8 +30,8 @@ const LEGACY = [];
 /* ---------- 数式の読み（音声用） ---------- */
 function YOMI(t){
   const KANA={a:"エー",b:"ビー",c:"シー",d:"ディー",f:"エフ",k:"ケー",m:"エム",n:"エヌ",p:"ピー",q:"キュー",r:"アール",s:"エス",x:"エックス",y:"ワイ",z:"ゼット",A:"エー",B:"ビー",C:"シー",D:"ディー",R:"アール",S:"エス",U:"ユー",Q:"キュー",P:"ピー",O:"オー",H:"エイチ",M:"エム",N:"エヌ"};
-  const OP={"=":" イコール","<":" 小なり",">":" 大なり"};
-  const CMD={leqq:" 小なりイコール",geqq:" 大なりイコール",leq:" 小なりイコール",geq:" 大なりイコール",neq:" ノットイコール",times:"かける",div:"わる",pm:"プラスマイナス",cdot:"かける",alpha:"アルファ",beta:"ベータ",theta:"シータ",sin:"サイン",cos:"コサイン",tan:"タンジェント",cap:"かつ",cup:"または",ldots:"てんてんてん",cdots:"てんてんてん",overline:"バー",circ:"度",triangle:"三角形",angle:"角",fallingdotseq:"、およそ、",to:"、",Rightarrow:"、ならば、"};
+  const OP={"=":" イコール",":":"たい","<":" 小なり",">":" 大なり"};
+  const CMD={cap:" かつ ",cup:" または ",emptyset:"くうしゅうごう",Rightarrow:"ならば、",leqq:" 小なりイコール",geqq:" 大なりイコール",leq:" 小なりイコール",geq:" 大なりイコール",neq:" ノットイコール",times:"かける",div:"わる",pm:"プラスマイナス",cdot:"かける",alpha:"アルファ",beta:"ベータ",theta:"シータ",sin:"サイン",cos:"コサイン",tan:"タンジェント",cap:"かつ",cup:"または",ldots:"てんてんてん",cdots:"てんてんてん",overline:"バー",circ:"度",triangle:"三角形",angle:"角",fallingdotseq:"、およそ、",to:"、",Rightarrow:"、ならば、"};
   let i=0;
   const grp=()=>{while(t[i]===" ")i++;if(t[i]==="{"){let d=0,j=i;for(;j<t.length;j++){if(t[j]==="{")d++;if(t[j]==="}"&&--d===0)break}const g=t.slice(i+1,j);i=j+1;return g}if(t[i]==="\\"){const m=/^\\[A-Za-z]+/.exec(t.slice(i));i+=m[0].length;return m[0]}return t[i++]};
   let out="",prev=null; /* prev: 直前が値かどうか（−の読み分け） */
@@ -41,9 +41,9 @@ function YOMI(t){
     if(c==="-"){out+=prev==="v"?"ひく":"マイナス";i++;prev=null;continue}
     if(c==="+"){out+=prev==="v"?"たす":"プラス";i++;prev=null;continue}
     if(OP[c]){out+=OP[c];i++;prev=null;continue}
-    if(c==="("){out+=" カッコ ";i++;prev=null;continue}
+    if(c==="("){out+=/^\([^()]*,/.test(t.slice(i))?"":" カッコ ";i++;prev=null;continue}
     if(c===")"){i++;prev="v";out+=" ";continue}
-    if(c==="^"){i++;const g=grp();out+=g==="\\circ"?"度":"の"+YOMI(g)+"乗";prev="v";continue}
+    if(c==="^"){i++;const g=grp();out+=g==="\\circ"?"度":(/(サイン|コサイン|タンジェント)$/.test(out)?"":"の")+YOMI(g)+"乗";prev="v";continue}
     if(c==="_"){i++;out+=YOMI(grp());prev="v";continue}
     if(c===","){out+="、";i++;prev=null;continue}
     if(c==="\\"){const m=/^\\([A-Za-z]+|.)/.exec(t.slice(i));i+=m[0].length;const k=m[1];
@@ -67,10 +67,11 @@ function SAY(x){
    .replace(/\{\{(.+?)\}\}/g,"$1")
    .replace(/\[\[(.+?)\]\]/g,(m,a)=>{const [t,k]=a.split("=");const key=k||strip(t);return TERMS[key]&&!k?TERMS[key].r:t})
    .replace(/\(\((.+?)\)\)/g,(m,a)=>a.split("=")[0]).replace(/\{([^:{}]+):([^{}]+)\}/g,"$2").replace(/\*\*/g,"")
-   .replace(/→/g,"、").replace(/[＝=]/g,"は、").replace(/[「」『』（）()]/g," ").replace(/〜/g,"から")
+   .replace(/「〜/g,"「なになに").replace(/[●○]/g,"").replace(/→/g,"、").replace(/[＝=]/g,"は、").replace(/[「」『』（）()]/g," ").replace(/〜/g,"から")
    .replace(/×/g,"かける").replace(/÷/g,"わる").replace(/−/g,"マイナス").replace(/°/g,"度").replace(/＋/g,"プラス")
    .replace(/＜/g,"小なり").replace(/＞/g,"大なり").replace(/≦/g,"小なりイコール").replace(/≧/g,"大なりイコール");
   SAYFIX.concat([["小なり","しょうなり"],["大なり","だいなり"],["x軸","エックスじく"],["y軸","ワイじく"],["2乗","にじょう"],["または"," または "],["①","1、"],["②","2、"],["③","3、"],["④","4、"]]).forEach(([a,b])=>{s=s.split(a).join(b)});
+  s=s.replace(/角(?=シータ|エー|ビー|シー|[A-C])/g,"かく").replace(/(\d) ?m(?![a-zA-Z])/g,"$1メートル").replace(/第1四分位数/g,"だいいちしぶんいすう").replace(/第3四分位数/g,"だいさんしぶんいすう").replace(/四分位/g,"しぶんい").replace(/空集合/g,"くうしゅうごう").replace(/正の/g,"せいの").replace(/負の/g,"ふの").replace(/散布図/g,"さんぷず").replace(/偽/g,"ぎ").replace(/真(?!ん)/g,"しん");
   return s.replace(/ +/g," ").replace(/ ?、[、 ]*/g,"、").trim().replace(/、([。！？])/g,"$1");
 }
 /* カード→読み上げる文のリスト（ex は黒板つき） */
@@ -103,3 +104,89 @@ const GR = {
     }},
   svg(g,inner,label){return `<svg viewBox="0 0 ${g.w} ${g.h}" role="img" aria-label="${label||"グラフ"}">${inner}</svg>`}
 };
+
+/* ---------- 書きやすくする小道具 ---------- */
+/* QZ(カード番号, 問題, [正解,×,×,×], 解説, 図) / QN＝試験形式 / RUI＝過去問類題（解き方つき） / EXM＝例題 */
+const QZ=(s,q,c,e,fig)=>fig?{s,q,c,e,fig}:{s,q,c,e};
+const QN=(q,c,e,fig)=>fig?{t:"n",q,c,e,fig}:{t:"n",q,c,e};
+const STEPS=a=>a.map(([m,t])=>({m,t}));
+const RUI=(q,c,st,fig)=>fig?{q,c,steps:STEPS(st),fig}:{q,c,steps:STEPS(st)};
+const EXM=(q,st)=>({q,steps:STEPS(st)});
+const mns=x=>String(x).replace("-","−");
+
+/* さわれる図：sl＝スライダー [[キー,名前,最小,最大,はじめ,きざみ]]、bt＝ボタン [[値,表示]]、draw(v)→[SVGの中身, 説明] */
+function mkSim(o){
+  const w=o.w||340,h=o.h==null?220:o.h;
+  return {title:o.title,html:`${h>0?`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${o.title}"><g class="g"></g></svg>`:""}<div class="simctl">${(o.bt||[]).map(b=>`<button data-bt="${b[0]}">${b[1]}</button>`).join("")}${(o.sl||[]).map(s=>`<label class="sl">${s[1]}<input data-sl="${s[0]}" type="range" min="${s[2]}" max="${s[3]}" value="${s[4]}" step="${s[5]||1}"></label>`).join("")}</div><p class="simmsg"></p>`,
+    init(el){const v={b:o.bt?String(o.bt[0][0]):""};(o.sl||[]).forEach(s=>v[s[0]]=s[4]);
+      const d=()=>{const r=o.draw(v);if(h>0)SV.q(el,".g").innerHTML=r[0];SV.msg(el,r[1]);SV.qa(el,"[data-bt]").forEach(x=>x.classList.toggle("on",x.dataset.bt===v.b))};
+      el.addEventListener("input",e=>{const k=e.target.dataset.sl;if(k){v[k]=+e.target.value;d()}});
+      el.addEventListener("click",e=>{const x=e.target.closest("[data-bt]");if(x){v.b=x.dataset.bt;if(o.on)o.on(v,el);d()}});d()}}}
+/* 早押しゲーム：gen()→{q:問題HTML, c:[選択肢HTML], a:正解番号, e:解説HTML} */
+function mkGame(o){return {title:o.title,html:`<div class="gq" style="text-align:center;font-size:21px;font-weight:900;padding:10px 0;min-height:56px"></div><div class="simctl gc"></div><p class="simmsg"></p>`,
+  init(el){let cur,run=0;const next=()=>{cur=o.gen();SV.q(el,".gq").innerHTML=cur.q;SV.q(el,".gc").innerHTML=cur.c.map((c,i)=>`<button data-bt="${i}">${c}</button>`).join("")};
+    el.addEventListener("click",e=>{const x=e.target.closest("[data-bt]");if(!x)return;const p=cur,ok=+x.dataset.bt===p.a;run=ok?run+1:0;next();
+      SV.msg(el,`${ok?"⭕ 正解！":"✖ ざんねん。"} さっきの答えは <b>${p.c[p.a]}</b>。<br>${p.e||""}${run>=3?`<br>🎉 ${run}問れんぞく正解！`:""}`)});
+    next();SV.msg(el,o.lead||"答えをタップしよう。")}}}
+const RND=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const PICK=a=>a[Math.floor(Math.random()*a.length)];
+/* 選択肢をまぜる：[正解,×,…]→{c,a} */
+const MIX=a=>{const o=[...new Set(a)].map((t,i)=>[Math.random(),t,i]).sort((x,y)=>x[0]-y[0]);return {c:o.map(x=>x[1]),a:o.findIndex(x=>x[2]===0)}};
+/* TeX の係数つき多項式 [2次,1次,定数] */
+const POLY=(a,x)=>{x=x||"x";let s="";a.forEach((k,i)=>{const d=a.length-1-i;if(!k)return;const m=Math.abs(k);s+=(k<0?"-":s?"+":"")+(m===1&&d?"":m)+(d?x+(d>1?"^"+d:""):"")});return s||"0"};
+
+/* ---------- 図 ---------- */
+const FIG={
+  /* 三角形：A,B,C は座標、a,b,c は辺のラベル、aA,aB,aC は角のラベル、r は直角の頂点 */
+  tri(o){const P={A:o.A,B:o.B,C:o.C},w=o.w||300,h=o.h||190,m=o.m||34,xs=Object.values(P).map(p=>p[0]),ys=Object.values(P).map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),k=Math.min((w-2*m)/(x1-x0),(h-2*m)/(y1-y0)),ox=(w-k*(x1-x0))/2,oy=(h-k*(y1-y0))/2;
+    const S={};for(const n in P)S[n]=[ox+(P[n][0]-x0)*k,h-oy-(P[n][1]-y0)*k];const G=[(S.A[0]+S.B[0]+S.C[0])/3,(S.A[1]+S.B[1]+S.C[1])/3];
+    const T=(x,y,t,c,s)=>`<text x="${x.toFixed(1)}" y="${(y+5).toFixed(1)}" font-size="${s||15}" text-anchor="middle" fill="${c||"var(--ink)"}" paint-order="stroke" stroke="var(--paper)" stroke-width="3">${t}</text>`;
+    const un=(p,q)=>{const d=Math.hypot(q[0]-p[0],q[1]-p[1])||1;return [(q[0]-p[0])/d,(q[1]-p[1])/d]};
+    let s=(o.pre?o.pre(S,k):"")+`<polygon points="${["A","B","C"].map(n=>S[n].map(v=>v.toFixed(1)).join(",")).join(" ")}" fill="${o.fill||"#d9730d"}" fill-opacity=".12" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"/>`;
+    [["a","B","C"],["b","C","A"],["c","A","B"]].forEach(([e,p,q])=>{const M=[(S[p][0]+S[q][0])/2,(S[p][1]+S[q][1])/2],u=un(S[p],S[q]);let nn=[-u[1],u[0]];if((M[0]-G[0])*nn[0]+(M[1]-G[1])*nn[1]<0)nn=[-nn[0],-nn[1]];
+      const col=o["c"+e];if(col)s+=`<line x1="${S[p][0]}" y1="${S[p][1]}" x2="${S[q][0]}" y2="${S[q][1]}" stroke="${col}" stroke-width="5" stroke-linecap="round"/>`;if(o[e]!=null&&o[e]!=="")s+=T(M[0]+nn[0]*(11+String(o[e]).length*2.6*Math.abs(nn[0])),M[1]+nn[1]*14,o[e],col||"var(--ink)",16)});
+    ["A","B","C"].forEach(n=>{const [p,q]=["A","B","C"].filter(x=>x!==n),u=un(S[n],S[p]),v=un(S[n],S[q]),bi=un([0,0],[u[0]+v[0],u[1]+v[1]]);
+      if(o.names!==false)s+=T(S[n][0]-bi[0]*15,S[n][1]-bi[1]*15,(o.nm&&o.nm[n])||n,null,15);
+      if(o.r===n)s+=`<polyline points="${S[n][0]+u[0]*12},${S[n][1]+u[1]*12} ${S[n][0]+(u[0]+v[0])*12},${S[n][1]+(u[1]+v[1])*12} ${S[n][0]+v[0]*12},${S[n][1]+v[1]*12}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`;
+      const L=o["a"+n];if(L!=null){const R=17,cr=u[0]*v[1]-u[1]*v[0];s+=`<path d="M${S[n][0]+u[0]*R} ${S[n][1]+u[1]*R} A${R} ${R} 0 0 ${cr>0?1:0} ${S[n][0]+v[0]*R} ${S[n][1]+v[1]*R}" fill="none" stroke="#c8372d" stroke-width="2"/>`+(L?T(S[n][0]+bi[0]*36,S[n][1]+bi[1]*32,L,"#c8372d",14):"")}});
+    s+=o.post?o.post(S,k,T):"";return o.raw?s:`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="三角形の図">${s}</svg>`},
+  /* 数直線：seg [[左,右,左●?,右●?]]（null＝はてしなく） */
+  nl(o){const w=o.w||320,h=o.h||74,[a,b]=o.x,X=v=>14+(v-a)/(b-a)*(w-28),y=h-30;let s=`<line x1="4" x2="${w-4}" y1="${y}" y2="${y}" stroke="var(--ink)" stroke-width="1.8"/><path d="M${w-4} ${y}l-8 -4v8z" fill="var(--ink)"/>`;
+    for(let i=Math.ceil(a);i<=b;i++)s+=`<line x1="${X(i)}" x2="${X(i)}" y1="${y-4}" y2="${y+4}" stroke="var(--ink)"/>`+(!o.lab||o.lab.includes(i)?`<text x="${X(i)}" y="${y+20}" font-size="13" text-anchor="middle" fill="var(--ink)">${mns(i)}</text>`:"");
+    (o.seg||[]).forEach(([p,q,cp,cq],i)=>{const c=(o.col||["#d6273a","#2f6fd6"])[i%2],Y=y-13-i*13,x0=p==null?2:X(p),x1=q==null?w-2:X(q);s+=`<line x1="${x0}" x2="${x1}" y1="${Y}" y2="${Y}" stroke="${c}" stroke-width="4"/>`;[[p,cp],[q,cq]].forEach(([v,f])=>{if(v!=null)s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${Y}" y2="${y}" stroke="${c}" stroke-width="1.5"/><circle cx="${X(v)}" cy="${Y}" r="5.5" fill="${f?c:"var(--paper)"}" stroke="${c}" stroke-width="2.5"/>`})});
+    return o.raw?s:`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="数直線">${s}</svg>`},
+  /* グラフ：放物線など */
+  gr(o){const g=GR.make(o);return GR.svg(g,g.axes(o.grid?undefined:false)+(o.pre?o.pre(g):"")+(o.f||[]).map(f=>g.curve(f)).join("")+(o.pt||[]).map(p=>g.dot(p[0],p[1],p[3]||"#c8372d",0,4)+g.txt(p[0],p[1],p[2]||"",{dx:p[4]||0,dy:p[5]||18,s:13})).join("")+(o.post?o.post(g):""),o.label)}
+};
+/* たすき掛けの図：上段 l0,r0／下段 l1,r1。sum＝xの前の数 */
+FIG.tasu=o=>{const [a,c]=o.l,[b,d]=o.r,p=a*d,q=c*b,t=(x,y,v,c,s)=>`<text x="${x}" y="${y}" font-size="${s||21}" font-weight="900" text-anchor="middle" fill="${c||"var(--ink)"}">${typeof v==="number"?mns(v):v}</text>`,L=(y1,y2,c)=>`<line x1="66" y1="${y1}" x2="118" y2="${y2}" stroke="${c}" stroke-width="2.5"/>`,A=(y,c)=>`<path d="M160 ${y}h34m-7 -5l7 5l-7 5" fill="none" stroke="${c}" stroke-width="2.5"/>`;
+  const g=L(32,82,"#2f6fd6")+L(82,32,"#d9730d")+t(48,39,a)+t(48,89,c)+t(136,39,b)+t(136,89,d)+A(32,"#d9730d")+A(82,"#2f6fd6")+t(226,39,q,"#d9730d")+t(226,89,p,"#2f6fd6")+`<line x1="24" y1="106" x2="256" y2="106" stroke="var(--ink)" stroke-width="2"/>`+t(48,132,a*c)+t(136,132,b*d)+t(226,132,p+q,"#d6273a")+(o.ok==null?"":t(276,133,o.ok?"⭕":"✖","#d6273a",20));
+  return o.raw?g:`<svg viewBox="0 0 ${o.w||300} 142" width="300">${g}</svg>`};
+/* 面積図：たて labels v、よこ labels h、中身 c[行][列]（色つき） */
+FIG.area=o=>{const W=o.hw||[110,60],H=o.vh||[80,50],X=o.x||60,Y=o.y||26,col=["#f6c7a0","#bcd3f7","#bcd3f7","#cdeccb"];let s="",x,y=Y,k=0;o.c.forEach((r,i)=>{x=X;r.forEach((v,j)=>{s+=`<rect x="${x}" y="${y}" width="${W[j]}" height="${H[i]}" fill="${col[k++%4]}" stroke="#333" stroke-width="1.8"/><text x="${x+W[j]/2}" y="${y+H[i]/2+6}" font-size="17" font-weight="900" text-anchor="middle" fill="#222">${v}</text>`;x+=W[j]});s+=`<text x="${X-16}" y="${y+H[i]/2+6}" font-size="17" font-weight="900" text-anchor="middle" fill="var(--ink)">${o.v[i]}</text>`;y+=H[i]});x=X;o.h.forEach((v,j)=>{s+=`<text x="${x+W[j]/2}" y="${Y-8}" font-size="17" font-weight="900" text-anchor="middle" fill="var(--ink)">${v}</text>`;x+=W[j]});return o.raw?s:`<svg viewBox="0 0 ${o.w||300} ${o.ht||180}" width="300">${s}</svg>`};
+/* (ax+b) の形のTeX */
+const FAC=(a,b)=>b?`(${a===1?"":a===-1?"-":a}x${b>0?"+":""}${b})`:`${a===1?"":a}x`;
+/* 直角三角形（左下A＝角θ、右下C＝直角、右上B）。t＝tan の値、色：斜辺むらさき・対辺赤・底辺青 */
+const RT=(w,h,o)=>FIG.tri({A:[0,0],C:[w,0],B:[w,h],r:"C",...o}),RC={cc:"#7b4fd1",ca:"#d6273a",cb:"#2f6fd6"};
+/* 単位円（上半分）：ts＝角度の並び */
+FIG.uc=(ts,o)=>{o=o||{};const w=320,h=o.h||196,R=o.R||128,cx=160,cy=h-28,col=["#d6273a","#2f6fd6"];let s=`<line x1="6" x2="314" y1="${cy}" y2="${cy}" stroke="var(--ink)" stroke-width="1.6"/><line x1="${cx}" x2="${cx}" y1="8" y2="${cy+12}" stroke="var(--ink)" stroke-width="1.6"/><path d="M${cx-R} ${cy}A${R} ${R} 0 0 1 ${cx+R} ${cy}" fill="none" stroke="#999" stroke-width="2"/>`;
+  const T=(x,y,t,c,z)=>`<text x="${x}" y="${y}" font-size="${z||14}" font-weight="900" text-anchor="middle" fill="${c||"var(--ink)"}" paint-order="stroke" stroke="var(--paper)" stroke-width="3">${t}</text>`;
+  s+=T(cx-R,cy+18,"−1")+T(cx+R,cy+18,"1")+T(cx-9,cy+16,"0")+T(cx+12,cy-R-6,"1");
+  ts.forEach((t,i)=>{const a=t*Math.PI/180,x=cx+R*Math.cos(a),y=cy-R*Math.sin(a),r=24+i*14,c=col[i%2];s+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${c}" stroke-width="3"/><line x1="${x}" y1="${y}" x2="${x}" y2="${cy}" stroke="${c}" stroke-width="2" stroke-dasharray="5 4"/><path d="M${cx+r} ${cy}A${r} ${r} 0 0 0 ${cx+r*Math.cos(a)} ${cy-r*Math.sin(a)}" fill="none" stroke="${c}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="6" fill="${c}"/>`+T(x+(x<cx-20?-4:x>cx+20?4:0),y-12,(o.lab&&o.lab[i])||t+"°",c)});
+  return o.raw?s:`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="単位円">${s}</svg>`};
+/* 箱ひげ図：d＝[最小,Q1,中央,Q3,最大,名前,外れ値の並び]、x＝[左端,右端]、step＝目もり */
+FIG.box=o=>{const [a,b]=o.x,W=o.w||320,L=o.d.some(d=>d[5])?40:14,X=v=>L+(v-a)/(b-a)*(W-L-16),n=o.d.length,H=o.h||26+n*44+(o.top||0),col=["#d6273a","#2f6fd6","#2f7d5b","#b07a12"];let s="";
+  for(let v=a;v<=b+1e-9;v+=o.step)s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${o.top||4}" y2="${H-20}" stroke="var(--line)" stroke-width="1"/><text x="${X(v)}" y="${H-5}" font-size="13" text-anchor="middle" fill="var(--ink)">${v}</text>`;
+  s+=`<line x1="${X(a)}" x2="${X(b)}" y1="${H-20}" y2="${H-20}" stroke="var(--ink)" stroke-width="1.6"/>`;
+  o.d.forEach((d,i)=>{const y=(o.top||0)+26+i*44,c=col[i%4],P=(p,q)=>`<line x1="${X(p)}" x2="${X(q)}" y1="${y}" y2="${y}" stroke="${c}" stroke-width="2.4"/>`,V=(v,h,w)=>`<line x1="${X(v)}" x2="${X(v)}" y1="${y-h}" y2="${y+h}" stroke="${c}" stroke-width="${w}"/>`;
+    s+=P(d[0],d[1])+P(d[3],d[4])+V(d[0],8,2.4)+V(d[4],8,2.4)+`<rect x="${X(d[1])}" y="${y-13}" width="${X(d[3])-X(d[1])}" height="26" fill="${c}" fill-opacity=".16" stroke="${c}" stroke-width="2.4"/>`+V(d[2],13,4)+(d[6]||[]).map(v=>`<circle cx="${X(v)}" cy="${y}" r="5" fill="none" stroke="${c}" stroke-width="2.4"/>`).join("")+(d[5]?`<text x="14" y="${y+5}" font-size="15" font-weight="900" text-anchor="middle" fill="${c}">${d[5]}</text>`:"")+(o.mk?o.mk(X,y):"")});
+  return o.raw?s:`<svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="箱ひげ図">${s}</svg>`};
+/* 散布図：pts＝[[x,y]…]（0〜10）。FIG.rr(r)＝相関係数がちょうど r になる20点 */
+FIG.sc=o=>{const W=o.w||200,H=o.h||170,X=v=>26+v/10*(W-36),Y=v=>H-24-v/10*(H-34);const s=`<path d="M26 6V${H-24}H${W-6}" fill="none" stroke="var(--ink)" stroke-width="1.8"/>`+(o.line?`<line x1="${X(o.line[0])}" y1="${Y(o.line[1])}" x2="${X(o.line[2])}" y2="${Y(o.line[3])}" stroke="#d9730d" stroke-width="2" stroke-dasharray="6 4"/>`:"")+o.pts.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${o.r||4}" fill="${o.col||"#2f6fd6"}"/>`).join("")+`<text x="${W-8}" y="${H-7}" font-size="13" text-anchor="end" fill="var(--ink)">${o.lx||"x"}</text><text x="12" y="${o.ly?18:16}" font-size="13" text-anchor="middle" fill="var(--ink)">${o.ly||"y"}</text>`;return o.raw?s:`<svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="散布図">${s}</svg>`};
+FIG.rr=r=>{const n=20,u=[],e=[];for(let i=0;i<n;i++){u.push(((i*7)%n+.5)/n*2-1);e.push(Math.sin(i*2.4+.7)*.9+Math.cos(i*5.1)*.5)}
+  const st=a=>{const m=a.reduce((s,v)=>s+v,0)/n,d=a.map(v=>v-m),q=Math.sqrt(d.reduce((s,v)=>s+v*v,0)/n);return d.map(v=>v/q)},U1=st(u);let E=st(e);const k=E.reduce((s,v,i)=>s+v*U1[i],0)/n;E=st(E.map((v,i)=>v-k*U1[i]));
+  return U1.map((x,i)=>[5+x*2.3,5+(r*x+Math.sqrt(1-r*r)*E[i])*2])};
+/* ベン図：sh＝色をぬる所（a＝Aだけ, b＝Bだけ, m＝重なり, o＝外） t＝それぞれに書く文字 */
+FIG.ven=o=>{const sh=o.sh||"",t=o.t||{},c="#f3b45c",F=k=>sh.includes(k)?c:"var(--paper)",T=(x,y,v,z,cl)=>v==null?"":String(v).split("\n").map((q,i,a)=>`<text x="${x}" y="${y+(i-(a.length-1)/2)*19}" font-size="${z||15}" font-weight="900" text-anchor="middle" fill="${cl||"var(--ink)"}">${q}</text>`).join("");
+  const s=`<rect x="14" y="8" width="292" height="144" rx="4" fill="${F("o")}" stroke="var(--ink)" stroke-width="1.8"/><circle cx="125" cy="86" r="55" fill="var(--paper)"/><circle cx="195" cy="86" r="55" fill="var(--paper)"/><path d="M160 43.6A55 55 0 1 0 160 128.4A55 55 0 0 1 160 43.6Z" fill="${F("a")}"/><path d="M160 43.6A55 55 0 1 1 160 128.4A55 55 0 0 0 160 43.6Z" fill="${F("b")}"/><path d="M160 43.6A55 55 0 0 1 160 128.4A55 55 0 0 1 160 43.6Z" fill="${F("m")}"/><circle cx="125" cy="86" r="55" fill="none" stroke="#d6273a" stroke-width="2.4"/><circle cx="195" cy="86" r="55" fill="none" stroke="#2f6fd6" stroke-width="2.4"/>`+T(28,28,"U",16)+T(80,42,"A",17,"#d6273a")+T(240,42,"B",17,"#2f6fd6")+T(100,92,t.a)+T(220,92,t.b)+T(160,92,t.m)+T(278,140,t.o);
+  return o.raw?s:`<svg viewBox="0 0 320 160" width="${o.w||300}" role="img" aria-label="ベン図">${s}</svg>`};

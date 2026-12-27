@@ -9,7 +9,7 @@ eval((fs.readFileSync(root+'/data.js','utf8')+'\n'+ud).replace(/^const /gm,'var 
 const SPK=2, API='http://localhost:50021';
 const mfPath=root+'/audio/manifest.json';fs.mkdirSync(root+'/audio',{recursive:true});
 const old=fs.existsSync(mfPath)?JSON.parse(fs.readFileSync(mfPath,'utf8')):{};
-const mf={};const jobs=[];
+const mf={},done={};const jobs=[];
 U.forEach(u=>[...u.flow.map((s,i)=>[s,i]),...(u.must?[[MU(u),'K']]:[])].forEach(([s,si])=>{sentences(s).forEach((x,i)=>{const txt=(x.label?x.label+"。":"")+sayText(x.t);const f=`${u.id}_${si}_${i}.mp3`;mf[f]=txt;if(old[f]!==txt||!fs.existsSync(root+'/audio/'+f))jobs.push([f,txt])})}));
 (async()=>{let n=0;const N=jobs.length;console.log('jobs',N);
   const work=async()=>{while(jobs.length){const [f,txt]=jobs.shift();
@@ -18,8 +18,8 @@ U.forEach(u=>[...u.flow.map((s,i)=>[s,i]),...(u.must?[[MU(u),'K']]:[])].forEach(
     const w=Buffer.from(await (await fetch(`${API}/synthesis?speaker=${SPK}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(q)})).arrayBuffer());
     const tmp=`/tmp/vv_${process.pid}_${f}.wav`;fs.writeFileSync(tmp,w);
     execFileSync('ffmpeg',['-y','-loglevel','error','-i',tmp,'-ac','1','-ar','24000','-b:a','40k',root+'/audio/'+f]);fs.unlinkSync(tmp);
-    if(++n%25===0)console.log(n,'/',N)}};
-  await Promise.all([work(),work(),work()]);
+    done[f]=txt;if(++n%25===0){fs.writeFileSync(mfPath,JSON.stringify({...old,...done}));console.log(n,'/',N)}}};
+  await Promise.all([work(),work()]);
   for(const f of fs.readdirSync(root+'/audio'))if(f.endsWith('.mp3')&&!mf[f])fs.unlinkSync(root+'/audio/'+f);
   fs.writeFileSync(mfPath,JSON.stringify(mf,null,0));console.log('done',Object.keys(mf).length);
 })();
