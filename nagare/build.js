@@ -13,5 +13,6 @@ const miss=new Set(),strs=[];(function w(o){if(typeof o==="string")strs.push(o);
 U.forEach(u=>u.quiz.forEach(q=>{if(q.s!=null&&!u.flow[q.s])console.log('bad s',u.id,q.q)}));
 U.forEach(u=>u.flow.forEach(s=>{if(s.sim&&!SM[s.sim])console.log('no sim',u.id,s.sim)}));
 console.log('missing',[...miss]);
-U.forEach(u=>u.quiz.forEach(q=>{if(new Set(q.c).size!==4)console.log('dup',u.id,q.q)}));
+U.forEach(u=>{if(!u.must)return console.log('no must',u.id);if(u.must.quiz.length!==2)console.log('must quiz≠2',u.id)});
+U.forEach(u=>[...u.quiz,...(u.must?[...u.must.quiz,...u.must.rui]:[])].forEach(q=>{if(new Set(q.c).size!==4)console.log('dup',u.id,q.q)}));
 console.log(U.map(u=>u.id+":"+u.quiz.length).join(" "), 'terms', Object.keys(T).length);

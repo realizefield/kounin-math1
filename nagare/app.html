@@ -109,10 +109,9 @@ th{background:var(--redbg);color:var(--red);font-weight:700}
 .fb{margin:14px 0;padding:12px 14px;border-radius:12px;font-size:16px}
 .fb.ok{background:var(--greenbg)}.fb.ng{background:var(--redbg)}
 .score{font-size:clamp(44px,10vw,64px);font-weight:900;color:var(--red);line-height:1.1}
-/* 用語 */
-.terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.terms button{border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:8px 10px;text-align:left;min-height:44px;font-weight:700;line-height:1.35}
-.terms button small{display:block;color:var(--sub);font-size:12px;font-weight:500}
+/* 高認これだけは */
+.mpt{margin:0;padding:0;list-style:none;counter-reset:p;display:grid;gap:8px}.mpt li{counter-increment:p;background:var(--redbg);border-radius:12px;padding:10px 14px 10px 48px;position:relative;line-height:1.75}.mpt li::before{content:counter(p);position:absolute;left:12px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;font-weight:900;font-size:14px;display:grid;place-items:center;line-height:1}
+.mfig{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}.mfig>div{border:1px solid var(--line);border-radius:12px;padding:6px;text-align:center;font-size:14px;line-height:1.6}.mfig svg{display:block;width:100%;height:auto}.mfig text{font-family:inherit;font-weight:700}
 .chip{display:inline-block;font-size:12px;border-radius:999px;padding:1px 9px;font-weight:700;background:var(--greenbg);color:var(--green)}
 .chip.人物{background:light-dark(#e9efff,#1f2740);color:light-dark(#2d50b5,#8fa8ff)}
 .chip.出来事{background:var(--redbg);color:var(--red)}
@@ -258,7 +257,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const strip=s=>s.replace(/\{([^:{}]+):[^{}]+\}/g,"$1").replace(/\*\*/g,"");
 const ruby=s=>s.replace(/\{([^:{}]+):([^{}]+)\}/g,"<ruby>$1<rt>$2</rt></ruby>");
-const kx=t=>{try{return katex.renderToString(t,{throwOnError:false})}catch(e){return esc(t)}};
+const kx=t=>{try{const h=katex.renderToString(t,{throwOnError:false});return t.replace(/\\[a-z]+/g,"~").length<16?`<span style="white-space:nowrap">${h}</span>`:h}catch(e){return esc(t)}};
 /* $tex$ または $tex|よみ$ を数式にする。{{…}} は語句説明のない赤シート */
 function withMath(s,f){const M=[];s=s.replace(/\$([^$|]+)(?:\|[^$]*)?\$/g,(m,t)=>{M.push(kx(t));return "\u0001"+(M.length-1)+"\u0002"});return f(s).replace(/\u0001(\d+)\u0002/g,(m,i)=>M[i])}
 const mt2=s=>withMath(String(s),esc);
@@ -270,7 +269,7 @@ function fmt(s){return withMath(s,s=>{
 const store={get(k,d){try{const v=localStorage.getItem("suugaku:"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("suugaku:"+k,JSON.stringify(v));return true}catch(e){return false}}};
 function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),1600)}
 
-const MODES=[["flow","解説"],["quiz","4択テスト"],["terms","用語"],["prog","進捗"]];
+const MODES=[["flow","解説"],["quiz","4択テスト"],["must","高認これだけは"],["prog","進捗"]];
 let st={u:0,m:"flow",sheet:false,era:null};
 const h=(location.hash||"").slice(1).match(/^[mM](\d+)(?:-(\w+))?$|^(prog)$/);
 if(h){if(h[3])st.m="prog";else{const i=UNITS.findIndex(u=>u.no==h[1]);if(i>=0)st.u=i;if(h[2]&&MODES.some(m=>m[0]==h[2]))st.m=h[2]}}
@@ -282,7 +281,7 @@ function renderTabs(){
     `<div class="erarow">${UNITS.map((u,i)=>gs[sel][1](u)?btn(u,i):"").join("")}</div>`;
   $("#modes").innerHTML=MODES.map(([k,n])=>`<button role="tab" aria-selected="${k==st.m}" data-m="${k}">${n}</button>`).join("");
 }
-function head(u){return `<h2><small style="font-size:.6em;color:var(--green)">単元${u.no}</small>　${esc(u.title)}</h2><p class="meta">${esc(u.field)}　${"★".repeat(u.lv||1)}${"☆".repeat(3-(u.lv||1))}${typeof PDFS!=="undefined"&&PDFS.includes(u.id)?`　<a href="../pdf/${u.id.toLowerCase()}-print.pdf" target="_blank" style="color:var(--red);font-weight:900">🖨 プリント（A4表裏）</a>`:""}</p>`}
+function head(u){return `<h2><small style="font-size:.6em;color:var(--green)">単元${u.no}</small>　${esc(u.title)}</h2><p class="meta">${esc(u.field)}　${"★".repeat(u.lv||1)}${"☆".repeat(3-(u.lv||1))}${typeof PDFS!=="undefined"&&PDFS.includes(u.id)?`　<a href="../pdf/${u.id.toLowerCase()}-print.pdf" target="_blank" rel="noopener" title="プリント（A4表裏）を開いて、見る・印刷する" style="color:var(--red);font-weight:900">🖨 閲覧・印刷</a>`:""}</p>`}
 
 /* ----- 流れで覚える ----- */
 function band(u){return u.flowSteps&&u.flowSteps.length?`<section class="illus"><div class="steps">${u.flowSteps.map(x=>`<div><span>${esc(x)}</span></div>`).join("")}</div></section>`:""}
@@ -299,7 +298,7 @@ function flow(u){
 const exSteps=(x,n)=>x.steps.slice(0,n).map((p,k)=>`<div class="${k===x.steps.length-1?"last":""}"><div class="m">${fmt(p.m)}</div><small>${fmt(p.t)}</small></div>`).join("");
 const exBtns=(x,n)=>n<x.steps.length?`<button class="btn fill" data-exn="1">${n?"次の一手":"考え方を1手ずつ見る"}</button><button class="btn ghost" data-exn="all">ぜんぶ見る</button>`:`<button class="btn ghost" data-exn="0">かくして、もう一度</button>`;
 function exBox(s,si){return [].concat(s.ex||[]).map((x,k)=>`<div class="ex" data-ex="${si}:${k}" data-n="0"><p class="exq">${fmt(x.q)}</p><div class="exs"></div><div class="row">${exBtns(x,0)}</div></div>`).join("")}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-exn]");if(!b)return;const bx=b.closest("[data-ex]"),[si,k]=bx.dataset.ex.split(":").map(Number),x=[].concat(UNITS[st.u].flow[si].ex)[k];
+document.addEventListener("click",e=>{const b=e.target.closest("[data-exn]");if(!b)return;const bx=b.closest("[data-ex]"),[si,k]=bx.dataset.ex.split(":").map(Number),x=[].concat((bx.dataset.ex[0]==="K"?MUST(UNITS[st.u]):UNITS[st.u].flow[si]).ex)[k];
   const v=b.dataset.exn,n=v==="1"?+bx.dataset.n+1:v==="all"?x.steps.length:0;bx.dataset.n=n;
   if(v==="1"&&n>1)bx.querySelector(".exs").insertAdjacentHTML("beforeend",(()=>{const d=document.createElement("div");d.innerHTML=exSteps(x,n);return d.lastElementChild.outerHTML})());
   else bx.querySelector(".exs").innerHTML=exSteps(x,n);
@@ -355,7 +354,7 @@ let vo=null;
 const SYN=window.speechSynthesis;
 const sayText=SAY, sentences=SENT;
 function voOpen(u,si){
-  const s=u.flow[si];vo={u,si,s,list:sentences(s),i:0,playing:false,shown:[],rate:store.get("rate",1),timers:[]};
+  const s=si==="K"?MUST(u):u.flow[si];vo={u,si,s,list:sentences(s),i:0,playing:false,shown:[],rate:store.get("rate",1),timers:[]};
   $("#vo").classList.add("on");document.body.style.overflow="hidden";voRender();voPlay();
 }
 function voClose(){voStop();vo=null;$("#vo").classList.remove("on");document.body.style.overflow=""}
@@ -378,7 +377,7 @@ function popCard(k,anim){const t=TERMS[k];return `<div class="vopop" ${anim?"":'
 function voSummary(){const rows=kpRows(vo.s);
   return `<div class="vosum card"><h3>📋 重要ポイントの整理</h3>${rows.length?`<div class="scroll"><table class="votbl"><thead><tr><th>重要語句</th><th>ポイント</th></tr></thead><tbody>${rows.map(([k,t],n)=>`<tr style="animation-delay:${n*.12}s"><td>${esc(k)}<br><small>${esc(t.r)}</small></td><td>${mt2(short(t.d))}</td></tr>`).join("")}</tbody></table></div>`:""}
    ${vo.s.point?`<div class="point">${fmt(vo.s.point)}</div>`:""}${vo.s.exam?`<div class="exam">${fmt(vo.s.exam)}</div>`:""}
-   <div class="row" style="justify-content:center;margin-top:12px"><button class="btn secmini" data-vo="mini">このカードのミニテスト</button><button class="btn ghost" data-vo="close">とじる</button></div></div><p class="credit">音声：VOICEVOX:四国めたん</p>`}
+   <div class="row" style="justify-content:center;margin-top:12px">${vo.si==="K"?"":`<button class="btn secmini" data-vo="mini">このカードのミニテスト</button>`}<button class="btn ghost" data-vo="close">とじる</button></div></div><p class="credit">音声：VOICEVOX:四国めたん</p>`}
 function voShowTerm(k){
   if(!vo||vo.shown.includes(k))return;vo.shown.push(k);
   const box=$("#vopops");if(box){box.insertAdjacentHTML("beforeend",popCard(k,true));while(box.children.length>4)box.firstElementChild.remove()}
@@ -457,13 +456,24 @@ function quiz(u){
    <div class="qsticky" id="qhead">${qHead(u)}</div>`+qz.order.map((i,n)=>qItem(u,i,n+1)).join("")+`<div id="qres">${qResult(u)}</div>`;
 }
 
-/* ----- 用語 ----- */
-function terms(u){
-  const strs=[];(function w(o){if(typeof o==="string")strs.push(o);else if(o&&typeof o==="object")Object.values(o).forEach(w)})(u);
-  const keys=[...new Set((strs.join("\n").match(/\[\[(.+?)\]\]|\(\((.+?)\)\)/g)||[]).map(m=>{const x=m.slice(2,-2).split("=");return x[1]||strip(x[0])}))].filter(k=>TERMS[k]);
-  const cats=[...new Set(keys.map(k=>TERMS[k].c))];
-  return head(u)+`<p class="howto">この単元に出てくる言葉の一覧です。タップすると説明が出ます。</p>`+cats.map(c=>{const ks=keys.filter(k=>TERMS[k].c===c);return ks.length?`<section class="card"><h3><span class="chip ${c}">${c}</span>（${ks.length}）</h3><div class="terms">${ks.map(k=>`<button data-k="${esc(k)}">${esc(k)}<small>${esc(TERMS[k].r)}</small></button>`).join("")}</div></section>`:""}).join("");
+/* ----- 高認これだけは：【重要】ポイント → 例題 → 4択2問 → 過去問類題 ----- */
+let mu=null;
+function mItem(u,k){const {q,ch,ans}=mu.items[k],A=ansOf(q),d=ans!=null;
+  return `<div class="mtq" data-mi="${k}"><p class="q">${mt2(q.no)}　${mt2(q.q)}</p>${q.fig?`<div class="qfig">${q.fig}</div>`:""}<div class="choices">${ch.map((c,j)=>`<button class="${d?(c===A?"ok":c===ans?"ng":""):""}" data-mc="${k}:${j}" ${d?"disabled":""}><b>${"アイウエ"[j]}</b><span>${mt2(c)}</span></button>`).join("")}</div>
+   ${d?`<div class="fb ${ans===A?"ok":"ng"}"><strong>${ans===A?"⭕ 正解！":"✖ 正解は「"+mt2(A)+"」"}</strong>${q.e?`<br>${mt2(q.e)}`:""}${q.steps?`<div class="exs" style="margin-top:8px">${exSteps(q,q.steps.length)}</div>`:""}</div>`:""}</div>`}
+function must(u){const M=u.must;if(!M)return head(u);
+  if(!mu||mu.u!==u.id){const mk=(q,n)=>({q:{...q,no:`(${n+1})`},ch:q.fixed?q.c.slice():shuffle(q.c),ans:null});mu={u:u.id,items:[...M.quiz.map(mk),...M.rui.map(mk)]}}
+  const n=M.quiz.length;
+  return head(u)+`<div class="secbtns" style="margin:0 0 12px"><button class="btn vobtn" data-act="voice" data-sec="K">🔊 ポイントと例題を聞く</button></div>
+  <section class="card"><h3>【重要】ポイント</h3>${(u.print&&Array.isArray(u.print.fig))?`<div class="mfig">${u.print.fig.map(([t,s])=>`<div>${s}<b>${fmt(t)}</b></div>`).join("")}</div>`:""}<ol class="mpt">${M.points.map(p=>`<li>${fmt(p)}</li>`).join("")}</ol></section>
+  <section class="card"><h3>例題</h3>${exBox(MUST(u),"K")}</section>
+  <section class="card"><h3>4択（${n}問）</h3>${M.quiz.map((q,k)=>mItem(u,k)).join("")}</section>
+  <section class="card"><h3>過去問類題</h3><p class="howto" style="margin:0">試験と同じ形式でつくった類題です。答えると、解き方が出ます。</p>${M.rui.map((q,k)=>mItem(u,n+k)).join("")}</section>
+  <div class="row" style="justify-content:center;margin:20px 0"><button class="btn" data-mre="1">もう一度とく</button><button class="btn fill" data-m="quiz">4択テストへ →</button></div>`;
 }
+document.addEventListener("click",e=>{const u=UNITS[st.u];if(e.target.closest("[data-mre]")){mu=null;render(true);return}
+  const b=e.target.closest("[data-mc]");if(!b||!mu)return;const [k,j]=b.dataset.mc.split(":").map(Number),x=mu.items[k];if(x.ans!=null)return;x.ans=x.ch[j];
+  document.querySelector(`[data-mi="${k}"]`).outerHTML=mItem(u,k);if(x.ans===ansOf(x.q))burst(e.clientX,e.clientY)});
 
 /* ----- 描画 ----- */
 /* ----- 進捗 ----- */
@@ -487,13 +497,13 @@ function prog(){
     return `<tr><td><button class="ubtn" data-u="${i}">${u.no}. ${esc(u.title)}</button></td><td>${p.r}/${p.nf}</td><td>${p.mini!=null?p.mini+"%":"—"}</td><td>${p.best!=null?p.best+"%":"—"}</td><td style="white-space:nowrap"><span class="pbar"><i style="width:${p.pct}%"></i></span>${p.pct}%</td><td><span class="abc">${["a","b","c"].map(g=>`<button class="${g} ${p.abc===g?"on":""}" data-abc="${u.id}:${g}" aria-label="${g.toUpperCase()}">${g.toUpperCase()}</button>`).join("")}</span></td></tr>`}).join("")}</tbody></table></div></section>`}).join("")+
   `<p class="howto">A＝OK　B＝要復習　C＝何度も。</p>`;
 }
-const VIEWS={flow,quiz,terms,prog};
+const VIEWS={flow,quiz,must,prog};
 function render(scroll){
-  const u=UNITS[st.u];
+  const u=UNITS[st.u];if(!VIEWS[st.m])st.m="flow";
   renderTabs();
   $("#main").innerHTML=VIEWS[st.m](u);
   document.querySelectorAll("[data-sim]").forEach(el=>{try{SIMS[el.dataset.sim].init(el)}catch(e){console.error(e)}});
-  const sheetOK=st.m==="flow";
+  const sheetOK=st.m==="flow"||st.m==="must";$("#fab .mini").classList.toggle("hide",st.m==="must");
   $("#sheetBtn").classList.toggle("hide",!sheetOK);if(!sheetOK)$("#openAll").classList.add("hide");else $("#openAll").classList.toggle("hide",!st.sheet);
   document.body.classList.toggle("sheet",st.sheet&&sheetOK);
   const hs=st.m==="prog"?"prog":u.id.toLowerCase()+"-"+st.m; if(location.hash.slice(1)!==hs)history.replaceState(null,"","#"+hs);
@@ -534,7 +544,7 @@ document.addEventListener("click",e=>{
     case "retryWrong":startQuiz(u,qStat(u).wrong,qz.mode);render(true);return;
     case "close":closePop();return;
     case "mini":miniOpen(u,d.sec!=null?+d.sec:null);return;
-    case "voice":voOpen(u,+d.sec);return;
+    case "voice":voOpen(u,d.sec==="K"?"K":+d.sec);return;
     case "done":{const si=+d.sec,on=!store.get("read:"+u.id,[]).includes(si);markRead(u,si,on);el.classList.toggle("on",on);el.textContent=on?"✓ 読んだ":"□ 読んだ";const sl=document.querySelector(".ustat");if(sl)sl.outerHTML=uStatLine(u);renderTabs();return}
     case "zoom":$("#popBox").innerHTML=`<div style="overflow:auto;max-height:72vh;border-radius:10px"><img src="${el.src}" alt="" style="width:200%;max-width:none;display:block"></div><p class="howto">指で動かして見られます。</p><div class="row" style="justify-content:flex-end"><button class="btn fill" data-act="close">とじる</button></div>`;$("#pop").classList.add("on");return;
   }

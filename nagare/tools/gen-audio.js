@@ -4,13 +4,13 @@
 const fs=require('fs'),path=require('path'),{execFileSync}=require('child_process');
 const root=path.join(__dirname,'..');
 const ud=fs.readdirSync(root+'/units').filter(f=>f.endsWith('.js')).sort().map(f=>fs.readFileSync(root+'/units/'+f,'utf8')).join('\n');
-eval((fs.readFileSync(root+'/data.js','utf8')+'\n'+ud).replace(/^const /gm,'var ')+';global.T=TERMS;global.U=UNITS;global.sayText=SAY;global.sentences=SENT');
+eval((fs.readFileSync(root+'/data.js','utf8')+'\n'+ud).replace(/^const /gm,'var ')+';global.T=TERMS;global.U=UNITS;global.sayText=SAY;global.sentences=SENT;global.MU=MUST');
 /* 読みは data.js の SAY / SENT（app.html と共通） */
 const SPK=2, API='http://localhost:50021';
 const mfPath=root+'/audio/manifest.json';fs.mkdirSync(root+'/audio',{recursive:true});
 const old=fs.existsSync(mfPath)?JSON.parse(fs.readFileSync(mfPath,'utf8')):{};
 const mf={};const jobs=[];
-U.forEach(u=>u.flow.forEach((s,si)=>{sentences(s).forEach((x,i)=>{const txt=(x.label?x.label+"。":"")+sayText(x.t);const f=`${u.id}_${si}_${i}.mp3`;mf[f]=txt;if(old[f]!==txt||!fs.existsSync(root+'/audio/'+f))jobs.push([f,txt])})}));
+U.forEach(u=>[...u.flow.map((s,i)=>[s,i]),...(u.must?[[MU(u),'K']]:[])].forEach(([s,si])=>{sentences(s).forEach((x,i)=>{const txt=(x.label?x.label+"。":"")+sayText(x.t);const f=`${u.id}_${si}_${i}.mp3`;mf[f]=txt;if(old[f]!==txt||!fs.existsSync(root+'/audio/'+f))jobs.push([f,txt])})}));
 (async()=>{let n=0;const N=jobs.length;console.log('jobs',N);
   const work=async()=>{while(jobs.length){const [f,txt]=jobs.shift();
     const q=await (await fetch(`${API}/audio_query?speaker=${SPK}&text=${encodeURIComponent(txt)}`,{method:'POST'})).json();

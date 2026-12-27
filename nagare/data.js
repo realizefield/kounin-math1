@@ -80,6 +80,8 @@ function SENT(s){const out=[];
   [].concat(s.ex||[]).forEach((e,k)=>e.steps.forEach((p,j)=>out.push({t:p.t,label:j===0?"例題":"",ex:k,st:j})));
   if(s.point)push(s.point,"ここが大事");if(s.exam)push(s.exam,"テストに出る");return out}
 
+/* 「高認これだけは」：u.must = {points:[…], ex:{q,steps}, quiz:[2問], rui:[過去問類題（steps つき）]} */
+const MUST=u=>({h:"高認これだけは",p:u.must.points,ex:u.must.ex});
 /* ---------- 図の小道具 ---------- */
 const SV = {
   q: (el, s) => el.querySelector(s),
