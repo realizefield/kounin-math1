@@ -109,6 +109,7 @@ th{background:var(--redbg);color:var(--red);font-weight:700}
 .fb{margin:14px 0;padding:12px 14px;border-radius:12px;font-size:16px}
 .fb.ok{background:var(--greenbg)}.fb.ng{background:var(--redbg)}
 .score{font-size:clamp(44px,10vw,64px);font-weight:900;color:var(--red);line-height:1.1}
+.prints{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:0 0 14px;font-size:14px}.prints a{border:2px solid var(--red);color:var(--red);background:var(--paper);border-radius:999px;padding:3px 14px;font-weight:900;text-decoration:none;min-height:40px;display:inline-flex;align-items:center}.prints small{color:var(--sub)}
 /* 高認これだけは */
 .mpt{margin:0;padding:0;list-style:none;counter-reset:p;display:grid;gap:8px}.mpt li{counter-increment:p;background:var(--redbg);border-radius:12px;padding:10px 14px 10px 48px;position:relative;line-height:1.75}.mpt li::before{content:counter(p);position:absolute;left:12px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;font-weight:900;font-size:14px;display:grid;place-items:center;line-height:1}
 .mfig{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}.mfig>div{border:1px solid var(--line);border-radius:12px;padding:6px;text-align:center;font-size:14px;line-height:1.6}.mfig svg{display:block;width:100%;height:auto}.mfig text{font-family:inherit;font-weight:700}
@@ -250,7 +251,7 @@ th{background:var(--redbg);color:var(--red);font-weight:700}
 
 <script>
 const AUDIO=["M17_0_0.mp3","M17_0_1.mp3","M17_0_2.mp3","M17_0_3.mp3","M17_0_4.mp3","M17_0_5.mp3","M17_0_6.mp3","M17_0_7.mp3","M17_1_0.mp3","M17_1_1.mp3","M17_1_2.mp3","M17_1_3.mp3","M17_1_4.mp3","M17_1_5.mp3","M17_1_6.mp3","M17_1_7.mp3","M17_1_8.mp3","M17_1_9.mp3","M17_1_10.mp3","M17_1_11.mp3","M17_1_12.mp3","M17_2_0.mp3","M17_2_1.mp3","M17_2_2.mp3","M17_2_3.mp3","M17_2_4.mp3","M17_2_5.mp3","M17_2_6.mp3","M17_2_7.mp3","M17_2_8.mp3","M17_2_9.mp3","M17_2_10.mp3","M17_2_11.mp3","M17_2_12.mp3","M17_3_0.mp3","M17_3_1.mp3","M17_3_2.mp3","M17_3_3.mp3","M17_3_4.mp3","M17_3_5.mp3","M17_3_6.mp3","M17_3_7.mp3","M17_3_8.mp3","M17_3_9.mp3","M17_3_10.mp3","M17_4_0.mp3","M17_4_1.mp3","M17_4_2.mp3","M17_4_3.mp3","M17_4_4.mp3","M17_4_5.mp3","M17_4_6.mp3","M17_4_7.mp3","M17_5_0.mp3","M17_5_1.mp3","M17_5_2.mp3","M17_5_3.mp3","M17_5_4.mp3","M17_5_5.mp3","M17_K_0.mp3","M17_K_1.mp3","M17_K_2.mp3","M17_K_3.mp3","M17_K_4.mp3","M17_K_5.mp3","M17_K_6.mp3","M17_K_7.mp3","M17_K_8.mp3","M17_K_9.mp3"];
-const PDFS=["M17"];
+const PDFS=["M17"],RENS=["M17"];
 /* =========================================================
    数学 ― データ部分
    単元は units/mNN.js に1ファイルずつ。node build.js で index.html ができます。
@@ -457,6 +458,30 @@ UNITS.push({
     {h:"次の2次不等式を解きなさい。",it:[["$(x-1)(x-6)<0$","$1<x<6$"],["$(x+2)(x-5)>0$","$x<-2$ または $x>5$"],["$x^2-6x+8\\leqq 0$","$2\\leqq x\\leqq 4$"],["$x^2+2x-15>0$","$x<-5$ または $x>3$"],["$x^2-16<0$","$-4<x<4$"],["$x^2-3x\\geqq 0$","$x\\leqq 0$ または $x\\geqq 3$"]]},
     {h:"両辺に $-1$ をかけて、解きなさい。",it:[["$-x^2+6x-5>0$","$1<x<5$"],["$-x^2-x+12\\leqq 0$","$x\\leqq -4$ または $x\\geqq 3$"]]},
     {h:"次の2次不等式を解きなさい。（分数が出ます）",it:[["$(3x-1)(x-2)<0$","$\\dfrac{1}{3}<x<2$"],["$2x^2+3x-2\\geqq 0$","$x\\leqq -2$ または $x\\geqq \\dfrac{1}{2}$"]]}
+  ],
+  /* 練習問題プリント（表：問題、裏：解説・解答）：[問題, 答え, 解説] */
+  ren:[
+    {h:"次の2次不等式を解きなさい。",it:[
+      ["$(x-4)(x-9)<0$","$4<x<9$","交点は4と9。$<0$ なので内側。"],
+      ["$(x+3)(x-1)>0$","$x<-3$ または $x>1$","交点は $-3$ と $1$。$>0$ なので外側。"],
+      ["$x(x-6)\\geqq 0$","$x\\leqq 0$ または $x\\geqq 6$","$x=0$ と $x-6=0$ から、交点は0と6。外側で、境目もふくむ。"],
+      ["$(x+7)(x+2)\\leqq 0$","$-7\\leqq x\\leqq -2$","交点は $-7$ と $-2$。小さい方の $-7$ を左に書く。"]]},
+    {h:"因数分解して、解きなさい。",it:[
+      ["$x^2-9x+14<0$","$2<x<7$","$(x-2)(x-7)=0$ から $x=2,7$。内側。"],
+      ["$x^2+7x+12>0$","$x<-4$ または $x>-3$","$(x+4)(x+3)=0$ から $x=-4,-3$。外側。"],
+      ["$x^2-4x-12\\leqq 0$","$-2\\leqq x\\leqq 6$","$(x+2)(x-6)=0$ から $x=-2,6$。内側で、境目もふくむ。"],
+      ["$x^2+3x-18\\geqq 0$","$x\\leqq -6$ または $x\\geqq 3$","$(x+6)(x-3)=0$ から $x=-6,3$。外側で、境目もふくむ。"],
+      ["$x^2-25<0$","$-5<x<5$","$(x+5)(x-5)=0$ から $x=-5,5$。内側。$x<5$ だけにしないこと。"],
+      ["$x^2+5x>0$","$x<-5$ または $x>0$","$x$ でくくって $x(x+5)=0$。$x=-5,0$ の外側。"]]},
+    {h:"両辺に $-1$ をかけて、解きなさい。",it:[
+      ["$-x^2+7x-6>0$","$1<x<6$","$x^2-7x+6<0$ になおす。$(x-1)(x-6)=0$ から $x=1,6$。内側。"],
+      ["$-x^2+4x+5\\leqq 0$","$x\\leqq -1$ または $x\\geqq 5$","$x^2-4x-5\\geqq 0$ になおす。$(x+1)(x-5)=0$ から $x=-1,5$。外側。"]]},
+    {h:"次の2次不等式を解きなさい。（分数が出ます）",it:[
+      ["$(2x-3)(x+1)>0$","$x<-1$ または $x>\\dfrac{3}{2}$","$2x-3=0$ から $x=\\dfrac{3}{2}$、$x+1=0$ から $x=-1$。外側。"],
+      ["$3x^2-5x-2<0$","$-\\dfrac{1}{3}<x<2$","たすき掛けで $(3x+1)(x-2)=0$。$x=-\\dfrac{1}{3},2$ の内側。"]]},
+    {h:"チャレンジ問題",it:[
+      ["$x^2-2x-8<0$ を満たす整数 $x$ は、全部で何個ありますか。","5個","$(x+2)(x-4)=0$ から $-2<x<4$。境目はふくまないので、$-1,\\;0,\\;1,\\;2,\\;3$ の5個。"],
+      ["$(x+4)^2\\leqq 0$ を解きなさい。","$x=-4$","2乗した数はマイナスにならない。0になる $x=-4$ だけがあてはまる。"]]}
   ]},
   quiz:[
     {s:0,q:"$y=x^2-5x+4$ のグラフで、$x^2-5x+4<0$ にあたるのはどの部分か。",c:["グラフがx軸より下にある部分","グラフがx軸より上にある部分","グラフがy軸より右にある部分","グラフがy軸より左にある部分"],e:"$<0$ は $y$ がマイナス、つまりx軸より下。"},
@@ -576,7 +601,9 @@ function renderTabs(){
     `<div class="erarow">${UNITS.map((u,i)=>gs[sel][1](u)?btn(u,i):"").join("")}</div>`;
   $("#modes").innerHTML=MODES.map(([k,n])=>`<button role="tab" aria-selected="${k==st.m}" data-m="${k}">${n}</button>`).join("");
 }
-function head(u){return `<h2><small style="font-size:.6em;color:var(--green)">単元${u.no}</small>　${esc(u.title)}</h2><p class="meta">${esc(u.field)}　${"★".repeat(u.lv||1)}${"☆".repeat(3-(u.lv||1))}${typeof PDFS!=="undefined"&&PDFS.includes(u.id)?`　<a href="../pdf/${u.id.toLowerCase()}-print.pdf" target="_blank" rel="noopener" title="プリント（A4表裏）を開いて、見る・印刷する" style="color:var(--red);font-weight:900">🖨 閲覧・印刷</a>`:""}</p>`}
+function printLinks(u){const L=[["PDFS","print","テキスト＋確認問題"],["RENS","renshu","練習問題＋解説・解答"]].filter(([v,k])=>(k==="print"?PDFS:RENS).includes(u.id));
+  return L.length?`<div class="prints"><b>🖨 閲覧・印刷</b>${L.map(([v,k,n])=>`<a href="../pdf/${u.id.toLowerCase()}-${k}.pdf" target="_blank" rel="noopener">${n}</a>`).join("")}<small>A4表裏</small></div>`:""}
+function head(u){return `<h2><small style="font-size:.6em;color:var(--green)">単元${u.no}</small>　${esc(u.title)}</h2><p class="meta">${esc(u.field)}　${"★".repeat(u.lv||1)}${"☆".repeat(3-(u.lv||1))}</p>${printLinks(u)}`}
 
 /* ----- 流れで覚える ----- */
 function band(u){return u.flowSteps&&u.flowSteps.length?`<section class="illus"><div class="steps">${u.flowSteps.map(x=>`<div><span>${esc(x)}</span></div>`).join("")}</div></section>`:""}
@@ -764,6 +791,7 @@ function must(u){const M=u.must;if(!M)return head(u);
   <section class="card"><h3>例題</h3>${exBox(MUST(u),"K")}</section>
   <section class="card"><h3>4択（${n}問）</h3>${M.quiz.map((q,k)=>mItem(u,k)).join("")}</section>
   <section class="card"><h3>過去問類題</h3><p class="howto" style="margin:0">試験と同じ形式でつくった類題です。答えると、解き方が出ます。</p>${M.rui.map((q,k)=>mItem(u,n+k)).join("")}</section>
+  ${RENS.includes(u.id)?`<p style="text-align:center;margin:0 0 8px"><a class="btn" style="display:inline-block;text-decoration:none" href="../pdf/${u.id.toLowerCase()}-renshu.pdf" target="_blank" rel="noopener">🖨 もっと練習したい方へ：練習問題（閲覧・印刷）</a></p>`:""}
   <div class="row" style="justify-content:center;margin:20px 0"><button class="btn" data-mre="1">もう一度とく</button><button class="btn fill" data-m="quiz">4択テストへ →</button></div>`;
 }
 document.addEventListener("click",e=>{const u=UNITS[st.u];if(e.target.closest("[data-mre]")){mu=null;render(true);return}

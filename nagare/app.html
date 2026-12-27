@@ -109,6 +109,7 @@ th{background:var(--redbg);color:var(--red);font-weight:700}
 .fb{margin:14px 0;padding:12px 14px;border-radius:12px;font-size:16px}
 .fb.ok{background:var(--greenbg)}.fb.ng{background:var(--redbg)}
 .score{font-size:clamp(44px,10vw,64px);font-weight:900;color:var(--red);line-height:1.1}
+.prints{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:0 0 14px;font-size:14px}.prints a{border:2px solid var(--red);color:var(--red);background:var(--paper);border-radius:999px;padding:3px 14px;font-weight:900;text-decoration:none;min-height:40px;display:inline-flex;align-items:center}.prints small{color:var(--sub)}
 /* 高認これだけは */
 .mpt{margin:0;padding:0;list-style:none;counter-reset:p;display:grid;gap:8px}.mpt li{counter-increment:p;background:var(--redbg);border-radius:12px;padding:10px 14px 10px 48px;position:relative;line-height:1.75}.mpt li::before{content:counter(p);position:absolute;left:12px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;font-weight:900;font-size:14px;display:grid;place-items:center;line-height:1}
 .mfig{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}.mfig>div{border:1px solid var(--line);border-radius:12px;padding:6px;text-align:center;font-size:14px;line-height:1.6}.mfig svg{display:block;width:100%;height:auto}.mfig text{font-family:inherit;font-weight:700}
@@ -281,7 +282,9 @@ function renderTabs(){
     `<div class="erarow">${UNITS.map((u,i)=>gs[sel][1](u)?btn(u,i):"").join("")}</div>`;
   $("#modes").innerHTML=MODES.map(([k,n])=>`<button role="tab" aria-selected="${k==st.m}" data-m="${k}">${n}</button>`).join("");
 }
-function head(u){return `<h2><small style="font-size:.6em;color:var(--green)">単元${u.no}</small>　${esc(u.title)}</h2><p class="meta">${esc(u.field)}　${"★".repeat(u.lv||1)}${"☆".repeat(3-(u.lv||1))}${typeof PDFS!=="undefined"&&PDFS.includes(u.id)?`　<a href="../pdf/${u.id.toLowerCase()}-print.pdf" target="_blank" rel="noopener" title="プリント（A4表裏）を開いて、見る・印刷する" style="color:var(--red);font-weight:900">🖨 閲覧・印刷</a>`:""}</p>`}
+function printLinks(u){const L=[["PDFS","print","テキスト＋確認問題"],["RENS","renshu","練習問題＋解説・解答"]].filter(([v,k])=>(k==="print"?PDFS:RENS).includes(u.id));
+  return L.length?`<div class="prints"><b>🖨 閲覧・印刷</b>${L.map(([v,k,n])=>`<a href="../pdf/${u.id.toLowerCase()}-${k}.pdf" target="_blank" rel="noopener">${n}</a>`).join("")}<small>A4表裏</small></div>`:""}
+function head(u){return `<h2><small style="font-size:.6em;color:var(--green)">単元${u.no}</small>　${esc(u.title)}</h2><p class="meta">${esc(u.field)}　${"★".repeat(u.lv||1)}${"☆".repeat(3-(u.lv||1))}</p>${printLinks(u)}`}
 
 /* ----- 流れで覚える ----- */
 function band(u){return u.flowSteps&&u.flowSteps.length?`<section class="illus"><div class="steps">${u.flowSteps.map(x=>`<div><span>${esc(x)}</span></div>`).join("")}</div></section>`:""}
@@ -469,6 +472,7 @@ function must(u){const M=u.must;if(!M)return head(u);
   <section class="card"><h3>例題</h3>${exBox(MUST(u),"K")}</section>
   <section class="card"><h3>4択（${n}問）</h3>${M.quiz.map((q,k)=>mItem(u,k)).join("")}</section>
   <section class="card"><h3>過去問類題</h3><p class="howto" style="margin:0">試験と同じ形式でつくった類題です。答えると、解き方が出ます。</p>${M.rui.map((q,k)=>mItem(u,n+k)).join("")}</section>
+  ${RENS.includes(u.id)?`<p style="text-align:center;margin:0 0 8px"><a class="btn" style="display:inline-block;text-decoration:none" href="../pdf/${u.id.toLowerCase()}-renshu.pdf" target="_blank" rel="noopener">🖨 もっと練習したい方へ：練習問題（閲覧・印刷）</a></p>`:""}
   <div class="row" style="justify-content:center;margin:20px 0"><button class="btn" data-mre="1">もう一度とく</button><button class="btn fill" data-m="quiz">4択テストへ →</button></div>`;
 }
 document.addEventListener("click",e=>{const u=UNITS[st.u];if(e.target.closest("[data-mre]")){mu=null;render(true);return}
